@@ -1,0 +1,121 @@
+erDiagram
+    ZONE ||--o{ CITIZEN              : houses
+    ZONE ||--o{ BIN                  : contains
+    ZONE ||--o{ ROUTE                : served_by
+    WASTE_CODE ||--o{ WASTE_TYPE     : classifies
+    CITIZEN ||--o{ COLLECTION_REQUEST : files
+    WASTE_TYPE ||--o{ COLLECTION_REQUEST : categorizes
+    ROUTE ||--o{ SCHEDULE            : scheduled_as
+    TRUCK ||--o{ SCHEDULE            : assigned_to
+    EMPLOYEE ||--o{ SCHEDULE         : driven_by
+    SCHEDULE |o--o{ COLLECTION_EVENT : generates
+    COLLECTION_EVENT |o--o{ COLLECTION_REQUEST : fulfills
+    COLLECTION_EVENT ||--o{ WEIGH_TICKET : produces
+    RECYCLING_CENTER ||--o{ WEIGH_TICKET : receives
+    WEIGH_TICKET ||--o{ MATERIAL_INTAKE : split_into
+    WASTE_TYPE ||--o{ MATERIAL_INTAKE : tracked_in
+    CITIZEN ||--o{ COMPLAINT         : lodges
+    BIN |o--o{ COMPLAINT             : target_of
+    CITIZEN ||--o{ FEE_PAYMENT       : pays
+
+    ZONE { number zone_id_PK
+           string zone_name
+           string district
+           number area_km2
+           number population }
+    CITIZEN { number citizen_id_PK
+              string national_id_UK
+              string first_name
+              string last_name
+              string phone
+              string email
+              string street
+              string city
+              date   registration_date
+              number zone_id_FK }
+    WASTE_CODE { number waste_code_id_PK
+                 string code_UK
+                 string description
+                 char   hazardous_flag }
+    WASTE_TYPE { number waste_type_id_PK
+                 string type_name_UK
+                 char   is_recyclable
+                 number processing_cost_per_kg
+                 number waste_code_id_FK }
+    BIN { number bin_id_PK
+          number location_lat
+          number location_lng
+          number capacity_liters
+          string bin_type
+          date   install_date
+          string status
+          number zone_id_FK }
+    EMPLOYEE { number employee_id_PK
+               string national_id_UK
+               string first_name
+               string last_name
+               string role
+               date   hire_date
+               number salary
+               string phone }
+    TRUCK { number truck_id_PK
+            string plate_number_UK
+            number capacity_kg
+            string truck_type
+            string status }
+    ROUTE { number route_id_PK
+            string route_name
+            number distance_km
+            number zone_id_FK }
+    SCHEDULE { number schedule_id_PK
+               number day_of_week
+               string shift
+               date   effective_from
+               date   effective_to
+               number route_id_FK
+               number truck_id_FK
+               number driver_id_FK }
+    COLLECTION_EVENT { number event_id_PK
+                       date   actual_date
+                       timestamp actual_start
+                       timestamp actual_end
+                       number total_weight_kg
+                       number schedule_id_FK_nullable }
+    COLLECTION_REQUEST { number request_id_PK
+                         date   request_date
+                         string pickup_address
+                         number estimated_weight_kg
+                         string status
+                         number citizen_id_FK
+                         number waste_type_id_FK
+                         number event_id_FK_nullable }
+    RECYCLING_CENTER { number center_id_PK
+                       string center_name
+                       string address
+                       number capacity_tons }
+    WEIGH_TICKET { number ticket_id_PK
+                   timestamp weighed_at
+                   number gross_kg
+                   number tare_kg
+                   string scale_id
+                   number event_id_FK
+                   number center_id_FK }
+    MATERIAL_INTAKE { number intake_id_PK
+                      number weight_kg
+                      date   intake_date
+                      number actual_revenue_received
+                      number ticket_id_FK
+                      number waste_type_id_FK }
+    COMPLAINT { number complaint_id_PK
+                date   complaint_date
+                string description
+                string status
+                date   resolution_date
+                number citizen_id_FK
+                number bin_id_FK_nullable }
+    FEE_PAYMENT { number payment_id_PK
+                  number amount_egp
+                  date   payment_date
+                  string payment_method
+                  string billing_period
+                  number citizen_id_FK }
