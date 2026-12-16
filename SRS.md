@@ -1,10 +1,10 @@
 # Software Requirements Specification (SRS)
 
-**Project:** Waste Management & Recycling System  
-**Course:** Database Systems (`CNC314`), Fall 2026 Mini-Project  
-**Deliverable:** R#1 (Business & System Requirements Specification)  
-**Target Entity Count:** 25 Entities (21 Domain, 4 System)  
-**Target Stack:** Microsoft SQL Server, Python (FastAPI + `pyodbc`), React + Vite  
+**Project:** Waste Management & Recycling System
+**Course:** Database Systems (`CNC314`), Fall 2026 Mini-Project
+**Deliverable:** R#1 (Business & System Requirements Specification)
+**Target Entity Count:** 25 Entities (21 Domain, 4 System)
+**Target Stack:** Microsoft SQL Server, Python (FastAPI + `pyodbc`), React + Vite
 **Deadline:** Tuesday, December 22, 2026 (Lab Discussion Day, Week 14)
 
 ---
@@ -97,18 +97,21 @@ All 8 views live in `dbo` with ownership chaining (`dbo` owns both tables and vi
 ## 4. Functional Requirements
 
 ### M1: Geography & Smart Bins
+
 - **FR-01:** Manage geographic `zone` records (code, name, area in km², population) and `waste_stream` categories (general, recyclable, organic, bulky, hazardous) with `is_divertible` and `is_hazmat_required` flags.
 - **FR-02:** Register and update `smart_bin` assets linked to one zone and one waste stream, including calibration depths (`empty_depth_cm > full_depth_cm >= 3.0`) and an alert threshold (default 80%).
 - **FR-03:** Ingest `bin_sensor_reading` records, compute clamped fill percentage `0..100`, update `smart_bin.current_fill_pct` and `last_reading_at`, and automatically set bin status to `ALERT_FULL` (>= threshold) or `OVERFLOWING` (>= 95%).
 - **FR-04:** Flag bins as `MAINTENANCE` when temperature >= 60 °C, battery < 15%, or tilt is detected, and flag `SENSOR_OFFLINE` via a health-check stored procedure when no reading arrives for more than 24 hours.
 
 ### M2: Fleet & Workforce
+
 - **FR-05:** Register `truck` records (plate number, truck type, payload capacity, tare weight, compaction ratio) and map allowed waste streams in `truck_stream_compatibility`.
 - **FR-06:** Block transitioning a truck to `MAINTENANCE` or `RETIRED` while it is assigned to an `IN_PROGRESS` collection trip.
 - **FR-07:** Onboard `employee` records and classify each into either `driver` (CDL number, class, expiry date, `is_hazmat_certified`) or `facility_inspector` (assigned recycling center, certification code).
 - **FR-08:** Prevent assigning a driver to a trip if their license is expired, their account is inactive, or the route's waste stream requires hazardous certification (`is_hazmat_required = 1`) that the driver lacks.
 
 ### M3: Scheduling, Routes & Collection
+
 - **FR-09:** Create `collection_route` templates scoped to one zone and one waste stream, with ordered `route_bin_stop` entries. All stops on a route must belong to that route's zone and waste stream.
 - **FR-10:** Define recurring `collection_schedule` entries (day of week, shift start/end, effective date range) for each route.
 - **FR-11:** Dispatch a `collection_trip` after verifying truck availability, truck-to-stream compatibility, driver eligibility, and no overlapping active trips for that truck or driver.
@@ -116,18 +119,21 @@ All 8 views live in `dbo` with ownership chaining (`dbo` owns both tables and vi
 - **FR-13:** Support ad-hoc recovery trips (`schedule_id IS NULL`) to clear missed pickups or overflowing bins outside the regular timetable.
 
 ### M4: Recycling Center Operations
+
 - **FR-14:** Manage `recycling_center` facilities (clean sorting facility, single-stream facility, composting plant, transfer station) with daily capacity and `max_contamination_pct`.
 - **FR-15:** Record scale-house `intake_load` tickets (`gross_weight_kg > tare_weight_kg >= 0`) for arriving trips. If `has_prohibitive_item = 1` or `contamination_pct > max_contamination_pct`, automatically set `inspection_decision = 'FULL_REJECT'`, `rejected_weight_kg = net_weight_kg`, and `batch_id = NULL`.
 - **FR-16:** Group accepted intake loads from the same facility into a `processing_batch` (`OPEN -> SORTING -> COMPLETED`).
 - **FR-17:** Record `processed_material_output` lines (material grade, disposition type: `RECYCLED_SALE`, `COMPOSTING`, or `LANDFILL_RESIDUE`, weight, purity). Before completing a batch, total output weight must not exceed total accepted intake weight (`SUM(output_weight_kg) <= SUM(accepted_weight_kg)`).
 
 ### M5: Citizen Reports & Service Requests
+
 - **FR-18:** Allow citizens to submit `service_request` tickets (missed pickup, overflowing bin, damaged bin, illegal dumping, bulky pickup). Automatically assign priority (`P1_URGENT` = 4h, `P2_HIGH` = 24h, `P3_STANDARD` = 48h, `P4_LOW` = 120h) and compute `sla_due_at`.
 - **FR-19:** Support linking duplicate reports to an existing parent ticket via `duplicate_of_request_id` so field work is not duplicated.
 - **FR-20:** Allow dispatchers to assign tickets to employees, update status (`OPEN`, `ASSIGNED`, `IN_PROGRESS`, `ON_HOLD`, `RESOLVED`, `CLOSED`, `CANCELLED`), pause the SLA clock when waiting on external action (`is_sla_clock_paused` in `request_status_history`), and require non-empty `resolution_notes` upon closure.
 - **FR-21:** Append every status change to `request_status_history` and flag overdue open tickets as escalated via an on-demand SLA check stored procedure.
 
 ### M6: Accounts, OTP, Audit & Security
+
 - **FR-22:** Support user registration and login using salted password hashes (minimum 8 characters, lockout for 15 minutes after 10 consecutive failed login attempts).
 - **FR-23:** Generate single-use, 6-digit hashed `otp_verification` challenges with a 5-minute expiry and a maximum of 5 verification attempts. Creating a new OTP invalidates prior unused OTPs for the same user and purpose.
 - **FR-24:** Record `audit_log` entries for privileged mutations (`INSERT`, `UPDATE`, `DELETE`) across core domain and account tables, capturing actor ID, table name, record key, timestamp, and before/after JSON payloads.
