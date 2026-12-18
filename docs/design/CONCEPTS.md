@@ -1,16 +1,21 @@
 # CONCEPTS.md — Lecture rules this project MUST follow
+
 Authority: Dr. Mohamed Issa, CNC 314, E-JUST — Lectures 1–6 and Elmasri/Navathe 7e.
-Any AI agent reviewing or editing drafts in this folder MUST obey these rules. If a draft conflicts, the draft is wrong, not this file.
+All schema drafts and diagrams in this project must obey these rules. If a draft conflicts with a lecture or textbook rule below, the draft must be updated (or the deviation explicitly documented).
 
 ---
+
 ## 1. Database design lifecycle (Lecture 1)
+
 Requirements → Analysis → **Conceptual (ERD)** → **Logical (relational schema)** → Physical → Implementation.
 Deliverables map to this lifecycle: R#1 = requirements; R#2 = ERD; R#3 = schema + dictionary; R#4 = implementation queries.
 
 ## 2. Architecture terminology (Lecture 2)
+
 Use the ANSI/SPARC vocabulary when describing layers: Internal / Conceptual / External. Use DDL for structure, DML for data.
 
 ## 3. ERD construction rules (Lecture 3 — Chen notation)
+
 - **Rectangle** = entity. **Double rectangle** = weak entity.
 - **Oval** = attribute. **Double oval** = multivalued. **Dashed oval** = derived. **Underlined** = key. **Dashed underline** = partial key (for weak entities).
 - **Diamond** = relationship. **Double diamond** = identifying relationship (to a weak entity).
@@ -28,8 +33,8 @@ These are *not* in Lecture 3. They exist because Graphviz cannot draw some Chen 
 decision had to be recorded. Any of them may be asked about, so each has a stated reason.
 
 | Convention | Reason |
-|---|---|
-| Partial key printed as <u>name</u>` *` with a legend line | A dashed underline cannot be produced inside a Graphviz HTML label. The asterisk plus the legend carries the same meaning. |
+| --- | --- |
+| Partial key printed as <u>name</u>`*` with a legend line | A dashed underline cannot be produced inside a Graphviz HTML label. The asterisk plus the legend carries the same meaning. |
 | **Foreign keys are NOT drawn as attribute ovals** | In the ER model the relationship *is* the diamond; the FK is what Lecture-5 mapping produces from it. Drawing both states one fact twice and mixes the conceptual layer with the logical one. It also frees the dashed-oval glyph to mean *derived* only, as this file requires. The FK view is the relational-schema sheet. |
 | **Bold** oval = alternate key (UNIQUE, NOT NULL) | Lecture 4 distinguishes candidate from primary keys; the ERD would otherwise lose that. A *nullable* unique column is **not** marked, because a candidate key cannot be NULL. |
 | Audit columns (`created_at`, `deleted_at`) omitted from the ERD | Infrastructure, not domain facts. Present in the data dictionary and the DDL. |
@@ -42,10 +47,9 @@ mapping algorithm has no specialization step. The construct is used anyway (for 
 **Ch. 9.2 Option 8A** (multiple relations for subclasses) — the textbook cited on every lecture title
 slide. Notation:
 
-- **Circle** containing **`d`** = disjoint specialization (`o` would be overlapping).
-- **Subset symbol `⊂`** on each arc from the circle to a subtype.
-- A **double line** from the circle to a subtype = the subtype is total w.r.t. the supertype (every
-  driver is an employee); the supertype side is partial (not every employee is a driver).
+- **One shared circle** containing **`d`** = disjoint specialization (`o` would be overlapping).
+- **Single line** from the supertype (`employee`) to the circle = **partial** specialization (not every employee is a driver or inspector; a double line on this side would mean total specialization).
+- **Subset symbol `⊂`** on a single-line arc from the circle to each subtype (`driver`, `facility_inspector`).
 - **No cardinality labels** on specialization arcs — specialization is not a relationship and does not
   take 1 / N.
 
@@ -54,6 +58,7 @@ to collapse both subtypes into `employee` with nullable columns and say so — b
 85–95% NULLs, which is why we did not.
 
 ## 4. Relational model (Lecture 4)
+
 - **Superkey** = any set of attributes that uniquely identifies tuples.
 - **Candidate key** = minimal superkey. **Primary key** = chosen candidate. **Alternate key** = other candidate(s).
 - **Foreign key** = attribute(s) referencing a PK of another relation; values must match an existing PK value OR be NULL.
@@ -62,6 +67,7 @@ to collapse both subtypes into `employee` with nullable columns and say so — b
 - Update actions on FK violation: **RESTRICT**, **CASCADE**, **SET NULL**.
 
 ## 5. ER → Relational mapping (Lecture 5)
+
 - Strong entity → table; its PK becomes table PK.
 - Weak entity → table with (owner PK + partial key) as composite PK; owner PK is also FK.
 - 1:1 relationship → add FK to one side (prefer the side with total participation).
@@ -73,6 +79,7 @@ to collapse both subtypes into `employee` with nullable columns and say so — b
 - Derived attribute → do NOT store; compute in queries.
 
 ## 6. Normalization (Lecture 6) — MUST reach 3NF
+
 - **Functional dependency X → Y**: tuples agreeing on X must agree on Y.
 - **Prime attribute** = member of some candidate key; **nonprime** = otherwise.
 - **1NF**: all attribute values atomic. No composite, multivalued, or nested attributes in a tuple.
@@ -82,11 +89,13 @@ to collapse both subtypes into `employee` with nullable columns and say so — b
 - Null policy: minimize NULLs; attributes that are often NULL belong in a separate relation.
 
 ## 7. Project-specific rules (from spec)
+
 - Deliverables: R#1 Business/System Requirements + Stakeholders; R#2 ERD on A3 hardcopy; R#3 Schema + Data Dictionary; R#4 Reports with SELECT (aggregate, set operators, conditions, joins) + corresponding relational algebra + screenshots.
 - Bonus: GUI with DML + views + synonyms + user access control.
 - NOTE: the spec has **no** entity-count or attribute-count target. An earlier "~60 attributes" guideline was a user recollection, not a spec requirement — removed from scope.
 
-## 8. Agent checklist when editing drafts here
+## 8. Review checklist before finalizing a schema
+
 Before claiming a schema is correct, verify:
 - [ ] Every table has a single clearly marked PK; composite PKs only where justified by rule 5.
 - [ ] Every FK references an existing PK with the correct type.

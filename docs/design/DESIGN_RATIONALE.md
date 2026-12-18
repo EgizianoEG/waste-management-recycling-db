@@ -8,7 +8,7 @@ normalization — the four things graded on reasoning rather than output.
 This is the *why* document. The *what* lives elsewhere:
 
 | Question | File |
-|---|---|
+| --- | --- |
 | What are the entities and columns? | `12_entity_catalog_28.md` |
 | How does the ERD become relations? | `09_er_to_rm_mapping_28.md` |
 | Is it in 3NF, and how do we know? | `10_normalization_proof_28.md` |
@@ -49,7 +49,7 @@ cardinality costs more marks than an awkward edge.
 Four checks run via `build/verify_all.sh`. All four pass.
 
 | Check | What it proves |
-|---|---|
+| --- | --- |
 | `verify_docs.py` | the catalog, the mapping document and the proof name the identical 28 entities |
 | `verify_erd.py` | every catalog attribute appears as an oval and nothing extra does; no FK ovals leak in; partial keys and derived attributes are marked |
 | `verify_edges.py` | all 42 cardinalities and *both* participations per relationship match the catalog; the recursive relationship carries role labels; no sheet mixes `1`/`N` with `(min,max)` |
@@ -71,7 +71,7 @@ reconciled against the functional requirements.
 ### 2.2 What we added, and the requirement each traces to
 
 | Added | Traces to |
-|---|---|
+| --- | --- |
 | `waste_code` | FR-01 / FR-08 hazardous classification. `is_hazmat_required`, `is_hazmat_certified` and truck type `ENCLOSED_HAZMAT` all presuppose a regulatory code catalogue to key off. |
 | `fuel_log` | Spec #6 requires reporting on *"collection efficiency"*. Fuel per route and per tonne is the standard denominator for that. |
 | `vehicle_maintenance_order` | FR-06 already blocks a truck moving to `MAINTENANCE` while on an `IN_PROGRESS` trip. That rule presupposes maintenance records exist. |
@@ -140,7 +140,7 @@ An entity is weak when it has no identifying attribute of its own — its identi
 owner plus a discriminator.
 
 | Weak entity | Partial key | Why it cannot stand alone |
-|---|---|---|
+| --- | --- | --- |
 | `bin_sensor_reading` | `reading_at` | a timestamp identifies a reading only *for a given bin* |
 | `processed_material_output` | `output_line_no` | "line 3" is meaningless without the batch |
 | `request_status_history` | `history_seq_no` | "transition 2" is meaningless without the request |
@@ -253,7 +253,7 @@ the drawing scales the type with it, so effective point size is invariant. The c
 system, so the sheets align with the functional requirements. The relationships divide cleanly: **23 are
 internal to one module** (on that module's sheet) and **19 cross module boundaries** (on the module map).
 `verify_coverage.py` proves each of the 42 appears exactly once. Measured effective type on the seven ERD
-sheets: **6.2–8.3 pt** — the current figures are always in `final_diagrams/README.md`, which is
+sheets — the current figures are always in `../erd/README.md`, which is
 regenerated from the rendered files on every build.
 
 **Measurement method, since the earlier assessment was wrong:** effective size is
@@ -267,7 +267,7 @@ regenerated from the rendered files on every build.
 The seven steps were applied in order. Output: **28 relations, 45 FK constraints.**
 
 | Step | Construct | New relations | FKs added |
-|---|---|:-:|:-:|
+| --- | --- | :-: | :-: |
 | 1 | strong entities | 19 | 0 |
 | 2 | weak entities | 4 | 4 |
 | 3 | 1:1 and EER subtypes | 2 | 4 |
@@ -310,7 +310,7 @@ Nine FKs are nullable. Each nullable FK **is** the statement "participation is p
 each needs a reason:
 
 | Nullable FK | Reason |
-|---|---|
+| --- | --- |
 | `collection_trip.schedule_id` | ad-hoc recovery trips exist (FR-13) |
 | `intake_load.batch_id` | a rejected load is never batched (FR-15) |
 | `service_request.bin_id` | not every complaint concerns a specific bin |
@@ -332,17 +332,13 @@ arrive without a logged trip" — but FR-15 raises a ticket *for an arriving tri
 All 45 FKs are accounted for:
 
 | Action | Count | Where | Why |
-|---|:-:|---|---|
-| `CASCADE` | 11 | weak entity → owner (4), subtype → supertype (2), junction → participant (5) | the dependent has no identity without its parent, so an orphan is meaningless rather than merely undesirable |
-| `NO ACTION` *(explicit)* | 1 | `trip_bin_pickup.bin_id` | see below |
-| `SET NULL` | 1 | `service_request.bin_id` | a bin can be retired while its complaint history must survive |
+| --- | :-: | --- | --- |
+| `CASCADE` | 7 | `otp_verification` (1), subtype → supertype `driver`/`facility_inspector` (2), config junctions `truck_stream_compatibility`/`route_bin_stop` (4) | ephemeral 5-minute security challenges (not long-term audit history), subtype identity, and configuration pairs; no multiple-cascade-path conflicts |
+| `NO ACTION` *(explicit)* | 5 | `bin_sensor_reading`, `processed_material_output`, `request_status_history`, `trip_bin_pickup` (both FKs) | master tables use soft deletes (`deleted_at`), operational logs are immutable (`SRS.md` §5 BR-07), and `NO ACTION` prevents accidental history wipeout and SQL Server multiple-cascade-path errors |
+| `SET NULL` | 1 | `service_request.bin_id` | a bin can be removed while its complaint history must survive |
 | `NO ACTION` *(default)* | 32 | every ordinary parent-child FK | master data should not disappear silently under a referencing row |
 
-**The one deliberate asymmetry.** `trip_bin_pickup` cascades from `collection_trip` but **not** from
-`smart_bin`. Deleting a trip should remove its pickup log — the log belongs to the trip. Deleting a bin
-must *not* erase what was collected from it, because `SRS.md` §5 BR-07 makes `trip_bin_pickup` append-only
-operational history and the tonnage KPIs read it. The two FKs of one junction therefore carry different
-actions, which is correct rather than an oversight.
+**Why `otp_verification` stays `CASCADE` while history tables use `NO ACTION`.** `otp_verification` holds ephemeral 5-minute verification challenges rather than long-term operational audit history, so removing a user account cleanly removes its pending OTPs with no multiple-cascade-path conflict. By contrast, `bin_sensor_reading`, `processed_material_output`, `request_status_history`, and `trip_bin_pickup` are immutable operational history (`SRS.md` §5 BR-07) and must never be wiped out silently by a parent delete.
 
 **Caught late:** the catalog originally stated no `ON DELETE` at all for 7 of these — the weak-entity
 owner FK on `bin_sensor_reading` and all six junction FKs — while the mapping document specified
@@ -355,8 +351,7 @@ have silently defaulted them to `NO ACTION`. Now stated explicitly in the catalo
 
 ### 5.1 Surrogate primary keys
 
-Every strong entity uses `INT IDENTITY(1,1)`. Natural keys (`national_id`, `plate_number`, `code`,
-`request_code`) are declared as **alternate keys** via filtered `UNIQUE` indexes.
+Every strong entity uses `INT IDENTITY(1,1)` except `audit_log`, which uses `BIGINT IDENTITY(1,1)` for high-volume append-only logging. Natural keys (`employee_code`, `plate_number`, `code`) are declared as **alternate keys** via filtered `UNIQUE` indexes on soft-deleted master tables (`request_code` on `service_request` and `driver.license_number` use plain `UNIQUE` because those tables have no `deleted_at` column).
 
 **Why:** a surrogate PK is stable under correction — a mistyped national ID can be fixed without
 rewriting every referencing row — and it makes 2NF trivially true for 21 of the 28 tables, since a
@@ -372,8 +367,7 @@ filtered-unique constraint only, and is **not** a prime attribute. The same test
 ### 5.2 Type choices worth defending
 
 | Choice | Reason |
-|---|---|
-| `CHAR(14)` for national ID | verified against the official format: 1 century digit + 6 birth-date + 2 governorate + 4 serial + 1 check digit |
+| --- | --- |
 | `CHAR(17)` for VIN | ISO 3779, fixed length |
 | `DECIMAL(9,6)` for lat/lng | 6 decimal places ≈ 11 cm, the GIS standard |
 | `DECIMAL(10,2)` for weights | exact decimal arithmetic — the mass-balance sums in FR-17 must not drift as binary `FLOAT` does |
@@ -421,7 +415,7 @@ carry different reason text.
 Five columns are derivable from other columns **in the same row**:
 
 | Table | Column | Formula |
-|---|---|---|
+| --- | --- | --- |
 | `fuel_log` | `total_cost_egp` | `liters_dispensed × unit_price_egp` |
 | `intake_load` | `net_weight_kg` | `gross − tare` |
 | `intake_load` | `accepted_weight_kg` | `gross − tare − rejected` |
@@ -460,7 +454,7 @@ rather than `net − rejected`, and `is_sla_met` inlines the whole `sla_due_at` 
 Three further columns look similar and are **not** 3NF violations:
 
 | Table | Column | Caches |
-|---|---|---|
+| --- | --- | --- |
 | `smart_bin` | `current_fill_pct` | latest `bin_sensor_reading.fill_pct` |
 | `smart_bin` | `last_reading_at` | `MAX(reading_at)` for that bin |
 | `collection_trip` | `total_collected_kg` | `SUM(intake_load.net_weight_kg)` for that trip |
@@ -481,7 +475,7 @@ reached the DDL. That is good engineering and bad evidence. To make the reasonin
 deliberately denormalized **19-entity BEFORE** schema with 14 named defects and fixed each one.
 
 | Class | Count | Fixes |
-|---|:-:|---|
+| --- | :-: | --- |
 | 1NF (non-atomic or multivalued) | 4 | 1, 2, 3, 8 |
 | UNF → 1NF (repeating group) | 2 | 4, 7 |
 | **2NF (partial dependency)** | 1 | 5 |
@@ -512,7 +506,7 @@ not synonymous with adding tables, and we can demonstrate both kinds.
 ## 7. Decision log — alternatives considered and rejected
 
 | Decision | Rejected alternative | Why |
-|---|---|---|
+| --- | --- | --- |
 | 28 entities | keep 30 | `fee_payment` / `notification` contradict `SRS.md` §1.3 |
 | Catalog is source of truth; diagrams generated | hand-maintain each artefact | four artefacts had already drifted into mutual contradiction |
 | No FK ovals on the ERD | draw them dashed | duplicates the diamond, and collides with "derived" |
@@ -524,14 +518,20 @@ not synonymous with adding tables, and we can demonstrate both kinds.
 | Enum via `CHECK` | lookup tables | `SRS.md` §5 BR-02 |
 | Subtypes for driver / inspector | nullable columns on `employee` | 85–95% NULLs |
 | No `mechanic` subtype | subtype it for symmetry | no role-specific attributes; BR-01 forbids a 1:1 split without one |
+| `smart_bin` coordinates: plain index, no `UQ` | filtered `UQ(location_lat, location_lng)` | multiple bins for different waste streams often share the exact same station coordinates; `bin_code` handles uniqueness |
+| Drop SLA clock pausing (`is_sla_clock_paused`) | keep pausable SLA clock | keeps `sla_due_at` and `is_sla_met` as deterministic `PERSISTED` computed columns (`is_sla_met` returns `NULL` while open) |
+| Filtered unique index on `user_account_id` | plain `UNIQUE(user_account_id)` | SQL Server allows only one `NULL` in a plain `UNIQUE` constraint; both `employee` and `citizen` use `WHERE user_account_id IS NOT NULL AND deleted_at IS NULL` |
+| `NO ACTION` on history tables; `CASCADE` on OTP | `CASCADE` on all weak entities | protects immutable history (`BR-07`) and avoids cascade-path risks; OTPs are ephemeral 5-minute challenges |
+| Omit `national_id` + Dynamic Data Masking | store `national_id` or split into 1:1 PII table | no FR/RPT needs `national_id` (data minimization); a 1:1 PII table in the same DB breaks `BR-01` without adding a real security boundary. Remaining PII (`email`, `phone`, `salary_egp`) uses SQL Server `MASKED WITH` |
+| `citizen.phone` non-unique + sentinel `citizen_id = 0` | make `citizen.phone` `NOT NULL UNIQUE` or `service_request.citizen_id` nullable | phone numbers are recycled and reassigned across people over time, so they are not reliable identifiers; a reserved sentinel `citizen_id = 0` keeps `R31` total participation for anonymous/dispatched reports |
 
 ---
 
 ## 8. Known risks, and the prepared answer
 
 | A marker might say | Answer |
-|---|---|
-| "Your ERD isn't on one A3 sheet." | It cannot be, at legible size; measurements are in `final_diagrams/README.md`. Seven A3 sheets, verified complete and non-overlapping. |
+| --- | --- |
+| "Your ERD isn't on one A3 sheet." | It cannot be, at legible size; measurements are in `../erd/README.md`. Seven A3 sheets, verified complete and non-overlapping. |
 | "Specialization isn't in our lectures." | Correct, and we flag it. Elmasri Ch. 4 / Ch. 9.2. The fallback design is documented. |
 | "These five columns break 3NF." | Agreed, and named individually in §6.4, with the reason for keeping them and the one-line route back. |
 | "Why is `vehicle_maintenance_order` in a waste project?" | FR-06 presupposes maintenance records; fuel and maintenance feed the "collection efficiency" KPI the brief requires. |

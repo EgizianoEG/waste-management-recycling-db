@@ -2,7 +2,7 @@
 
 **Companion to `DESIGN_RATIONALE.md`.** That document explains the *method* and the contested design decisions. This one goes item by item: all **28 entities**, all **42 relationships** and all **45 foreign keys**.
 
-Structure (columns, keys, nullability, cardinality, participation) is generated from `12_entity_catalog_28.md`, so it cannot drift from the data dictionary. The reasoning is written by hand. `build/rationalegen.py` fails the build if any entity, relationship or non-key column lacks an explanation.
+Structure (columns, keys, nullability, cardinality, participation) is generated from `12_entity_catalog_28.md`, so it cannot drift from the data dictionary. The reasoning is written by hand. `tools/diagram-build/generators/rationalegen.py` fails the build if any entity, relationship or non-key column lacks an explanation.
 
 **How participation is read throughout:** a relationship is **total** on the child side exactly when its foreign key is `NOT NULL`, and **partial** when the FK is nullable. On the parent side it is partial unless every parent must have at least one child — true once in this schema (R36). So each 'why is this line double?' question resolves to a `NOT NULL`, not an opinion.
 
@@ -10,17 +10,17 @@ Structure (columns, keys, nullability, cardinality, participation) is generated 
 
 ## Contents
 
-**M1 — Geography & Smart Bins:** [1. `waste_code`](#1-waste-code) · [2. `zone`](#2-zone) · [3. `waste_stream`](#3-waste-stream) · [4. `smart_bin`](#4-smart-bin) · [5. `bin_sensor_reading`](#5-bin-sensor-reading)
+**M1 — Geography & Smart Bins:** [1. `waste_code`](#1-waste_code) · [2. `zone`](#2-zone) · [3. `waste_stream`](#3-waste_stream) · [4. `smart_bin`](#4-smart_bin) · [5. `bin_sensor_reading`](#5-bin_sensor_reading)
 
-**M2 — Fleet & Workforce:** [6. `truck`](#6-truck) · [7. `truck_stream_compatibility`](#7-truck-stream-compatibility) · [8. `employee`](#8-employee) · [9. `driver`](#9-driver) · [10. `facility_inspector`](#10-facility-inspector) · [11. `fuel_log`](#11-fuel-log) · [12. `vehicle_maintenance_order`](#12-vehicle-maintenance-order)
+**M2 — Fleet & Workforce:** [6. `truck`](#6-truck) · [7. `truck_stream_compatibility`](#7-truck_stream_compatibility) · [8. `employee`](#8-employee) · [9. `driver`](#9-driver) · [10. `facility_inspector`](#10-facility_inspector) · [11. `fuel_log`](#11-fuel_log) · [12. `vehicle_maintenance_order`](#12-vehicle_maintenance_order)
 
-**M3 — Scheduling, Routes & Collection:** [13. `collection_route`](#13-collection-route) · [14. `route_bin_stop`](#14-route-bin-stop) · [15. `collection_schedule`](#15-collection-schedule) · [16. `collection_trip`](#16-collection-trip) · [17. `trip_bin_pickup`](#17-trip-bin-pickup)
+**M3 — Scheduling, Routes & Collection:** [13. `collection_route`](#13-collection_route) · [14. `route_bin_stop`](#14-route_bin_stop) · [15. `collection_schedule`](#15-collection_schedule) · [16. `collection_trip`](#16-collection_trip) · [17. `trip_bin_pickup`](#17-trip_bin_pickup)
 
-**M4 — Recycling Operations:** [18. `recycling_center`](#18-recycling-center) · [19. `intake_load`](#19-intake-load) · [20. `processing_batch`](#20-processing-batch) · [21. `processed_material_output`](#21-processed-material-output)
+**M4 — Recycling Operations:** [18. `recycling_center`](#18-recycling_center) · [19. `intake_load`](#19-intake_load) · [20. `processing_batch`](#20-processing_batch) · [21. `processed_material_output`](#21-processed_material_output)
 
-**M5 — Citizens & Service Requests:** [22. `citizen`](#22-citizen) · [23. `service_request`](#23-service-request) · [24. `request_status_history`](#24-request-status-history)
+**M5 — Citizens & Service Requests:** [22. `citizen`](#22-citizen) · [23. `service_request`](#23-service_request) · [24. `request_status_history`](#24-request_status_history)
 
-**M6 — Auth, OTP, Audit & Security:** [25. `role`](#25-role) · [26. `user_account`](#26-user-account) · [27. `otp_verification`](#27-otp-verification) · [28. `audit_log`](#28-audit-log)
+**M6 — Auth, OTP, Audit & Security:** [25. `role`](#25-role) · [26. `user_account`](#26-user_account) · [27. `otp_verification`](#27-otp_verification) · [28. `audit_log`](#28-audit_log)
 
 ---
 
@@ -40,9 +40,9 @@ Structure (columns, keys, nullability, cardinality, participation) is generated 
 
 The six-digit List-of-Waste code, e.g. `20 01 01`. Hazardous entries carry a trailing asterisk.
 
-**Classification** — `description`, `hazardous_flag`
+**Classification** — `description`, `is_hazardous`
 
-`description` is the official wording. `hazardous_flag` mirrors the asterisk — stored rather than parsed out of `code` at query time because every hazmat check reads it.
+`description` is the official wording. `is_hazardous` mirrors the asterisk — stored rather than parsed out of `code` at query time because every hazmat check reads it.
 
 ### Relationships
 
@@ -164,7 +164,7 @@ Human-readable asset tag.
 
 **Location** — `location_lat`, `location_lng`
 
-`DECIMAL(9,6)` — 6 decimal places is ~11 cm, the GIS standard. Needed for route ordering and for dispatching against a citizen complaint.
+`DECIMAL(9,6)` — 6 decimal places is ~11 cm, the GIS standard. Needed for route ordering and for dispatching against a citizen complaint. No unique index on coordinates (co-located bins of different streams share a station); uniqueness relies on `bin_code`, with a plain non-unique index for map queries.
 
 **Capacity and calibration** — `capacity_liters`, `empty_depth_cm`, `full_depth_cm`
 
@@ -178,14 +178,14 @@ These three are what make an ultrasonic reading meaningful. The sensor measures 
 
 Denormalized copies of the latest reading, sanctioned by BR-06. **Not** a 3NF violation: their determinant lives in `bin_sensor_reading`, a different relation, so no intra-relation FD exists. Kept because the dispatcher map reads them on every refresh and the alternative is a correlated subquery per bin.
 
-**Lifecycle** — `installed_at` *(null)*
+**Lifecycle** — `installed_date` *(null)*
 
 Nullable — bins migrated from the legacy paper register have no known install date.
 
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `zone_id` | `zone` | NOT NULL | NO ACTION (default) | ordinary reference |
 | `waste_stream_id` | `waste_stream` | NOT NULL | NO ACTION (default) | ordinary reference |
 
@@ -225,7 +225,7 @@ Partial — `bin_id` is nullable because not every complaint concerns a specific
 
 **Why it is its own entity.** **Weak entity.** A reading has no identity of its own — a timestamp identifies a reading only *for a given bin*. Extracting it is normalization Fix 1: the denormalized design held a `readings_json` blob on `smart_bin`, which is a 1NF break and makes 'all bins over 80% last Tuesday' unanswerable in SQL.
 
-**Key choice.** Composite `{bin_id, reading_at}`. `reading_at` is the **partial key** (dashed underline; printed with an asterisk because Graphviz cannot draw a dashed underline). `bin_id` is both PK component and the identifying FK.
+**Key choice.** Composite `{bin_id, reading_at}`. `reading_at` is the **partial key** (dashed underline; printed with an asterisk because Graphviz cannot draw a dashed underline). `bin_id` is both PK component and the identifying FK (`ON DELETE NO ACTION` per BR-07).
 
 ### Attributes
 
@@ -245,7 +245,7 @@ Distinct from `reading_at`. A sensor buffers when the network is down, so a read
 
 | Column | References | Null? | On delete | Role |
 |---|---|---|---|---|
-| `bin_id` | `smart_bin` | NOT NULL | CASCADE | identifying — part of the composite PK |
+| `bin_id` | `smart_bin` | NOT NULL | NO ACTION | identifying — part of the composite PK |
 
 ### Relationships
 
@@ -316,7 +316,7 @@ A trip uses one truck. Total on the trip side: dispatching without a vehicle is 
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `truck_id` | `truck` | NOT NULL | CASCADE | identifying — part of the composite PK |
 | `waste_stream_id` | `waste_stream` | NOT NULL | CASCADE | identifying — part of the composite PK |
 
@@ -338,13 +338,13 @@ This table does not appear on the ERD as a box. At the conceptual level it **is*
 
 **Why it is its own entity.** One table for the facts every employee has, with role-specific facts pushed into subtypes. Keeping driver and inspector columns here would leave ~85% and ~95% of rows NULL respectively.
 
-**Key choice.** Surrogate `employee_id`. Two alternate keys: `employee_code` (HR payroll) and `national_id` (civil registry). `email` is unique but **nullable**, so it is a filtered unique constraint, not a candidate key.
+**Key choice.** Surrogate `employee_id`. Alternate key: `employee_code` (HR payroll). `national_id` is intentionally omitted for PII minimization (`SRS.md` §5 BR-08). `email` is unique but **nullable**, so it is a filtered unique constraint, not a candidate key.
 
 ### Attributes
 
-**Identity** — `employee_code` *(AK)*, `national_id` *(AK)*
+**Identity** — `employee_code` *(AK)*
 
-`national_id` is `CHAR(14)` — the Egyptian civil ID is a fixed 14 digits: century + YYMMDD + governorate + serial + check digit. Note it encodes date of birth, which is why we deliberately store no separate `birth_date`: that would be a transitive dependency on a candidate key.
+HR payroll identifier (`UNIQUE` among active rows). `national_id` is omitted because no FR/RPT requires it and splitting it into a 1:1 PII table in the same database would break BR-01.
 
 **Name** — `first_name`, `last_name`
 
@@ -404,7 +404,7 @@ Partial — a request is unassigned when first filed. Targets `employee`, not a 
 
 `license_class` is `PROF_1/2/3`, the Egyptian professional classes — verified: a driver holds 3rd class for three years, then 2nd, then 1st, and 1st covers all vehicle types. `license_expiry_date` is what FR-08 checks before dispatch. Note `license_class` does **not** determine `license_expiry_date` — two PROF_2 drivers expire on different dates — so there is no transitive dependency here.
 
-**Endorsements** — `is_hazmat_certified`, `medical_cert_expiry` *(null)*
+**Endorsements** — `is_hazmat_certified`, `medical_cert_expiry_date` *(null)*
 
 `is_hazmat_certified` is a separate endorsement in Egyptian regulation, independent of class, so it is its own column rather than inferred from `license_class`. FR-08 blocks assigning a driver without it to a route whose stream has `is_hazmat_required = 1`.
 
@@ -449,7 +449,7 @@ Both NOT NULL — an inspector without a current certificate is not an inspector
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `employee_id` | `employee` | NOT NULL | CASCADE | identifying — part of the composite PK |
 | `center_id` | `recycling_center` | NOT NULL | NO ACTION (default) | ordinary reference |
 
@@ -496,7 +496,7 @@ FR-16 makes an inspector accountable for each batch. Subtype-targeted, as R26.
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `truck_id` | `truck` | NOT NULL | NO ACTION (default) | ordinary reference |
 | `driver_id` | `driver` | NOT NULL | NO ACTION (default) | ordinary reference |
 
@@ -520,7 +520,7 @@ Someone must be accountable for each fill, and FR-07 makes that a driver. The FK
 
 **Why it is its own entity.** An addition beyond the reference's 25. Separate from `truck.status` because status is a single current value while maintenance is a history with cost, duration and cause.
 
-**Key choice.** Surrogate `wo_id`.
+**Key choice.** Surrogate `maintenance_order_id`.
 
 ### Attributes
 
@@ -543,7 +543,7 @@ Nullable; the only unstructured field in the module.
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `truck_id` | `truck` | NOT NULL | NO ACTION (default) | ordinary reference |
 | `mechanic_id` | `employee` | NULL | NO ACTION (default) | ordinary reference |
 
@@ -582,7 +582,7 @@ Planning figures, compared against actuals for the efficiency KPI. `estimated_du
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `zone_id` | `zone` | NOT NULL | NO ACTION (default) | ordinary reference |
 | `waste_stream_id` | `waste_stream` | NOT NULL | NO ACTION (default) | ordinary reference |
 
@@ -633,7 +633,7 @@ Depends on *both* halves of the key: bin X is stop 3 on route A and stop 7 on ro
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `route_id` | `collection_route` | NOT NULL | CASCADE | identifying — part of the composite PK |
 | `bin_id` | `smart_bin` | NOT NULL | CASCADE | identifying — part of the composite PK |
 
@@ -716,7 +716,7 @@ Enum via CHECK. `ABORTED` and `DISRUPTED` are distinct so the efficiency KPI can
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `route_id` | `collection_route` | NOT NULL | NO ACTION (default) | ordinary reference |
 | `schedule_id` | `collection_schedule` | NULL | NO ACTION (default) | ordinary reference |
 | `truck_id` | `truck` | NOT NULL | NO ACTION (default) | ordinary reference |
@@ -777,8 +777,8 @@ The five outcomes are FR-12 verbatim. `outcome → exception_reason` is **not** 
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
-| `trip_id` | `collection_trip` | NOT NULL | CASCADE | identifying — part of the composite PK |
+| --- | --- | --- | --- | --- |
+| `trip_id` | `collection_trip` | NOT NULL | NO ACTION | identifying — part of the composite PK |
 | `bin_id` | `smart_bin` | NOT NULL | NO ACTION | identifying — part of the composite PK |
 
 ### The relationship this table realises
@@ -864,7 +864,7 @@ When the ticket was raised, distinct from the trip's own timestamps.
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `trip_id` | `collection_trip` | NOT NULL | NO ACTION (default) | ordinary reference |
 | `center_id` | `recycling_center` | NOT NULL | NO ACTION (default) | ordinary reference |
 | `inspector_id` | `facility_inspector` | NOT NULL | NO ACTION (default) | ordinary reference |
@@ -913,7 +913,7 @@ Partial on **both** sides: `batch_id` is nullable because FR-15 leaves a fully r
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `center_id` | `recycling_center` | NOT NULL | NO ACTION (default) | ordinary reference |
 | `inspector_id` | `facility_inspector` | NOT NULL | NO ACTION (default) | ordinary reference |
 
@@ -945,7 +945,7 @@ Partial on **both** sides: `batch_id` is nullable because FR-15 leaves a fully r
 
 **Why it is its own entity.** **Weak entity.** 'Line 3' has no meaning without its batch. Normalization Fix 7: the denormalized design held `output_1_grade … output_5_weight` as a repeating group on `processing_batch`, capping a batch at five outputs.
 
-**Key choice.** Composite `{batch_id, output_line_no}`; `output_line_no` is the partial key. `ON DELETE CASCADE`.
+**Key choice.** Composite `{batch_id, output_line_no}`; `output_line_no` is the partial key. `ON DELETE NO ACTION` (BR-07).
 
 ### Attributes
 
@@ -961,7 +961,7 @@ Partial on **both** sides: `batch_id` is nullable because FR-15 leaves a fully r
 
 | Column | References | Null? | On delete | Role |
 |---|---|---|---|---|
-| `batch_id` | `processing_batch` | NOT NULL | CASCADE | identifying — part of the composite PK |
+| `batch_id` | `processing_batch` | NOT NULL | NO ACTION | identifying — part of the composite PK |
 
 ### Relationships
 
@@ -979,13 +979,13 @@ Identifying. An output line cannot exist without its batch. Partial on the batch
 
 **Why it is its own entity.** Separate from `user_account` because not every citizen self-registers for the portal — field agents record complaints on behalf of residents who never create a login. That is why the link is a nullable 1:1 rather than a merge.
 
-**Key choice.** Surrogate `citizen_id`; `national_id` is the alternate key. `email` is nullable-unique, not a candidate key.
+**Key choice.** Surrogate `citizen_id` (sole candidate key). `national_id` is omitted for PII minimization (`SRS.md` §5 BR-08), `phone` is nullable and non-unique because phone numbers are recycled across people over time, and `email` is nullable-unique (not a candidate key). A reserved sentinel row (`citizen_id = 0`) handles anonymous/dispatched reports.
 
 ### Attributes
 
-**Identity** — `national_id` *(AK)*, `first_name`, `last_name`
+**Identity** — `first_name`, `last_name`
 
-Same `CHAR(14)` civil ID as `employee`, same reason for storing no separate birth date.
+The composite attribute `full_name` decomposed into atomic columns per Lecture 5.
 
 **Contact** — `phone` *(null)*, `email` *(unique, nullable)*
 
@@ -1002,7 +1002,7 @@ When the resident entered the system.
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `zone_id` | `zone` | NOT NULL | NO ACTION (default) | ordinary reference |
 | `user_account_id` | `user_account` | NULL | NO ACTION (default) | ordinary reference |
 
@@ -1046,9 +1046,9 @@ The six categories and four priority lanes are FR-18's. Priority determines the 
 
 Both nullable — a phoned-in complaint has neither.
 
-**SLA** — `submitted_at`, `sla_due_at` *(derived)*, `is_sla_met` *(derived, null)*
+**SLA** — `submitted_at`, `sla_due_at` *(derived)*, `is_sla_met` *(derived, null)*, `is_escalated`
 
-`sla_due_at` and `is_sla_met` are **derived and a documented 3NF departure** (§6.4). `is_sla_met` must inline the whole `sla_due_at` expression rather than reference it, per BR-05.
+`sla_due_at` and `is_sla_met` are **derived and a documented 3NF departure** (§6.4). `is_sla_met` must inline the whole `sla_due_at` expression rather than reference it, per BR-05, and returns `NULL` while `resolved_at IS NULL`. `is_escalated` defaults to 0 and is flagged by `dbo.sp_escalate_overdue_requests` (FR-21, RPT-06).
 
 **Workflow** — `status`, `resolved_at` *(null)*, `resolution_notes` *(null)*
 
@@ -1061,7 +1061,7 @@ Both nullable — a phoned-in complaint has neither.
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `citizen_id` | `citizen` | NOT NULL | NO ACTION (default) | ordinary reference |
 | `zone_id` | `zone` | NOT NULL | NO ACTION (default) | ordinary reference |
 | `bin_id` | `smart_bin` | NULL | SET NULL | ordinary reference |
@@ -1102,19 +1102,15 @@ Identifying, and the **only relationship in the schema that is total on both sid
 
 **Requirement it serves.** FR-20 and FR-21.
 
-**Why it is its own entity.** **Weak entity.** Normalization Fix 10: the denormalized design held a single `previous_status` column, which keeps one step of history and makes SLA-pause accounting impossible. This is a *data-loss* defect rather than a normal-form violation, and is labelled as such.
+**Why it is its own entity.** **Weak entity.** Normalization Fix 10: the denormalized design held a single `previous_status` column, which keeps only one step of history. This is a *data-loss* defect rather than a normal-form violation, and is labelled as such.
 
-**Key choice.** Composite `{request_id, history_seq_no}`; `history_seq_no` is the partial key. `ON DELETE CASCADE`.
+**Key choice.** Composite `{request_id, history_seq_no}`; `history_seq_no` is the partial key. `ON DELETE NO ACTION` (BR-07).
 
 ### Attributes
 
 **Transition** — `status_from` *(null)*, `status_to`, `changed_at`
 
 `status_from` is nullable — the first row records creation, which has no prior state.
-
-**SLA accounting** — `is_sla_clock_paused`
-
-FR-20 pauses the clock while waiting on external action. Stored per transition, not derived from `status_to`, because whether a given hold pauses the clock is a business-rule decision taken at the time.
 
 **Note** — `note` *(null)*
 
@@ -1123,8 +1119,8 @@ Optional free text explaining the transition.
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
-| `request_id` | `service_request` | NOT NULL | CASCADE | identifying — part of the composite PK |
+| --- | --- | --- | --- | --- |
+| `request_id` | `service_request` | NOT NULL | NO ACTION | identifying — part of the composite PK |
 | `actor_user_id` | `user_account` | NOT NULL | NO ACTION (default) | ordinary reference |
 
 ### Relationships
@@ -1233,7 +1229,7 @@ Partial — `user_account_id` is nullable because system-initiated changes have 
 
 **Why it is its own entity.** **Weak entity.** Normalization Fix 14: the denormalized design held `last_otp_hash`, `last_otp_expires` and `otp_attempt_count` on `user_account`, which keeps only the most recent challenge and makes rate-limit forensics impossible. Another *data-loss* defect rather than a normal-form one.
 
-**Key choice.** Composite `{user_account_id, otp_seq_no}`; `otp_seq_no` is the partial key. `ON DELETE CASCADE`.
+**Key choice.** Composite `{user_account_id, otp_seq_no}`; `otp_seq_no` is the partial key. `ON DELETE CASCADE` (ephemeral 5-minute security challenges, not long-term audit history).
 
 ### Attributes
 
