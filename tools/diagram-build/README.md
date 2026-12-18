@@ -1,6 +1,6 @@
 # Diagram and document generators
 
-These build the diagrams in [`docs/final_diagrams/`](../../docs/final_diagrams/) and
+These build the diagrams in [`docs/erd/`](../../docs/erd/) (`pdf/`, `svg/`, `png/`) and
 [`docs/design/ENTITY_REFERENCE.md`](../../docs/design/ENTITY_REFERENCE.md) from a single source of
 truth: [`docs/design/12_entity_catalog_28.md`](../../docs/design/12_entity_catalog_28.md).
 
@@ -21,14 +21,14 @@ Generating everything from the catalog makes that class of error structurally im
 ## What each script does
 
 | Script | Output |
-|---|---|
+| --- | --- |
 | `erdgen.py` | Chen ERD — `full` (one sheet), `map` (inter-module), `modules` (six per-module sheets) |
 | `schemagen.py` | relational-schema diagram; `compact` for the keys-only overview |
 | `normgen.py` | the 14 BEFORE→AFTER normalization strips; `1` / `2` split them across two A3 sheets |
 | `beforegen.py` | the pre-normalization ERD; `full` keeps every attribute, default trims to keys + violations for A3 |
 | `ertormgen.py` | splits the Lecture-5 7-step walkthrough across two A3 sheets |
 | `rationalegen.py` | `ENTITY_REFERENCE.md` — per-entity, per-relationship, per-FK rationale |
-| `readmegen.py` | the measured print-size table in `final_diagrams/README.md` |
+| `readmegen.py` | the measured print-size table in `docs/erd/README.md` |
 | `fixglyphs.py` | wraps glyphs Helvetica lacks (`◇ ∪ ⟷ ⊙ ⊂`) in a symbol font |
 | `build_all.sh` | regenerates and renders everything as SVG + PDF |
 | `make_images.sh` | renders the six single-image PNGs |
@@ -53,33 +53,29 @@ the UNF→1NF→2NF→3NF method walkthrough, and the ER→RM step walkthrough.
 `rationalegen.py` additionally refuses to emit `ENTITY_REFERENCE.md` if any entity, relationship or
 non-key column has no written explanation.
 
+## Layout
+
+```text
+tools/diagram-build/
+├── build.py          # Cross-platform Python 3 CLI (all | svg-pdf | png | verify)
+├── generators/       # erdgen.py, schemagen.py, normgen.py, beforegen.py, ertormgen.py,
+│                     # rationalegen.py, readmegen.py, fixglyphs.py
+├── templates/        # Hand-written DOT templates (src_*.dot)
+├── checks/           # Automated catalog consistency checks (verify_*.py)
+├── build_all.sh      # Thin wrapper -> build.py svg-pdf
+├── make_images.sh    # Thin wrapper -> build.py png
+└── verify_all.sh     # Thin wrapper -> build.py verify
+```
+
 ## Running them
 
-**These scripts resolve paths relative to the current directory, and expect the layout of the ERD
-lead's working folder — the markdown documents in `.`, these scripts in `./build/`, and output to
-`./final_diagrams/`.** They were not written to run from a checkout of this repository, and have not
-been tested that way. To regenerate:
-
-```
-working-folder/
-  12_entity_catalog_28.md        <- docs/design/
-  09_er_to_rm_mapping_28.md      <- docs/design/
-  10_normalization_proof_28.md   <- docs/design/
-  src_*.dot                      <- tools/diagram-build/
-  build/                         <- tools/diagram-build/ (the .py and .sh files)
-  final_diagrams/                <- output
-```
-
-then:
+Run `build.py` directly from the repository root on **Windows (PowerShell/CMD/Git Bash), macOS, or Linux**. It uses `sys.executable`, creates an isolated temporary staging directory (auto-cleaned on exit), and auto-detects Graphviz (`dot`/`neato`) on `PATH` and standard install locations.
 
 ```bash
-bash build/build_all.sh     # regenerate every .dot, render SVG + PDF, rebuild the two READMEs
-bash build/make_images.sh   # render the six single-image PNGs
-bash build/verify_all.sh    # the four checks
+python tools/diagram-build/build.py all       # rebuild 16 SVGs + PDFs, 6 PNGs, README, ENTITY_REFERENCE.md, and run all 4 checks
+python tools/diagram-build/build.py svg-pdf   # rebuild 16 SVGs + PDFs + docs + run all 4 checks
+python tools/diagram-build/build.py png       # render the 6 complete 150 dpi PNGs into docs/erd/png/
+python tools/diagram-build/build.py verify    # run the 4 consistency checks without re-rendering
 ```
 
-Requires Graphviz (tested on 16.1.2), Python 3.11, and Pillow for `make_images.sh`.
-
-Making them runnable directly from the repository root would mean parameterising the input and output
-paths — worth doing if anyone other than the ERD lead needs to rebuild, but not done yet, and claiming
-otherwise would be untrue.
+Requires **Python 3.11+** (standard library only) and **Graphviz** (tested on 16.1.3). On macOS/Linux, use `python3` if `python` is not mapped.

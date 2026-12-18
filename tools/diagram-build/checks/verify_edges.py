@@ -1,7 +1,12 @@
 # -*- coding: utf-8 -*-
-import re, sys, io
+"""Check 3/4: verify cardinality, participation, EER specialization arcs, and recursive role labels."""
+import io
+import re
+import sys
+
 sys.path.insert(0, 'build')
-from erdgen import parse, ASSOCIATIVE
+from erdgen import ASSOCIATIVE, parse
+
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 dotf = sys.argv[1]
 dot = open(dotf, encoding='utf-8').read()
@@ -10,6 +15,21 @@ fails = []
 print('=== RELATIONSHIP EDGES vs CATALOG :', dotf, '===')
 for r in rels:
     rid, l, rt = r['id'], r['left'], r['right']
+    if 'specialization' in r['card']:
+        sid = 'spec_%s' % l
+        e_l = re.search(r'^\s*%s -- %s \[([^\]]*)\];' % (re.escape(l), sid), dot, re.M)
+        e_r = re.search(r'^\s*%s -- %s \[([^\]]*)\];' % (sid, re.escape(rt)), dot, re.M)
+        if not (e_l and e_r):
+            fails.append('%s %s: specialization edge(s) missing' % (rid, r['desc'][:40])); continue
+        dl, br = 'black:black' in e_l.group(1), e_r.group(1)
+        if dl != r['lp']:
+            fails.append('%s %s--%s: superclass participation drawn %s, catalog says %s'
+                         % (rid, l, rt, 'TOTAL' if dl else 'partial', 'total' if r['lp'] else 'partial'))
+        if '8834' not in br:
+            fails.append('%s: subtype arc missing subset symbol' % rid)
+        if 'black:black' in br:
+            fails.append('%s: subtype arc should be single line (double line belongs on superclass side)' % rid)
+        continue
     # find both edges of this relationship
     e_l = re.search(r'^\s*%s -- %s \[([^\]]*)\];' % (re.escape(l), rid), dot, re.M) or \
           re.search(r'^\s*%s -- %s \[([^\]]*)\];' % (rid, re.escape(l)), dot, re.M)

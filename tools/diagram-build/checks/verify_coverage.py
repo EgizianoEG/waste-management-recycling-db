@@ -1,8 +1,13 @@
 # -*- coding: utf-8 -*-
-"""Every relationship and attribute in the catalog must appear on the A3 sheet set."""
-import re, sys, io, glob
+"""Check 4/4: verify every relationship appears on exactly one A3 sheet and no attribute/entity is dropped."""
+import glob
+import io
+import re
+import sys
+
 sys.path.insert(0, 'build')
-from erdgen import parse, MODULE, ASSOCIATIVE, AUDIT
+from erdgen import ASSOCIATIVE, AUDIT, MODULE, parse
+
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 ents, rels = parse()
 sheets = ['build/out_map.dot'] + sorted(glob.glob('build/out_M[1-6].dot'))
@@ -12,7 +17,11 @@ fails = []
 # --- relationships: each must be drawn on exactly one sheet ---
 loc = {}
 for r in rels:
-    on = [f for f in sheets if re.search(r'^\s*%s \[' % r['id'], txt[f], re.M)]
+    if 'specialization' in r['card']:
+        sid = 'spec_%s' % r['left']
+        on = [f for f in sheets if re.search(r'^\s*%s -- %s \[' % (sid, re.escape(r['right'])), txt[f], re.M)]
+    else:
+        on = [f for f in sheets if re.search(r'^\s*%s \[' % r['id'], txt[f], re.M)]
     loc[r['id']] = on
     if len(on) == 0: fails.append('%s (%s) appears on NO sheet' % (r['id'], r['desc'][:45]))
     elif len(on) > 1: fails.append('%s appears on %d sheets: %s' % (r['id'], len(on), on))

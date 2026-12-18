@@ -1,11 +1,23 @@
 # -*- coding: utf-8 -*-
 """Wrap glyphs that Helvetica lacks in a symbol font, inside HTML-like labels only.
-Verified visually: Helvetica renders these as .notdef boxes. Graphviz reports the same
-estimated text width either way, so this cannot be detected programmatically."""
-import re, sys, io
+
+Helvetica renders certain Unicode math/diagram glyphs as missing-glyph (.notdef) boxes,
+while Graphviz still estimates normal widths for them (making the bug invisible to checks).
+A bracket-depth scan is used instead of a regex because DOT HTML labels can contain
+nested tags such as `<<B>text</B>>`.
+"""
+import io
+import platform
+import re
+import sys
+
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
-RISKY = '\u25C7\u222A\u27F7\u2299\u2282\u2286\u2705'   # diamond union longarrow circleddot subset subseteq check
-FACE = 'Segoe UI Symbol'
+
+# Glyphs missing from Helvetica: diamond, union, long double arrow, circled dot,
+# subset, subset-or-equal, and check mark.
+RISKY = '\u25C7\u222A\u27F7\u2299\u2282\u2286\u2705'
+_SYS = platform.system()
+FACE = 'Segoe UI Symbol' if _SYS == 'Windows' else ('Apple Symbols' if _SYS == 'Darwin' else 'DejaVu Sans')
 
 def fix(text):
     out, i, n, hits = [], 0, len(text), 0

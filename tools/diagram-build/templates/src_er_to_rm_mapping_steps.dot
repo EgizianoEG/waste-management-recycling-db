@@ -29,7 +29,7 @@ digraph ERtoRM_Mapping {
                 <TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" BGCOLOR="#F4F6FA">
                 <TR><TD><B>EMPLOYEE</B><BR/>
                     <FONT POINT-SIZE="8">○ employee_id (key)<BR/>
-                    ○ national_id (alt key)<BR/>
+                    ○ employee_code (alt key)<BR/>
                     ○ full_name (composite: first_name, last_name)<BR/>
                     ○ phone, email, salary_egp, hire_date</FONT></TD></TR>
                 </TABLE>
@@ -40,7 +40,7 @@ digraph ERtoRM_Mapping {
             <TR><TD>
                 <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#E8F5E9">
                 <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>EMPLOYEE</B></FONT></TD></TR>
-                <TR><TD ALIGN="LEFT"><U>employee_id</U>, <B>national_id</B>,<BR/>first_name, last_name,<BR/>phone, email, salary_egp, hire_date</TD></TR>
+                <TR><TD ALIGN="LEFT"><U>employee_id</U>, <B>employee_code</B>,<BR/>first_name, last_name,<BR/>phone, email, salary_egp, hire_date</TD></TR>
                 </TABLE>
             </TD></TR></TABLE>>];
         s1_er -> s1_rm [label=<Step 1<BR/>flatten<BR/>composites>, color="#1565C0", fontcolor="#1565C0"];
@@ -52,7 +52,7 @@ digraph ERtoRM_Mapping {
     // ============================================================
     subgraph cluster_s2 {
         label=<<B>STEP 2 · Weak entity type → 1 relation with composite PK</B><BR/>
-               <FONT POINT-SIZE="10">PK = (owner's PK) <FONT FACE="Segoe UI Symbol">∪</FONT> (weak's partial key) · FK to owner ON DELETE CASCADE · 4 relations in our schema</FONT>>;
+               <FONT POINT-SIZE="10">PK = (owner's PK) <FONT FACE="Segoe UI Symbol">∪</FONT> (weak's partial key) · FK to owner (NO ACTION on history, CASCADE on OTP) · 4 relations</FONT>>;
         labeljust="l"; style="rounded,filled"; fillcolor="#FFF3E0"; color="#E65100"; fontsize=12; margin=15;
         {rank=same;
         s2_er [shape=plaintext, label=<
@@ -78,12 +78,12 @@ digraph ERtoRM_Mapping {
                 <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#E8F5E9">
                 <TR><TD BGCOLOR="#E65100"><FONT COLOR="white"><B>BIN_SENSOR_READING</B></FONT></TD></TR>
                 <TR><TD ALIGN="LEFT"><U>bin_id</U>, <U>reading_at</U>,<BR/>fill_pct, temperature_c, battery_pct, ...<BR/>
-                    <I>FK: bin_id → SMART_BIN(bin_id)<BR/>ON DELETE CASCADE</I></TD></TR>
+                    <I>FK: bin_id → SMART_BIN(bin_id)<BR/>ON DELETE NO ACTION (BR-07)</I></TD></TR>
                 </TABLE>
             </TD></TR>
-            <TR><TD><FONT POINT-SIZE="8" COLOR="#555555">same pattern for:<BR/>
-                PROCESSED_MATERIAL_OUTPUT, REQUEST_STATUS_HISTORY, OTP_VERIFICATION</FONT></TD></TR></TABLE>>];
-        s2_er -> s2_rm [label=<Step 2<BR/>composite PK<BR/>+ FK CASCADE>, color="#E65100", fontcolor="#E65100"];
+            <TR><TD><FONT POINT-SIZE="8" COLOR="#555555">NO ACTION: PROCESSED_MATERIAL_OUTPUT, REQUEST_STATUS_HISTORY<BR/>
+                CASCADE (ephemeral): OTP_VERIFICATION</FONT></TD></TR></TABLE>>];
+        s2_er -> s2_rm [label=<Step 2<BR/>composite PK<BR/>+ owner FK>, color="#E65100", fontcolor="#E65100"];
         }
     }
 
@@ -124,7 +124,7 @@ digraph ERtoRM_Mapping {
             <TR><TD>
                 <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#E8F5E9">
                 <TR><TD BGCOLOR="#663399"><FONT COLOR="white"><B>DRIVER</B></FONT></TD></TR>
-                <TR><TD ALIGN="LEFT"><U>employee_id</U>, <B>license_number</B>,<BR/>license_class, license_expiry_date,<BR/>is_hazmat_certified, medical_cert_expiry<BR/>
+                <TR><TD ALIGN="LEFT"><U>employee_id</U>, <B>license_number</B>,<BR/>license_class, license_expiry_date,<BR/>is_hazmat_certified, medical_cert_expiry_date<BR/>
                     <I>FK: employee_id → EMPLOYEE(employee_id)<BR/>ON DELETE CASCADE</I></TD></TR>
                 </TABLE>
             </TD></TR>
@@ -135,7 +135,7 @@ digraph ERtoRM_Mapping {
                     <I>FK: employee_id → EMPLOYEE(employee_id)<BR/>FK: center_id → RECYCLING_CENTER(center_id)</I></TD></TR>
                 </TABLE>
             </TD></TR>
-            <TR><TD><FONT POINT-SIZE="8" COLOR="#555555">Also: user_account_id FK on EMPLOYEE and CITIZEN (both nullable, UNIQUE)</FONT></TD></TR></TABLE>>];
+            <TR><TD><FONT POINT-SIZE="8" COLOR="#555555">Also: user_account_id FK on EMPLOYEE and CITIZEN (both nullable, filtered UNIQUE)</FONT></TD></TR></TABLE>>];
         s3_er -> s3_rm [label=<Step 3<BR/>shared PK<BR/>pattern>, color="#663399", fontcolor="#663399"];
         }
     }
@@ -173,7 +173,7 @@ digraph ERtoRM_Mapping {
                     <I>FK: waste_stream_id → WASTE_STREAM(waste_stream_id) NOT NULL</I></TD></TR>
                 </TABLE>
             </TD></TR>
-            <TR><TD><FONT POINT-SIZE="8" COLOR="#555555">Pattern repeats 33× across the schema. Examples:<BR/>
+            <TR><TD><FONT POINT-SIZE="8" COLOR="#555555">Pattern repeats 31× across the schema. Examples:<BR/>
                 COLLECTION_TRIP ← truck_id, driver_id, route_id, schedule_id<BR/>
                 INTAKE_LOAD ← trip_id, center_id, inspector_id, batch_id<BR/>
                 SERVICE_REQUEST ← citizen_id, zone_id, bin_id, assigned_employee_id, duplicate_of_request_id (self-ref)</FONT></TD></TR></TABLE>>];
@@ -210,7 +210,7 @@ digraph ERtoRM_Mapping {
                 <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#E8F5E9">
                 <TR><TD BGCOLOR="#AD1457"><FONT COLOR="white"><B>TRIP_BIN_PICKUP</B></FONT></TD></TR>
                 <TR><TD ALIGN="LEFT"><U>trip_id</U>, <U>bin_id</U>,<BR/>pickup_sequence, picked_at, pre_fill_pct,<BR/>lifted_weight_kg, outcome, exception_reason, proof_photo_url<BR/>
-                    <I>FK: trip_id → COLLECTION_TRIP(trip_id) CASCADE</I><BR/>
+                    <I>FK: trip_id → COLLECTION_TRIP(trip_id) NO ACTION</I><BR/>
                     <I>FK: bin_id  → SMART_BIN(bin_id) NO ACTION</I></TD></TR>
                 </TABLE>
             </TD></TR>

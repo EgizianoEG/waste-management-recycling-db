@@ -34,8 +34,8 @@ E['waste_code'] = dict(
      "would quote.",
  groups=[("Identity", ["code"],
           "The six-digit List-of-Waste code, e.g. `20 01 01`. Hazardous entries carry a trailing asterisk."),
-         ("Classification", ["description", "hazardous_flag"],
-          "`description` is the official wording. `hazardous_flag` mirrors the asterisk — stored rather than "
+         ("Classification", ["description", "is_hazardous"],
+          "`description` is the official wording. `is_hazardous` mirrors the asterisk — stored rather than "
           "parsed out of `code` at query time because every hazmat check reads it.")])
 
 E['zone'] = dict(
@@ -79,7 +79,9 @@ E['smart_bin'] = dict(
  groups=[("Identity", ["bin_code"], "Human-readable asset tag."),
          ("Location", ["location_lat", "location_lng"],
           "`DECIMAL(9,6)` — 6 decimal places is ~11 cm, the GIS standard. Needed for route ordering and for "
-          "dispatching against a citizen complaint."),
+          "dispatching against a citizen complaint. No unique index on coordinates (co-located bins of "
+          "different streams share a station); uniqueness relies on `bin_code`, with a plain non-unique index "
+          "for map queries."),
          ("Capacity and calibration", ["capacity_liters", "empty_depth_cm", "full_depth_cm"],
           "These three are what make an ultrasonic reading meaningful. The sensor measures distance to the "
           "waste surface; fill % = (empty − measured) / (empty − full). Without per-bin calibration the same "
@@ -92,7 +94,7 @@ E['smart_bin'] = dict(
           "determinant lives in `bin_sensor_reading`, a different relation, so no intra-relation FD exists. "
           "Kept because the dispatcher map reads them on every refresh and the alternative is a correlated "
           "subquery per bin."),
-         ("Lifecycle", ["installed_at"],
+         ("Lifecycle", ["installed_date"],
           "Nullable — bins migrated from the legacy paper register have no known install date.")])
 
 E['bin_sensor_reading'] = dict(
@@ -103,7 +105,7 @@ E['bin_sensor_reading'] = dict(
      "on `smart_bin`, which is a 1NF break and makes 'all bins over 80% last Tuesday' unanswerable in SQL.",
  key="Composite `{bin_id, reading_at}`. `reading_at` is the **partial key** (dashed underline; printed with "
      "an asterisk because Graphviz cannot draw a dashed underline). `bin_id` is both PK component and the "
-     "identifying FK.",
+     "identifying FK (`ON DELETE NO ACTION` per BR-07).",
  groups=[("Raw measurement", ["measured_distance_cm", "fill_pct"],
           "Both stored. `fill_pct` is *not* redundant with `measured_distance_cm`: deriving it needs the "
           "bin's calibration columns, which live in another relation, so there is no FD inside this table. "
@@ -153,13 +155,12 @@ E['employee'] = dict(
  serves="FR-07.",
  why="One table for the facts every employee has, with role-specific facts pushed into subtypes. Keeping "
      "driver and inspector columns here would leave ~85% and ~95% of rows NULL respectively.",
- key="Surrogate `employee_id`. Two alternate keys: `employee_code` (HR payroll) and `national_id` (civil "
-     "registry). `email` is unique but **nullable**, so it is a filtered unique constraint, not a candidate "
-     "key.",
- groups=[("Identity", ["employee_code", "national_id"],
-          "`national_id` is `CHAR(14)` — the Egyptian civil ID is a fixed 14 digits: century + YYMMDD + "
-          "governorate + serial + check digit. Note it encodes date of birth, which is why we deliberately "
-          "store no separate `birth_date`: that would be a transitive dependency on a candidate key."),
+ key="Surrogate `employee_id`. Alternate key: `employee_code` (HR payroll). `national_id` is intentionally "
+     "omitted for PII minimization (`SRS.md` §5 BR-08). `email` is unique but **nullable**, so it is a "
+     "filtered unique constraint, not a candidate key.",
+ groups=[("Identity", ["employee_code"],
+          "HR payroll identifier (`UNIQUE` among active rows). `national_id` is omitted because no FR/RPT "
+          "requires it and splitting it into a 1:1 PII table in the same database would break BR-01."),
          ("Name", ["first_name", "last_name"],
           "The composite attribute `full_name` is shown decomposed in the ERD and flattened to two atomic "
           "columns in the schema, per Lecture 5's composite-attribute rule."),
@@ -184,7 +185,7 @@ E['driver'] = dict(
           "is what FR-08 checks before dispatch. Note `license_class` does **not** determine "
           "`license_expiry_date` — two PROF_2 drivers expire on different dates — so there is no transitive "
           "dependency here."),
-         ("Endorsements", ["is_hazmat_certified", "medical_cert_expiry"],
+         ("Endorsements", ["is_hazmat_certified", "medical_cert_expiry_date"],
           "`is_hazmat_certified` is a separate endorsement in Egyptian regulation, independent of class, so "
           "it is its own column rather than inferred from `license_class`. FR-08 blocks assigning a driver "
           "without it to a route whose stream has `is_hazmat_required = 1`.")])
@@ -221,7 +222,7 @@ E['vehicle_maintenance_order'] = dict(
         "records exist.",
  why="An addition beyond the reference's 25. Separate from `truck.status` because status is a single current "
      "value while maintenance is a history with cost, duration and cause.",
- key="Surrogate `wo_id`.",
+ key="Surrogate `maintenance_order_id`.",
  groups=[("Classification", ["maintenance_type", "status"], "Both enums via CHECK (BR-02)."),
          ("Timeline", ["reported_at", "started_at", "completed_at"],
           "Three timestamps, not one, because downtime is `completed − started` while responsiveness is "
@@ -363,7 +364,7 @@ E['processed_material_output'] = dict(
  why="**Weak entity.** 'Line 3' has no meaning without its batch. Normalization Fix 7: the denormalized "
      "design held `output_1_grade … output_5_weight` as a repeating group on `processing_batch`, capping a "
      "batch at five outputs.",
- key="Composite `{batch_id, output_line_no}`; `output_line_no` is the partial key. `ON DELETE CASCADE`.",
+ key="Composite `{batch_id, output_line_no}`; `output_line_no` is the partial key. `ON DELETE NO ACTION` (BR-07).",
  groups=[("Material", ["material_grade", "disposition_type"],
           "`disposition_type` is what the recycling-rate and diversion KPIs split on: `RECYCLED_SALE` and "
           "`COMPOSTING` count as diverted, `LANDFILL_RESIDUE` does not."),
@@ -377,10 +378,12 @@ E['citizen'] = dict(
  why="Separate from `user_account` because not every citizen self-registers for the portal — field agents "
      "record complaints on behalf of residents who never create a login. That is why the link is a nullable "
      "1:1 rather than a merge.",
- key="Surrogate `citizen_id`; `national_id` is the alternate key. `email` is nullable-unique, not a "
-     "candidate key.",
- groups=[("Identity", ["national_id", "first_name", "last_name"],
-          "Same `CHAR(14)` civil ID as `employee`, same reason for storing no separate birth date."),
+ key="Surrogate `citizen_id` (sole candidate key). `national_id` is omitted for PII minimization "
+     "(`SRS.md` §5 BR-08), `phone` is nullable and non-unique because phone numbers are recycled across "
+     "people over time, and `email` is nullable-unique (not a candidate key). A reserved sentinel row "
+     "(`citizen_id = 0`) handles anonymous/dispatched reports.",
+ groups=[("Identity", ["first_name", "last_name"],
+          "The composite attribute `full_name` decomposed into atomic columns per Lecture 5."),
          ("Contact", ["phone", "email"],
           "**`phone` is single-valued.** The earlier design drew it as a multivalued double oval while "
           "mapping it to one column — a contradiction with Lecture 5 Step 6, which would oblige a "
@@ -403,9 +406,11 @@ E['service_request'] = dict(
           "The six categories and four priority lanes are FR-18's. Priority determines the SLA window: "
           "P1 = 4 h, P2 = 24 h, P3 = 48 h, P4 = 120 h."),
          ("Content", ["description", "photo_url"], "Both nullable — a phoned-in complaint has neither."),
-         ("SLA", ["submitted_at", "sla_due_at", "is_sla_met"],
+         ("SLA", ["submitted_at", "sla_due_at", "is_sla_met", "is_escalated"],
           "`sla_due_at` and `is_sla_met` are **derived and a documented 3NF departure** (§6.4). "
-          "`is_sla_met` must inline the whole `sla_due_at` expression rather than reference it, per BR-05."),
+          "`is_sla_met` must inline the whole `sla_due_at` expression rather than reference it, per BR-05, "
+          "and returns `NULL` while `resolved_at IS NULL`. `is_escalated` defaults to 0 and is flagged by "
+          "`dbo.sp_escalate_overdue_requests` (FR-21, RPT-06)."),
          ("Workflow", ["status", "resolved_at", "resolution_notes"],
           "`status` is the *current* value only; the full transition history is the weak entity "
           "`request_status_history`, extracted as normalization Fix 10. `resolution_notes` is required on "
@@ -416,15 +421,11 @@ E['request_status_history'] = dict(
  purpose="Immutable audit trail of every status transition on a request.",
  serves="FR-20 and FR-21.",
  why="**Weak entity.** Normalization Fix 10: the denormalized design held a single `previous_status` "
-     "column, which keeps one step of history and makes SLA-pause accounting impossible. This is a "
+     "column, which keeps only one step of history. This is a "
      "*data-loss* defect rather than a normal-form violation, and is labelled as such.",
- key="Composite `{request_id, history_seq_no}`; `history_seq_no` is the partial key. `ON DELETE CASCADE`.",
+ key="Composite `{request_id, history_seq_no}`; `history_seq_no` is the partial key. `ON DELETE NO ACTION` (BR-07).",
  groups=[("Transition", ["status_from", "status_to", "changed_at"],
           "`status_from` is nullable — the first row records creation, which has no prior state."),
-         ("SLA accounting", ["is_sla_clock_paused"],
-          "FR-20 pauses the clock while waiting on external action. Stored per transition, not derived from "
-          "`status_to`, because whether a given hold pauses the clock is a business-rule decision taken at "
-          "the time."),
          ("Note", ["note"], "Optional free text explaining the transition.")])
 
 E['role'] = dict(
@@ -461,7 +462,7 @@ E['otp_verification'] = dict(
      "`last_otp_expires` and `otp_attempt_count` on `user_account`, which keeps only the most recent "
      "challenge and makes rate-limit forensics impossible. Another *data-loss* defect rather than a "
      "normal-form one.",
- key="Composite `{user_account_id, otp_seq_no}`; `otp_seq_no` is the partial key. `ON DELETE CASCADE`.",
+ key="Composite `{user_account_id, otp_seq_no}`; `otp_seq_no` is the partial key. `ON DELETE CASCADE` (ephemeral 5-minute security challenges, not long-term audit history).",
  groups=[("Challenge", ["purpose", "code_hash"],
           "The code is hashed, like a password — an OTP in plaintext is a credential in plaintext."),
          ("Lifecycle", ["expires_at", "consumed_at", "attempt_count"],
@@ -572,6 +573,7 @@ R = {
 
 
 def fkrows(e, cols, ents):
+    """Extract (column, target_table, nullability, on_delete_action, is_part_of_pk) for an entity's FKs."""
     out = []
     for c in cols:
         if 'FK' not in c['key']:
@@ -586,6 +588,7 @@ def fkrows(e, cols, ents):
 
 
 def main():
+    """Validate that every entity, relationship, and non-key column has rationale, then emit ENTITY_REFERENCE.md."""
     ents, rels = parse()
     # ---- validation ----
     errs = []
@@ -628,7 +631,7 @@ def main():
          "",
          "Structure (columns, keys, nullability, cardinality, participation) is generated from "
          "`12_entity_catalog_28.md`, so it cannot drift from the data dictionary. The reasoning is written "
-         "by hand. `build/rationalegen.py` fails the build if any entity, relationship or non-key column "
+         "by hand. `tools/diagram-build/generators/rationalegen.py` fails the build if any entity, relationship or non-key column "
          "lacks an explanation.",
          "",
          "**How participation is read throughout:** a relationship is **total** on the child side exactly "

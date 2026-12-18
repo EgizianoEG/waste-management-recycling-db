@@ -1,7 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Rebuild the BEFORE-normalization ERD: drop fee_payment/notification (out of scope
-per SRS 1.3) and keep only key + violating attribute ovals so it reads at A3."""
-import re, sys, io
+"""Rebuild the BEFORE-normalization ERD from src_erd_before_normalization.dot.
+
+Drops out-of-scope entities (fee_payment, notification per SRS.md §1.3).
+Default mode keeps only key and violating attribute ovals so sheet 09 reads at A3;
+pass `full` to retain every attribute for the single-image PNG (image 2).
+"""
+import io
+import re
+import sys
+
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 FULL = (len(sys.argv) > 1 and sys.argv[1] == 'full')
 s = open('src_erd_before_normalization.dot', encoding='utf-8').read()
@@ -81,7 +88,8 @@ out = re.sub(r'(peripheries=1, )fontsize=8', r'\g<1>fontsize=9', out)
 out = out.replace('edge [ fontname="Helvetica", fontsize=8', 'edge [ fontname="Helvetica", fontsize=9')
 open('build/out_before_full.dot' if FULL else 'build/out_before.dot', 'w', encoding='utf-8').write(out)
 
-# integrity check
+# Integrity check: ensure every node referenced in an edge was actually declared above
+# (Graphviz silently creates blank default ovals for undeclared node IDs).
 decl = set()
 for mm in re.finditer(r'([A-Za-z][A-Za-z0-9_]*) \[label=', out): decl.add(mm.group(1))
 # bare entity declarations: "WASTE_CODE; ZONE; ..." in the rectangles block

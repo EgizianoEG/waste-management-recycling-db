@@ -1,8 +1,18 @@
 # -*- coding: utf-8 -*-
-"""Generate the relational-schema diagram from 12_entity_catalog_28.md."""
-import re, sys, io
+"""Generate the relational-schema DOT diagram from 12_entity_catalog_28.md.
+
+Modes:
+    (none)   Full 28-table schema with every column (sheet 15).
+    compact  Keys-only overview showing PKs, FKs, and NOT NULL alternate keys (sheet 16).
+    A / B    Optional module-group slices (M1-M3 or M4-M6).
+"""
+import io
+import re
+import sys
+
 sys.path.insert(0, 'build')
-from erdgen import parse, AUDIT, ASSOCIATIVE, WEAK, SUBTYPE, DERIVED, PARTIAL_KEY, MODULE
+from erdgen import ASSOCIATIVE, AUDIT, DERIVED, MODULE, PARTIAL_KEY, SUBTYPE, WEAK, parse
+
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 ents, rels = parse()
 GROUPS = {'A': ['M1','M2','M3'], 'B': ['M4','M5','M6']}
@@ -64,6 +74,7 @@ for e, cols in sel_ents.items():
             tpk = next((x['name'] for x in ents[tgt] if x['key'].startswith('PK')), None)
             if tpk and tgt in sel_ents:
                 style = ' [style=dashed, label="self"]' if tgt == e else ''
+                # Connect directly from the east port of the FK row to the west port of the target PK row.
                 arrows.append('  %s:%s:e -> %s:%s:w%s;' % (e, n, tgt, tpk, style))
     L.append('  %s [label=<\n<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="white">\n%s\n</TABLE>>];'
              % (e, '\n'.join(rows)))

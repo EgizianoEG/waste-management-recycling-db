@@ -1,9 +1,21 @@
 # -*- coding: utf-8 -*-
 """Generate Chen-notation ERD .dot files from 12_entity_catalog_28.md.
-Single source of truth: the catalog. Run from drafts/."""
-import re, os, sys, io
+
+Single source of truth: the entity catalog. Invoked from the temporary staging directory
+created by build.py, supporting modes: full, a3, map, and modules.
+"""
+import io
+import os
+import platform
+import re
+import sys
+
 if __name__ == '__main__':
+    # Force UTF-8 on Windows consoles so Unicode symbols in log lines do not fail.
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+
+_SYS = platform.system()
+SYM_FONT = 'Segoe UI Symbol' if _SYS == 'Windows' else ('Apple Symbols' if _SYS == 'Darwin' else 'DejaVu Sans')
 
 CAT = '12_entity_catalog_28.md'
 AUDIT = {'created_at', 'deleted_at', 'created_at / deleted_at'}
@@ -19,31 +31,61 @@ COMPOSITE = {'employee': {'full_name': ['first_name', 'last_name']},
 MODULE = {}
 
 def parse():
+    """Parse entities, columns, modules, and the 42 relationships from the markdown catalog.
+
+    Returns:
+        tuple[dict, list]: (entities_by_name, relationships_list)
+    """
     s = open(CAT, encoding='utf-8').read()
     body = s.split('## Entity list by module')[1].split('## Structural totals')[0]
     ents, cur, mod = {}, None, None
     for line in body.split('\n'):
+        # Match module headings such as: "### M1 — Geography & Smart Bins (5 entities)"
         m = re.match(r'^### (M\d) — (.+?) \(\d+ entit', line)
-        if m: mod = (m.group(1), m.group(2)); continue
+        if m:
+            mod = (m.group(1), m.group(2))
+            continue
+        # Match numbered entity headings such as: "#### 1. `waste_code`"
         m = re.match(r'^#### \d+\. `([a-z_]+)`', line)
         if m:
-            cur = m.group(1); ents[cur] = []; MODULE[cur] = mod; continue
+            cur = m.group(1)
+            ents[cur] = []
+            MODULE[cur] = mod
+            continue
+        # Parse markdown table rows whose first cell starts with a backtick-quoted column name.
         if cur and line.startswith('| `'):
             p = [x.strip() for x in line.strip('|').split('|')]
             if len(p) >= 4:
-                ents[cur].append({'name': p[0].strip('`'), 'key': p[3],
-                                  'null': p[2], 'notes': ' '.join(p[4:])})
-    # relationships
+                ents[cur].append({
+                    'name': p[0].strip('`'),
+                    'key': p[3],
+                    'null': p[2],
+                    'notes': ' '.join(p[4:]),
+                })
+
+    # Parse the 6-column Relationship summary table (R1..R42).
     blk = s[s.index('## Relationship summary'):s.index('### Relationship totals')]
     rels = []
-    for m in re.finditer(r'^\| R(\d+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|',
-                         blk, re.M):
+    for m in re.finditer(
+        r'^\| R(\d+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|',
+        blk,
+        re.M,
+    ):
         rid, desc, card, fk, lp, rp = [g.strip() for g in m.groups()]
         dm = re.match(r'^([a-z_]+) \*\*([A-Za-z_]+)\*\* ([a-z_]+)', desc)
-        if not dm: continue
-        rels.append({'id': 'R' + rid, 'left': dm.group(1), 'verb': dm.group(2),
-                     'right': dm.group(3), 'card': card, 'fk': fk,
-                     'lp': 'total' in lp.lower(), 'rp': 'total' in rp.lower(), 'desc': desc})
+        if not dm:
+            continue
+        rels.append({
+            'id': 'R' + rid,
+            'left': dm.group(1),
+            'verb': dm.group(2),
+            'right': dm.group(3),
+            'card': card,
+            'fk': fk,
+            'lp': 'total' in lp.lower(),
+            'rp': 'total' in rp.lower(),
+            'desc': desc,
+        })
     return ents, rels
 
 def attrs_for(ent, cols):
@@ -72,7 +114,7 @@ def oval(nid, a):
     if a['pk'] and not a['partial']:
         lab = '<<U>%s</U>>' % a['name']
     elif a['partial']:
-        lab = '<<U>%s</U>&nbsp;*>' % a['name']; style.append('dashed')
+        lab = '<<U>%s</U>&nbsp;*>' % a['name']
     elif a['derived']:
         lab = '<<I>%s</I>>' % a['name']; style.append('dashed')
     elif a['ak']:
@@ -89,12 +131,12 @@ HDR_LEGEND = (
  'Oval = attribute &#183; <U>underlined</U> = key &#183; <U>underlined</U>* = partial key (dashed underline) &#183; '
  '<I>dashed italic oval</I> = derived &#183; <B>bold</B> = alternate key<BR/>'
  'Edge label 1 / N / M = cardinality &#183; <B>double edge line</B> = total participation, single = partial &#183; '
- 'circle (d) with <FONT FACE="Segoe UI Symbol">&#8834;</FONT> = disjoint specialization'
+ 'circle (d) with <FONT FACE="' + SYM_FONT + '">&#8834;</FONT> = disjoint specialization'
  '</FONT>')
 
 NOTE_FK = ('<FONT POINT-SIZE="10" COLOR="#555555">'
   'Foreign keys are deliberately NOT drawn as attribute ovals: in the ER model a relationship is the diamond, '
-  'and the FK is produced from it at Lecture-5 mapping time. See 4_relational_mapping for the FK view. '
+  'and the FK is produced from it at Lecture-5 mapping time. See sheets 15&#8211;16 (relational schema) for the FK view. '
   'Audit columns (created_at / deleted_at) are omitted.</FONT>')
 
 def entity_node_keys(e, cols):
@@ -164,6 +206,8 @@ def emit(entities, rels, ents_cols, fname, title, subtitle, engine='neato',
             L.append('')
     return L
 
+# Graphviz draws two parallel lines when a colon-separated color pair is given.
+# In Chen notation, a double line indicates total participation.
 DOUBLE = 'color="black:black"'
 
 def rel_attrs(assoc, ents_cols):
@@ -185,19 +229,25 @@ def emit_rels(L, rels, ents_cols, only=None):
     for a in ASSOCIATIVE:
         pk = [c['name'] for c in ents_cols.get(a, []) if c['key'].startswith('PK')]
         assoc_by_pair[a] = pk
+    # Track superclasses that already emitted a shared (d) specialization circle so
+    # multiple subtypes (e.g. driver, facility_inspector) branch from one circle per Elmasri Ch. 4.
+    seen_spec = set()
     for r in rels:
         l, rt = r['left'], r['right']
         if only and (l not in only or rt not in only): continue
         rid, card = r['id'], r['card']
-        # --- EER specialization: circle (d) + subset symbol ---
+        # --- EER specialization: ONE shared circle (d) per superclass + subset symbol ---
         if 'specialization' in card:
-            L.append('  %s [shape=circle,label="d",width=0.34,height=0.34,fixedsize=true,'
-                     'fillcolor="#E1D5E7",color="#663399",fontsize=12,peripheries=1];' % rid)
-            L.append('  %s -- %s [len=0.8,weight=6%s];'
-                     % (l, rid, ', ' + DOUBLE if r['lp'] else ''))
-            L.append('  %s -- %s [headlabel=<<FONT FACE="Segoe UI Symbol" POINT-SIZE="16">'
-                     '&#8834;</FONT>>,labeldistance=2.0,labelangle=0,len=0.8,weight=6%s];'
-                     % (rid, rt, ', ' + DOUBLE if r['rp'] else ''))
+            sid = 'spec_%s' % l
+            if sid not in seen_spec:
+                seen_spec.add(sid)
+                L.append('  %s [shape=circle,label="d",width=0.34,height=0.34,fixedsize=true,'
+                         'fillcolor="#E1D5E7",color="#663399",fontsize=12,peripheries=1];' % sid)
+                L.append('  %s -- %s [len=0.8,weight=6%s];'
+                         % (l, sid, ', ' + DOUBLE if r['lp'] else ''))
+            L.append('  %s -- %s [headlabel=<<FONT FACE="%s" POINT-SIZE="16">'
+                     '&#8834;</FONT>>,labeldistance=2.0,labelangle=0,len=0.8,weight=6]; // %s'
+                     % (sid, rt, SYM_FONT, rid))
             continue
         # --- M:N with an associative entity: diamond + its attribute ovals ---
         is_mn = card.startswith('M:N')

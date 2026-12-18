@@ -1,13 +1,24 @@
 # -*- coding: utf-8 -*-
-import re, sys, io, os
+"""Check 2/4: verify generated ERD DOT attributes, boxes, FK omissions, and key notation against the catalog."""
+import io
+import os
+import re
+import sys
+
 sys.path.insert(0, 'build')
-from erdgen import parse, AUDIT, ASSOCIATIVE, WEAK, DERIVED, PARTIAL_KEY
+from erdgen import ASSOCIATIVE, AUDIT, DERIVED, PARTIAL_KEY, WEAK, parse
+
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
 dotf = sys.argv[1]
 ents, rels = parse()
 
 def labels_by_shape(path):
+    """Scan a generated DOT file tracking the active default `node [shape=...]` state.
+
+    Returns a dict mapping shape name ('ellipse', 'box', 'diamond', 'circle') to
+    tuples of (node_id, clean_label, is_partial_key, raw_attr_body).
+    """
     shape = 'ellipse'
     res = {'ellipse': [], 'box': [], 'diamond': [], 'circle': []}
     for line in open(path, encoding='utf-8'):

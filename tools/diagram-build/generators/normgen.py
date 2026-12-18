@@ -8,7 +8,10 @@ SHEET = sys.argv[1] if len(sys.argv)>1 else 'all'
 RED, ORANGE, BLUE, GREEN = '#B00020', '#E65100', '#1565C0', '#2E7D32'
 REDL, ORANGEL, BLUEL = '#FFCDD2', '#FFE0B2', '#BBDEFB'
 
-# (no, table, nf_label, colour, before_rows, after_cells, edge_label)
+# Each FIXES entry is an 8-tuple:
+#   (fix_no, table_name, nf_label, header_color, highlight_color, before_rows, after_cells, arrow_label)
+# where each item in before_rows is (html_text, is_highlighted) and each item in
+# after_cells is (html_text, is_new_or_extracted_table).
 FIXES = [
  (1,'smart_bin','1NF',RED,REDL,
   [('<U>bin_id</U>, bin_code, capacity_liters, current_fill_pct',0),
@@ -57,15 +60,15 @@ FIXES = [
    ('processed_material_output <I>(weak)</I><BR/><U>batch_id</U>, <U>output_line_no</U>*, material_grade,<BR/>disposition_type, output_weight_kg, purity_pct',1)],
   'UNF&#8594;1NF<BR/>extract<BR/>weak entity'),
  (8,'citizen','1NF',RED,REDL,
-  [('<U>citizen_id</U>, national_id, first_name, last_name',0),
+  [('<U>citizen_id</U>, first_name, last_name',0),
    ('<B>phones</B> = "01012345678, 01198765432"',1)],
-  [('citizen<BR/><U>citizen_id</U>, national_id, first_name, last_name, <B>phone</B><BR/><FONT POINT-SIZE="8">single-valued by decision &#183; ERD draws a PLAIN oval, not a double oval<BR/>keeping it multivalued would oblige citizen_phone(<U>citizen_id</U>, <U>phone</U>) &#8212; Lecture 5 Step 6</FONT>',0)],
+  [('citizen<BR/><U>citizen_id</U>, first_name, last_name, <B>phone</B><BR/><FONT POINT-SIZE="8">single-valued by decision &#183; ERD draws a PLAIN oval, not a double oval<BR/>keeping it multivalued would oblige citizen_phone(<U>citizen_id</U>, <U>phone</U>) &#8212; Lecture 5 Step 6</FONT>',0)],
   '1NF<BR/>atomize'),
  (9,'employee','NULL anomaly / EER',ORANGE,ORANGEL,
-  [('<U>employee_id</U>, national_id, first_name, last_name, role_discriminator, salary_egp',0),
-   ('<B>license_number, license_class, license_expiry_date,<BR/>is_hazmat_certified, medical_cert_expiry</B> &#160;(NULL for 85%)',1),
+  [('<U>employee_id</U>, first_name, last_name, role_discriminator, salary_egp',0),
+   ('<B>license_number, license_class, license_expiry_date,<BR/>is_hazmat_certified, medical_cert_expiry_date</B> &#160;(NULL for 85%)',1),
    ('<B>certification_code, cert_expiry_date</B> &#160;(NULL for 95%)',1)],
-  [('employee<BR/><U>employee_id</U>, national_id, first_name, last_name,<BR/>role_discriminator, salary_egp',0),
+  [('employee<BR/><U>employee_id</U>, first_name, last_name,<BR/>role_discriminator, salary_egp',0),
    ('driver <I>(subtype)</I><BR/><U>employee_id</U> PK+FK, license_number,<BR/>license_class, expiry, is_hazmat_certified',1),
    ('facility_inspector <I>(subtype)</I><BR/><U>employee_id</U> PK+FK, center_id,<BR/>certification_code, cert_expiry_date',1)],
   'EER<BR/>disjoint<BR/>specialization'),
@@ -73,17 +76,17 @@ FIXES = [
   [('<U>request_id</U>, citizen_id, status',0),
    ('<B>previous_status</B> &#160;(one slot only &#8212; no audit trail)',1)],
   [('service_request<BR/><U>request_id</U>, citizen_id, status',0),
-   ('request_status_history <I>(weak)</I><BR/><U>request_id</U>, <U>history_seq_no</U>*, status_from, status_to,<BR/>changed_at, actor_user_id, is_sla_clock_paused, note',1)],
+   ('request_status_history <I>(weak)</I><BR/><U>request_id</U>, <U>history_seq_no</U>*, status_from, status_to,<BR/>changed_at, actor_user_id, note',1)],
   'audit<BR/>extract<BR/>weak entity'),
  (11,'service_request','3NF derived &#8212; RETAINED',ORANGE,ORANGEL,
   [('<U>request_id</U>, submitted_at, priority, resolved_at',0),
    ('<B>sla_due_at, is_sla_met</B> &#160;plain writable &#8212; can diverge',1)],
-  [('service_request<BR/><U>request_id</U>, submitted_at, priority, resolved_at,<BR/><B>sla_due_at</B> AS DATEADD(hour, CASE priority &#8230; END, submitted_at) <B>PERSISTED</B>,<BR/><B>is_sla_met</B> AS CASE WHEN resolved_at &lt;= &#8249;same expression inlined&#8250; THEN 1 ELSE 0 END <B>PERSISTED</B><BR/><FONT POINT-SIZE="8">SRS.md &#167;5 BR-05: a computed column may NOT reference another computed column &#8212; the expression is inlined</FONT>',0)],
+  [('service_request<BR/><U>request_id</U>, submitted_at, priority, resolved_at,<BR/><B>sla_due_at</B> AS DATEADD(hour, CASE priority &#8230; END, submitted_at) <B>PERSISTED</B>,<BR/><B>is_sla_met</B> AS CAST(CASE WHEN resolved_at IS NULL THEN NULL WHEN resolved_at &lt;= &#8249;inlined&#8250; THEN 1 ELSE 0 END AS BIT) <B>PERSISTED</B><BR/><FONT POINT-SIZE="8">SRS.md &#167;5 BR-05: base columns inlined (no computed-to-computed refs); NULL while unresolved</FONT>',0)],
   '<FONT COLOR="#6A1B9A">write path<BR/>closed<BR/>FD REMAINS</FONT>'),
  (12,'fuel_log','3NF derived &#8212; RETAINED',ORANGE,ORANGEL,
   [('<U>fuel_log_id</U>, truck_id, liters_dispensed, unit_price_egp',0),
    ('<B>total_cost_egp</B> &#160;plain writable',1)],
-  [('fuel_log<BR/><U>fuel_log_id</U>, truck_id, liters_dispensed, unit_price_egp,<BR/><B>total_cost_egp</B> AS (liters_dispensed * unit_price_egp) <B>PERSISTED</B>',0)],
+  [('fuel_log<BR/><U>fuel_log_id</U>, truck_id, liters_dispensed, unit_price_egp,<BR/><B>total_cost_egp</B> AS CAST(liters_dispensed * unit_price_egp AS DECIMAL(12,2)) <B>PERSISTED</B>',0)],
   '<FONT COLOR="#6A1B9A">write path<BR/>closed<BR/>FD REMAINS</FONT>'),
  (13,'intake_load','3NF derived &#8212; RETAINED',ORANGE,ORANGEL,
   [('<U>intake_load_id</U>, gross_weight_kg, tare_weight_kg, rejected_weight_kg',0),
@@ -157,7 +160,7 @@ fn='build/out_norm.dot' if SHEET=='all' else 'build/out_norm_s%s.dot'%SHEET
 open(fn,'w',encoding='utf-8').write('\n'.join(L))
 print('wrote %s with %d fixes' % (fn,len(SEL)))
 
-# cross-check numbering against the proof
+# Cross-check fix numbers against the normalization proof table (§7.1) so they cannot drift.
 pr = open('10_normalization_proof_28.md', encoding='utf-8').read()
 blk = pr[pr.index('### 7.1 Violations'):pr.index('#### 7.1a')]
 pnos = [int(x) for x in re.findall(r'^\| \*{0,2}(\d+)\*{0,2} \|', blk, re.M)]

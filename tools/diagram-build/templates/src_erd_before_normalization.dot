@@ -1,5 +1,5 @@
 // "BEFORE normalization" Chen ERD — deliberately denormalized version of our schema
-// Shows what the 30-entity design would look like if we had NOT applied Lecture-6 normalization
+// Shows what the 28-entity design would look like if we had NOT applied Lecture-6 normalization
 // NOTE: this file is the INPUT to build/beforegen.py, which drops FEE_PAYMENT and NOTIFICATION
 //       (out of scope per SRS.md 1.3) and rewrites the entity count to 19. Do not render it directly;
 //       render build/out_before_full.dot (images) or build/out_before.dot (A3 sheet).
@@ -31,7 +31,7 @@ graph ERD_Chen_30_Before {
     node [ shape=ellipse, style="", fillcolor="white", color="#444444", penwidth=1.0, peripheries=1, fontsize=8, width=0.55, height=0.3 ];
 
     // ---------- WASTE_CODE (clean — same as AFTER) ----------
-    wc_id [label=<<U>waste_code_id</U>>]; wc_cd [label=<<U>code</U>>]; wc_hz [label="hazardous_flag"];
+    wc_id [label=<<U>waste_code_id</U>>]; wc_cd [label=<<U>code</U>>]; wc_hz [label="is_hazardous"];
     WASTE_CODE -- { wc_id wc_cd wc_hz };
 
     // ---------- ZONE (clean) ----------
@@ -56,7 +56,7 @@ graph ERD_Chen_30_Before {
     TRUCK -- { t_id t_pl t_vn t_mp t_st t_as };
 
     // ---------- EMPLOYEE (ORANGE — merged driver + inspector = sparse nullable columns) ----------
-    e_id [label=<<U>employee_id</U>>]; e_ni [label=<<U>national_id</U>>];
+    e_id [label=<<U>employee_id</U>>];
     e_nm [label="full_name"]; e_ph [label="phone"]; e_rl [label="role_discriminator"]; e_sl [label="salary_egp"];
     e_dl [label=<<B>license_number</B><BR/>(NULL for 85%)>, fillcolor="#FFE0B2", color="#E65100", style="filled", penwidth=2.0];
     e_dc [label=<<B>license_class</B><BR/>(NULL for 85%)>, fillcolor="#FFE0B2", color="#E65100", style="filled"];
@@ -64,7 +64,7 @@ graph ERD_Chen_30_Before {
     e_dh [label=<<B>is_hazmat_certified</B><BR/>(NULL for 85%)>, fillcolor="#FFE0B2", color="#E65100", style="filled"];
     e_ic [label=<<B>certification_code</B><BR/>(NULL for 95%)>, fillcolor="#FFE0B2", color="#E65100", style="filled"];
     e_ie [label=<<B>cert_expiry_date</B><BR/>(NULL for 95%)>, fillcolor="#FFE0B2", color="#E65100", style="filled"];
-    EMPLOYEE -- { e_id e_ni e_nm e_ph e_rl e_sl e_dl e_dc e_de e_dh e_ic e_ie };
+    EMPLOYEE -- { e_id e_nm e_ph e_rl e_sl e_dl e_dc e_de e_dh e_ic e_ie };
 
     // ---------- FUEL_LOG (3NF VIOLATION — total_cost_egp plain writable) ----------
     fl_id [label=<<U>fuel_log_id</U>>]; fl_tk [label="truck_id", style=dashed]; fl_dv [label="driver_id", style=dashed];
@@ -73,7 +73,7 @@ graph ERD_Chen_30_Before {
     FUEL_LOG -- { fl_id fl_tk fl_dv fl_ld fl_up fl_tc };
 
     // ---------- VEHICLE_MAINTENANCE_ORDER (clean) ----------
-    vmo_id [label=<<U>wo_id</U>>]; vmo_tk [label="truck_id", style=dashed]; vmo_me [label="mechanic_id", style=dashed];
+    vmo_id [label=<<U>maintenance_order_id</U>>]; vmo_tk [label="truck_id", style=dashed]; vmo_me [label="mechanic_id", style=dashed];
     vmo_st [label="status"]; vmo_tc [label="labor_cost_egp"];
     VMO -- { vmo_id vmo_tk vmo_me vmo_st vmo_tc };
 
@@ -124,11 +124,11 @@ graph ERD_Chen_30_Before {
     PROCESSING_BATCH -- { pb_id pb_ct pb_st pb_o1 pb_o2 pb_o3 pb_o4 pb_o5 };
 
     // ---------- CITIZEN (1NF — phones as CSV) ----------
-    c_id [label=<<U>citizen_id</U>>]; c_ni [label=<<U>national_id</U>>]; c_nm [label="full_name"];
+    c_id [label=<<U>citizen_id</U>>]; c_nm [label="full_name"];
     c_ph [label=<<B>phones</B><BR/>"010...,011...,012..."<BR/>(CSV)>, fillcolor="#FFCDD2", color="#B00020", style="filled", penwidth=2.0];
     c_em [label="email"]; c_ad [label="address"];
     c_zn [label="zone_id", style=dashed]; c_ua [label="user_account_id", style=dashed];
-    CITIZEN -- { c_id c_ni c_nm c_ph c_em c_ad c_zn c_ua };
+    CITIZEN -- { c_id c_nm c_ph c_em c_ad c_zn c_ua };
 
     // ---------- SERVICE_REQUEST (3NF + data loss — no history table) ----------
     sr_id [label=<<U>request_id</U>>]; sr_cz [label="citizen_id", style=dashed]; sr_zn [label="zone_id", style=dashed];
