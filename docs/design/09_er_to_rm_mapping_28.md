@@ -1,9 +1,9 @@
-# ER → Relational Mapping — 28-Entity Schema
+# ER → Relational Mapping: 28-Entity Schema
 
 **Project:** Waste Management & Recycling System (E-JUST CNC 314 · Fall 2026)
 **Source:** `../erd/svg/08_erd_full_poster.svg` (the AFTER / 3NF ERD) + `12_entity_catalog_28.md`
 **Rationale for every decision below:** `DESIGN_RATIONALE.md`
-**Algorithm:** Elmasri & Navathe *Fundamentals of Database Systems* Ch. 9 — 7-step ER→Relational mapping, as presented in Lecture 5
+**Algorithm:** Elmasri & Navathe *Fundamentals of Database Systems* Ch. 9 (7-step ER→Relational mapping, as presented in Lecture 5)
 **Target normal form:** 3NF (proof in `10_normalization_proof_28.md`)
 
 ---
@@ -14,22 +14,22 @@
 | --- | --- | --- |
 | **1** | each strong (regular) entity type | one relation; PK = entity's key attribute; all simple attributes become columns |
 | **2** | each weak entity type *W* owned by *E* | one relation; PK = (partial key of W) ∪ (PK of E); add FK to E |
-| **3** | each binary 1:1 relationship *R* between *E₁* and *E₂* | put FK on one side — preferably the one with total participation; or merge into one relation if both totals |
+| **3** | each binary 1:1 relationship *R* between *E₁* and *E₂* | put FK on one side, preferably the one with total participation; or merge into one relation if both totals |
 | **4** | each binary 1:N relationship *R* between *E₁* (1) and *E₂* (N) | put FK on the N side, referencing E₁'s PK; add relationship attributes to the same N-side relation |
 | **5** | each binary M:N relationship *R* between *E₁* and *E₂* | create a new relation; PK = (PK of E₁) ∪ (PK of E₂); add FKs to both; include relationship attributes |
 | **6** | each multivalued attribute *M* of entity *E* | create a new relation; PK = (PK of E) ∪ M; FK to E |
 | **7** | each n-ary (n ≥ 3) relationship *R* | create a new relation; PK = combination of participating entities' PKs; add FKs to each participant |
 
 Notation used below:
-- `R(a1, **a2**, _a3_, a4)` — relation R, PK = `a1`, candidate/alternate key = `a2` (bold), FK = `a3` (italic)
+- `R(a1, **a2**, _a3_, a4)`: relation R, PK = `a1`, candidate/alternate key = `a2` (bold), FK = `a3` (italic)
 - All attributes are atomic (1NF).
 - Surrogate PKs use `INT IDENTITY(1,1)` in SQL Server; shown here as `_id`.
 
 ---
 
-## STEP 1 — Strong entity types → 19 relations
+## STEP 1: Strong entity types → 19 relations
 
-Each regular entity in the ER diagram becomes one relation, with the simple attributes of the entity as columns, and the entity's key as the PK. Composite attributes (e.g. `full_name → first_name + last_name`) are flattened into their component columns per Lecture 5's rule. Multivalued attributes are NOT handled here — they are Step 6. This schema has none; `citizen.phone` is single-valued by decision, see Step 6.
+Each regular entity in the ER diagram becomes one relation, with the simple attributes of the entity as columns, and the entity's key as the PK. Composite attributes (e.g. `full_name → first_name + last_name`) are flattened into their component columns per Lecture 5's rule. Multivalued attributes are NOT handled here; they belong to Step 6. This schema has none (`citizen.phone` is single-valued by decision, see Step 6).
 
 ### 1.1 `ROLE`
 
@@ -164,7 +164,7 @@ COLLECTION_TRIP(trip_id,
 
 ### 1.14 `INTAKE_LOAD`
 
-Two derived attributes (`net_weight_kg`, `accepted_weight_kg`) are PERSISTED computed columns — Step 1 lists them because they *are* stored, with DBMS-enforced consistency (defended in normalization proof §5).
+Two derived attributes (`net_weight_kg`, `accepted_weight_kg`) are PERSISTED computed columns. Step 1 lists them because they *are* stored, with DBMS-enforced consistency (defended in normalization proof §5).
 
 ```sql
 INTAKE_LOAD(intake_load_id,
@@ -236,11 +236,11 @@ AUDIT_LOG(audit_log_id,
 
 ---
 
-## STEP 2 — Weak entity types → 4 relations
+## STEP 2: Weak entity types → 4 relations
 
 Each weak entity becomes a relation whose PK is the **partial key** of the weak entity combined with the PK of its identifying (owner) entity, plus an FK to that owner.
 
-### 2.1 `BIN_SENSOR_READING` — owner: `SMART_BIN`, partial key: `reading_at`
+### 2.1 `BIN_SENSOR_READING` (owner: `SMART_BIN`, partial key: `reading_at`)
 
 ```sql
 BIN_SENSOR_READING(bin_id, reading_at,
@@ -250,7 +250,7 @@ BIN_SENSOR_READING(bin_id, reading_at,
   FK: bin_id → SMART_BIN(bin_id)  ON DELETE NO ACTION
 ```
 
-### 2.2 `PROCESSED_MATERIAL_OUTPUT` — owner: `PROCESSING_BATCH`, partial key: `output_line_no`
+### 2.2 `PROCESSED_MATERIAL_OUTPUT` (owner: `PROCESSING_BATCH`, partial key: `output_line_no`)
 
 ```sql
 PROCESSED_MATERIAL_OUTPUT(batch_id, output_line_no,
@@ -260,7 +260,7 @@ PROCESSED_MATERIAL_OUTPUT(batch_id, output_line_no,
   FK: batch_id → PROCESSING_BATCH(batch_id)  ON DELETE NO ACTION
 ```
 
-### 2.3 `REQUEST_STATUS_HISTORY` — owner: `SERVICE_REQUEST`, partial key: `history_seq_no`
+### 2.3 `REQUEST_STATUS_HISTORY` (owner: `SERVICE_REQUEST`, partial key: `history_seq_no`)
 
 ```sql
 REQUEST_STATUS_HISTORY(request_id, history_seq_no,
@@ -270,7 +270,7 @@ REQUEST_STATUS_HISTORY(request_id, history_seq_no,
   (FK actor_user_id added in Step 4)
 ```
 
-### 2.4 `OTP_VERIFICATION` — owner: `USER_ACCOUNT`, partial key: `otp_seq_no`
+### 2.4 `OTP_VERIFICATION` (owner: `USER_ACCOUNT`, partial key: `otp_seq_no`)
 
 ```sql
 OTP_VERIFICATION(user_account_id, otp_seq_no,
@@ -283,7 +283,7 @@ OTP_VERIFICATION(user_account_id, otp_seq_no,
 
 ---
 
-## STEP 3 — Binary 1:1 relationships → 4 cases
+## STEP 3: Binary 1:1 relationships → 4 cases
 
 The rule: put the FK in the relation whose side has **total** participation (so the FK can be `NOT NULL`). If both partial, FK goes on the side where NULLs are less common.
 
@@ -330,14 +330,14 @@ DRIVER(employee_id, license_number,
 FACILITY_INSPECTOR(employee_id, certification_code, cert_expiry_date)
   PK: {employee_id}
   FK: employee_id → EMPLOYEE(employee_id)  ON DELETE CASCADE
-  (FK center_id added in Step 4 — NOT NULL)
+  (FK center_id added in Step 4, NOT NULL)
 ```
 
-**EER justification** (anticipating the professor's grilling): the alternative — one big `EMPLOYEE` table with nullable license and cert columns — creates 85–95% NULLs for non-drivers / non-inspectors. The shared-PK split is the Elmasri-recommended mapping for disjoint, partial specialization.
+**EER justification** (anticipating the professor's grilling): the alternative (one big `EMPLOYEE` table with nullable license and cert columns) creates 85–95% NULLs for non-drivers / non-inspectors. The shared-PK split is the Elmasri-recommended mapping for disjoint, partial specialization.
 
 ---
 
-## STEP 4 — Binary 1:N relationships → 31 FK placements
+## STEP 4: Binary 1:N relationships → 31 FK placements
 
 For each 1:N relationship, the FK goes on the **N side**, referencing the 1 side's PK. Relationship attributes (if any) also live on the N side's relation. We group them by the "1" side for readability.
 
@@ -384,7 +384,7 @@ ALTER TABLE FUEL_LOG                 ADD truck_id   FK → TRUCK(truck_id)  NOT 
 ALTER TABLE VEHICLE_MAINTENANCE_ORDER ADD truck_id  FK → TRUCK(truck_id)  NOT NULL;
 ```
 
-### 4.7 From `EMPLOYEE` (1) to many — role-specialized FKs
+### 4.7 From `EMPLOYEE` (1) to many (role-specialized FKs)
 
 ```sql
 ALTER TABLE COLLECTION_TRIP           ADD driver_id              FK → DRIVER(employee_id)              NOT NULL;
@@ -395,9 +395,9 @@ ALTER TABLE VEHICLE_MAINTENANCE_ORDER ADD mechanic_id            FK → EMPLOYEE
 ALTER TABLE SERVICE_REQUEST           ADD assigned_employee_id   FK → EMPLOYEE(employee_id)            NULL;
 ```
 
-> **Why the first four point at the subtype, not the supertype.** A role must be enforced: only a `DRIVER` may drive a trip, only a `FACILITY_INSPECTOR` may sign off an intake load. Referencing `EMPLOYEE(employee_id)` would let any employee be booked as the driver, recoverable only by a trigger. Referencing `DRIVER(employee_id)` makes the rule **declarative** — the row simply cannot exist unless that employee is subtyped as a driver — and costs nothing, because `DRIVER.employee_id` is both the subtype PK and an FK onto `EMPLOYEE`, so referential integrity to the supertype still holds transitively. It also matches the reference's report `RPT-07`, which joins the `driver` subtype directly.
+> **Why the first four point at the subtype, not the supertype.** A role must be enforced: only a `DRIVER` may drive a trip, only a `FACILITY_INSPECTOR` may sign off an intake load. Referencing `EMPLOYEE(employee_id)` would let any employee be booked as the driver, recoverable only by a trigger. Referencing `DRIVER(employee_id)` makes the rule **declarative** (the row simply cannot exist unless that employee is subtyped as a driver) and costs nothing, because `DRIVER.employee_id` is both the subtype PK and an FK onto `EMPLOYEE`, so referential integrity to the supertype still holds transitively. It also matches the reference's report `RPT-07`, which joins the `driver` subtype directly.
 >
-> `mechanic_id` and `assigned_employee_id` stay on `EMPLOYEE` deliberately: there is no `mechanic` subtype (mechanics carry no role-specific attributes, so `role_discriminator` is sufficient — `SRS.md` §5 BR-01 forbids splitting a 1:1 table without a genuine subtype; enforcing `role_discriminator = 'MECHANIC'` requires a trigger or service-layer check, since SQL Server `CHECK` constraints cannot query another table), and a service request may be assigned to any employee.
+> `mechanic_id` and `assigned_employee_id` stay on `EMPLOYEE` deliberately: there is no `mechanic` subtype (mechanics carry no role-specific attributes, so `role_discriminator` is sufficient; `SRS.md` §5 BR-01 forbids splitting a 1:1 table without a genuine subtype, and enforcing `role_discriminator = 'MECHANIC'` requires a trigger or service-layer check since SQL Server `CHECK` constraints cannot query another table), and a service request may be assigned to any employee.
 
 ### 4.8 From `FACILITY_INSPECTOR` (via `RECYCLING_CENTER`) assignment
 
@@ -412,7 +412,7 @@ ALTER TABLE COLLECTION_SCHEDULE ADD route_id FK → COLLECTION_ROUTE(route_id)  
 ALTER TABLE COLLECTION_TRIP     ADD route_id FK → COLLECTION_ROUTE(route_id)  NOT NULL;
 ```
 
-### 4.10 From `COLLECTION_SCHEDULE` (1) to many (nullable — ad-hoc trips)
+### 4.10 From `COLLECTION_SCHEDULE` (1) to many (nullable: ad-hoc trips)
 
 ```sql
 ALTER TABLE COLLECTION_TRIP     ADD schedule_id FK → COLLECTION_SCHEDULE(schedule_id)  NULL;
@@ -431,7 +431,7 @@ ALTER TABLE INTAKE_LOAD         ADD center_id FK → RECYCLING_CENTER(center_id)
 ALTER TABLE PROCESSING_BATCH    ADD center_id FK → RECYCLING_CENTER(center_id)  NOT NULL;
 ```
 
-### 4.13 From `PROCESSING_BATCH` (1) to many (nullable — intake may be unassigned)
+### 4.13 From `PROCESSING_BATCH` (1) to many (nullable: intake may be unassigned)
 
 ```sql
 ALTER TABLE INTAKE_LOAD         ADD batch_id FK → PROCESSING_BATCH(batch_id)  NULL;
@@ -443,7 +443,7 @@ ALTER TABLE INTAKE_LOAD         ADD batch_id FK → PROCESSING_BATCH(batch_id)  
 ALTER TABLE SERVICE_REQUEST     ADD citizen_id FK → CITIZEN(citizen_id)  NOT NULL;   -- sentinel citizen_id = 0 for anonymous/dispatched reports
 ```
 
-### 4.15 From `SERVICE_REQUEST` (1) to many — **recursive 1:N** (duplicate_of)
+### 4.15 From `SERVICE_REQUEST` (1) to many: **recursive 1:N** (duplicate_of)
 
 ```sql
 ALTER TABLE SERVICE_REQUEST     ADD duplicate_of_request_id FK → SERVICE_REQUEST(request_id)  NULL;
@@ -475,7 +475,7 @@ The relationship count is **42**, lower than 45, because each M:N junction reali
 
 ---
 
-## STEP 5 — Binary M:N relationships → 3 junction relations
+## STEP 5: Binary M:N relationships → 3 junction relations
 
 For each M:N relationship, create a new relation whose PK is the union of the two participants' PKs, with an FK to each. Relationship attributes live inside this junction.
 
@@ -518,15 +518,15 @@ No `picked_by_driver_id`: the crew is already identified by `COLLECTION_TRIP.dri
 
 ---
 
-## STEP 6 — Multivalued attributes → 0 relations
+## STEP 6: Multivalued attributes → 0 relations
 
 The rule is mandatory and admits no exceptions: *"Multivalued Attributes: require the creation of a separate table to store the multiple values. This table includes a foreign key to the original entity and the multivalued attribute as another column. The primary key is usually a combination of the foreign key and the multivalued attribute."* (Lecture 5, *Mapping Attributes*.)
 
-**This schema declares no multivalued attribute, so Step 6 produces nothing.** That statement is true of the ERD as well as the schema — the Chen ERD draws no double oval anywhere. Three facts that *look* multivalued are each something else:
+**This schema declares no multivalued attribute, so Step 6 produces nothing.** That statement is true of the ERD as well as the schema: the Chen ERD draws no double oval anywhere. Three facts that *look* multivalued are each something else:
 
 | Concept | What it actually is |
 | --- | --- |
-| `citizen.phone` | **Single-valued by design decision.** One contact number per citizen, matching the reference schema (`SRS.md` §8 #19). An earlier draft drew a double oval here while mapping it to one column; that was a contradiction and the oval has been removed. Keeping it multivalued would have obliged a `citizen_phone(citizen_id, phone)` relation — a 29th relation — under the rule quoted above. |
+| `citizen.phone` | **Single-valued by design decision.** One contact number per citizen, matching the reference schema (`SRS.md` §8 #19). An earlier draft drew a double oval here while mapping it to one column; that was a contradiction and the oval has been removed. Keeping it multivalued would have obliged a `citizen_phone(citizen_id, phone)` relation (a 29th relation) under the rule quoted above. |
 | truck's compatible waste streams | **An M:N relationship**, not an attribute of `TRUCK`: a waste stream is an independent entity with its own key and attributes. → Step 5 (§5.1) |
 | route's bin sequence | **An M:N relationship** between two entities, carrying its own attributes (`stop_sequence`, `arm_side`). → Step 5 (§5.2) |
 
@@ -536,21 +536,21 @@ The distinction matters: a multivalued *attribute* has values from a simple doma
 
 ---
 
-## STEP 7 — N-ary (n ≥ 3) relationships → 0 relations
+## STEP 7: N-ary (n ≥ 3) relationships → 0 relations
 
 All our relationships are binary (degree 2). Candidates examined and rejected:
 
 | Candidate | Why not n-ary |
 | --- | --- |
-| "a driver drives a truck on a trip" | decomposed into 2 binary FKs on `COLLECTION_TRIP` (`truck_id`, `driver_id`) — the trip entity reifies the ternary |
-| "an inspector inspects an intake load at a center" | decomposed into 2 binary FKs on `INTAKE_LOAD` (`inspector_id`, `center_id`) — the intake_load reifies it |
+| "a driver drives a truck on a trip" | decomposed into 2 binary FKs on `COLLECTION_TRIP` (`truck_id`, `driver_id`), as the trip entity reifies the ternary |
+| "an inspector inspects an intake load at a center" | decomposed into 2 binary FKs on `INTAKE_LOAD` (`inspector_id`, `center_id`), as the intake_load reifies it |
 | "a trip picks up a bin at a time with a weight" | reified as `TRIP_BIN_PICKUP` (binary M:N with attributes) |
 
 → **0 new relations needed in Step 7.**
 
 ---
 
-## 8. Final relational schema — 28 relations
+## 8. Final relational schema (28 relations)
 
 | # | Relation | PK | Produced by |
 | --- | --- | --- | --- |
@@ -587,16 +587,16 @@ All our relationships are binary (degree 2). Candidates examined and rejected:
 
 | Step | New relations | FK constraints added |
 | --- | :-: | :-: |
-| 1 — strong entities | 19 | 0 |
-| 2 — weak entities | 4 | 4 (owner FK, inside the composite PK) |
-| 3 — 1:1 and EER subtypes | 2 (DRIVER, FACILITY_INSPECTOR) | 4 |
-| 4 — 1:N and recursive | 0 | 31 |
-| 5 — M:N | 3 | 6 |
-| 6 — multivalued attributes | 0 | 0 |
-| 7 — n-ary relationships | 0 | 0 |
+| 1: strong entities | 19 | 0 |
+| 2: weak entities | 4 | 4 (owner FK, inside the composite PK) |
+| 3: 1:1 and EER subtypes | 2 (DRIVER, FACILITY_INSPECTOR) | 4 |
+| 4: 1:N and recursive | 0 | 31 |
+| 5: M:N | 3 | 6 |
+| 6: multivalued attributes | 0 | 0 |
+| 7: n-ary relationships | 0 | 0 |
 | **TOTAL** | **28** | **45** |
 
-**28 relations** = 19 + 4 + 2 + 3, matching `12_entity_catalog_28.md` and the AFTER Chen ERD (which shows 25 boxes + 3 M:N diamonds — the diamonds become relations 13, 16 and 19 above at Step 5).
+**28 relations** = 19 + 4 + 2 + 3, matching `12_entity_catalog_28.md` and the AFTER Chen ERD (which shows 25 boxes + 3 M:N diamonds; the diamonds become relations 13, 16 and 19 above at Step 5).
 
 ---
 
@@ -625,7 +625,7 @@ A few explicit checks required by the business rules:
 - `recycling_center.center_type IN ('MRF_CLEAN','MRF_SINGLE_STREAM','COMPOST','TRANSFER')` (SRS FR-14)
 - `processed_material_output.disposition_type IN ('RECYCLED_SALE','COMPOSTING','LANDFILL_RESIDUE')` (SRS FR-17)
 - `intake_load.contamination_pct BETWEEN 0 AND 100`
-- `service_request.priority IN ('P1_URGENT','P2_HIGH','P3_STANDARD','P4_LOW')` — the four SLA lanes of `SRS.md` FR-18 (4 h / 24 h / 48 h / 120 h)
+- `service_request.priority IN ('P1_URGENT','P2_HIGH','P3_STANDARD','P4_LOW')`: the four SLA lanes of `SRS.md` FR-18 (4 h / 24 h / 48 h / 120 h)
 - `service_request.csat_score BETWEEN 1 AND 5` (nullable)
 - `fuel_log.liters_dispensed > 0 AND unit_price_egp > 0`
 - `collection_trip.completed_at >= started_at` (when both not null)

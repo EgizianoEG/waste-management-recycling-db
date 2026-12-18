@@ -1,8 +1,8 @@
-# Design Rationale — how each step was made, and why
+# Design Rationale: How Each Step Was Made, and Why
 
 **Project:** Waste Management & Recycling System (E-JUST CNC 314, Fall 2026, project #6)
 **Covers:** the conceptual design (ERD), the ER→Relational mapping, the relational schema, and
-normalization — the four things graded on reasoning rather than output.
+normalization (the four things graded on reasoning rather than output).
 **Written:** 2026-12-18, against the 28-entity design.
 
 This is the *why* document. The *what* lives elsewhere:
@@ -14,7 +14,7 @@ This is the *why* document. The *what* lives elsewhere:
 | Is it in 3NF, and how do we know? | `10_normalization_proof_28.md` |
 | What rules must we obey? | `CONCEPTS.md` (lectures), `reference/.../SRS.md` (requirements) |
 | What happened, in order? | `PROCESS_LOG.md` |
-| Why does *this* entity / attribute / relationship / FK exist? | **`ENTITY_REFERENCE.md`** — item by item, all 28 / 42 / 45 |
+| Why does *this* entity / attribute / relationship / FK exist? | **`ENTITY_REFERENCE.md`**: item by item, all 28 / 42 / 45 |
 
 Every decision below is recorded as **decision → reason → what we rejected**, because the rejected
 alternative is usually what a marker asks about.
@@ -105,8 +105,8 @@ the AFTER from 30 to 28, so it is still **+9 entities, each traceable to one fix
 ### 3.1 Why Chen and not crow's foot
 
 Lecture 3 teaches Chen; `CONCEPTS.md` §3 codifies it. A crow's-foot diagram cannot express what this
-course grades — the relationship diamond as a first-class object, attributes hanging off a relationship,
-the weak-entity double rectangle, the identifying-relationship double diamond. We keep no crow's-foot
+course grades: the relationship diamond as a first-class object, attributes hanging off a relationship,
+the weak-entity double rectangle, and the identifying-relationship double diamond. We keep no crow's-foot
 version in the deliverable set, so there is no ambiguity about which notation is being marked.
 
 ### 3.2 Foreign keys are not drawn as attribute ovals
@@ -118,7 +118,7 @@ version in the deliverable set, so there is no ambiguity about which notation is
 `contains` diamond to `ZONE` states the same fact twice and mixes the conceptual layer with the logical
 one. The FK view is the relational-schema sheet, where it belongs.
 
-There is a second, harder reason. The earlier draft drew FKs as **dashed ovals** — but `CONCEPTS.md` §3
+There is a second, harder reason. The earlier draft drew FKs as **dashed ovals**, even though `CONCEPTS.md` §3
 defines a dashed oval as a **derived attribute**. One glyph meant two things, separated only by italics
 at 8 pt. Removing FK ovals frees the dashed oval to mean derived, unambiguously.
 
@@ -126,8 +126,8 @@ at 8 pt. Removing FK ovals frees the dashed oval to mean derived, unambiguously.
 
 ### 3.3 Why 25 boxes yield 28 relations
 
-The ERD has **25 entity boxes**. The three associative entities — `truck_stream_compatibility`,
-`route_bin_stop`, `trip_bin_pickup` — appear only as **M:N diamonds**, because at the conceptual level
+The ERD has **25 entity boxes**. The three associative entities (`truck_stream_compatibility`,
+`route_bin_stop`, `trip_bin_pickup`) appear only as **M:N diamonds**, because at the conceptual level
 that is what they are. They become relations at Lecture-5 Step 5.
 
 **Why it matters:** a marker counting boxes finds 25 while the documents say 28. The diagram title states
@@ -136,7 +136,7 @@ a point we score on.
 
 ### 3.4 Why each weak entity is weak
 
-An entity is weak when it has no identifying attribute of its own — its identity is borrowed from an
+An entity is weak when it has no identifying attribute of its own; its identity is borrowed from an
 owner plus a discriminator.
 
 | Weak entity | Partial key | Why it cannot stand alone |
@@ -158,7 +158,7 @@ dashed underline inside an HTML label. We print `reading_at *` with a legend ent
 **Why disclose it:** the alternative was a solid underline, which is the notation for a *full* key and
 would have been simply wrong on four entities. A documented substitution beats a silent error.
 
-### 3.6 EER specialization — and the honesty problem it created
+### 3.6 EER specialization, and the honesty problem it created
 
 `employee` specializes into `driver` and `facility_inspector`, disjoint.
 
@@ -172,14 +172,14 @@ disjoint."* We extracted the text of all six lecture PDFs and checked. **No lect
 specialization.** Lecture 3 stops at weak entities; Lecture 5's algorithm has no specialization step. The
 claim was unsupported.
 
-**How it is handled now:** EER is attributed to **Elmasri & Navathe Ch. 4 and Ch. 9.2** — the textbook
-cited on every lecture title slide — and flagged in writing as beyond-syllabus. If a marker wants strict
+**How it is handled now:** EER is attributed to **Elmasri & Navathe Ch. 4 and Ch. 9.2** (the textbook
+cited on every lecture title slide) and flagged in writing as beyond-syllabus. If a marker wants strict
 Lecture-1-to-6 scope, the fallback is stated: collapse both subtypes back into `employee` with nullable
 columns and accept the NULLs.
 
 **Notation:** a **circle containing `d`** with a **subset symbol `⊂`** on each subtype arc. Not a
 diamond. An earlier draft drew it as a diamond labelled `ISA(d)` with cardinality labels `1` and `0..1`
-on the arcs — wrong three ways: specialization is not a relationship, so it is not a diamond and takes no
+on the arcs, which is wrong three ways: specialization is not a relationship, so it is not a diamond and takes no
 cardinality.
 
 ### 3.7 How cardinality and participation were derived
@@ -187,12 +187,12 @@ cardinality.
 These were not drawn by eye. Both follow mechanically from the schema, which is why a generator can
 check them:
 
-- **Cardinality** — `1:N` unless the catalog declares `M:N` (3 cases) or `1:1` (2 cases).
-- **Participation on the child side** — **total** (double line) if and only if the FK is `NOT NULL`.
+- **Cardinality:** `1:N` unless the catalog declares `M:N` (3 cases) or `1:1` (2 cases).
+- **Participation on the child side:** **total** (double line) if and only if the FK is `NOT NULL`.
   30 of 42 relationships are total on the child side. The other 12 are partial: **9** because the FK is
   nullable (listed in §4.3), and **3** because they are M:N, where participation is partial on both
   sides by nature and there is no single FK to test.
-- **Participation on the parent side** — **partial** (single line) unless every parent instance must
+- **Participation on the parent side:** **partial** (single line) unless every parent instance must
   have at least one child. This is true **once** in the whole schema: every `service_request` gets a
   `request_status_history` row at creation (FR-21), so that relationship alone is total on both sides.
 
@@ -202,7 +202,7 @@ constraint rather than an opinion.
 
 An earlier draft had five participation errors, including `COLLECTION_TRIP —delivers— INTAKE_LOAD` drawn
 as partial when `intake_load.trip_id` is `NOT NULL`, and three identifying relationships drawn as total
-on the *owner* side — which would claim every bin must already have a sensor reading, every freshly
+on the *owner* side, which would claim every bin must already have a sensor reading, every freshly
 opened batch must already have output lines, and every user account must have an OTP.
 
 ### 3.8 The recursive relationship carries role labels
@@ -212,10 +212,10 @@ function of an entity in a relationship. Example: Employee supervises Employee �
 Subordinate."* Ours is labelled **original** / **duplicate**.
 
 **Why:** without role names a self-loop is ambiguous about direction. An earlier draft omitted them
-entirely, and when first added they overlapped into unreadable text — fixed by lengthening the edge so
+entirely, and when first added they overlapped into unreadable text; this was fixed by lengthening the edge so
 the diamond sits clear of the entity.
 
-### 3.9 `citizen.phone` is single-valued — the multivalued decision
+### 3.9 `citizen.phone` is single-valued (the multivalued decision)
 
 This was a three-way contradiction: the ERD drew `phones` as a **double oval** (multivalued), the mapping
 document declared *"we have no multivalued attributes"*, and the schema had one atomic `phone` column.
@@ -229,7 +229,7 @@ relations, and the statement "no multivalued attributes" is now true of every ar
 reference schema (`SRS.md` §8 #19).
 
 **The alternative, costed:** keeping it multivalued obliges `citizen_phone(citizen_id, phone)` with PK
-`{citizen_id, phone}` — a 29th relation. We show that pattern on the mapping sheet, explicitly labelled
+`{citizen_id, phone}` (a 29th relation). We show that pattern on the mapping sheet, explicitly labelled
 as the one we did **not** need, so a marker can see we know the rule rather than that we forgot it.
 
 ### 3.10 Audit columns are omitted from the ERD
@@ -243,7 +243,7 @@ the entity. They are fully specified in the data dictionary and will be in the D
 
 R#2 requires an A3 hard copy. A3 is 1191 × 842 pt. A Chen ERD of 28 relations needs 25 boxes, 42 diamonds
 and 169 ovals; on one sheet it measures **2846 × 2140 pt**, so fitting A3 means **39% scale and ~3.5 pt
-type** — far below the ~6 pt print-legibility floor. (A tighter layout gets it to roughly 2067 × 1581 pt
+type**, which is far below the ~6 pt print-legibility floor. (A tighter layout gets it to roughly 2067 × 1581 pt
 and 4.8 pt, still unreadable, and at the cost of labels colliding.)
 
 **This cannot be fixed by layout.** We measured five layout engines and every `size=` strategy: scaling
@@ -252,8 +252,8 @@ the drawing scales the type with it, so effective point size is invariant. The c
 **The split is by the six SRS modules**, because that is how `SRS.md` §2 and §4 already organise the
 system, so the sheets align with the functional requirements. The relationships divide cleanly: **23 are
 internal to one module** (on that module's sheet) and **19 cross module boundaries** (on the module map).
-`verify_coverage.py` proves each of the 42 appears exactly once. Measured effective type on the seven ERD
-sheets — the current figures are always in `../erd/README.md`, which is
+`verify_coverage.py` proves each of the 42 appears exactly once. For measured effective type on the seven ERD
+sheets, the current figures are always in `../erd/README.md`, which is
 regenerated from the rendered files on every build.
 
 **Measurement method, since the earlier assessment was wrong:** effective size is
@@ -291,8 +291,8 @@ junction; on the **total-participation side** of a 1:1. The only judgment calls 
 
 **Why:** only a driver may drive a trip and only an inspector may sign off a load. Referencing
 `EMPLOYEE(employee_id)` would let any employee be booked, recoverable only by a trigger. Referencing
-`DRIVER(employee_id)` makes the rule **declarative** — the row cannot exist unless that employee is
-subtyped as a driver — and costs nothing, because `DRIVER.employee_id` is itself both the subtype PK and
+`DRIVER(employee_id)` makes the rule **declarative** (the row cannot exist unless that employee is
+subtyped as a driver) and costs nothing, because `DRIVER.employee_id` is itself both the subtype PK and
 an FK onto `EMPLOYEE`, so integrity to the supertype still holds transitively. It also matches the
 reference's report `RPT-07`, which joins the `driver` subtype directly.
 
@@ -322,7 +322,7 @@ each needs a reason:
 | `citizen.user_account_id` | field agents register citizens who never self-register |
 
 Two were corrected during the audit. `intake_load.trip_id` had been nullable with the comment "intake can
-arrive without a logged trip" — but FR-15 raises a ticket *for an arriving trip*, and every zone KPI in
+arrive without a logged trip", but FR-15 raises a ticket *for an arriving trip*, and every zone KPI in
 `SRS.md` §6.1 resolves waste through `trip → route → zone`, which breaks on NULL. It is now `NOT NULL`.
 `facility_inspector.center_id` was nullable; FR-07 certifies an inspector *for* a centre, so it is
 `NOT NULL` too.
@@ -340,8 +340,8 @@ All 45 FKs are accounted for:
 
 **Why `otp_verification` stays `CASCADE` while history tables use `NO ACTION`.** `otp_verification` holds ephemeral 5-minute verification challenges rather than long-term operational audit history, so removing a user account cleanly removes its pending OTPs with no multiple-cascade-path conflict. By contrast, `bin_sensor_reading`, `processed_material_output`, `request_status_history`, and `trip_bin_pickup` are immutable operational history (`SRS.md` §5 BR-07) and must never be wiped out silently by a parent delete.
 
-**Caught late:** the catalog originally stated no `ON DELETE` at all for 7 of these — the weak-entity
-owner FK on `bin_sensor_reading` and all six junction FKs — while the mapping document specified
+**Caught late:** the catalog originally stated no `ON DELETE` at all for 7 of these (the weak-entity
+owner FK on `bin_sensor_reading` and all six junction FKs), while the mapping document specified
 `CASCADE`. The two disagreed, and since the catalog is the source of truth the generated schema would
 have silently defaulted them to `NO ACTION`. Now stated explicitly in the catalog.
 
@@ -353,8 +353,8 @@ have silently defaulted them to `NO ACTION`. Now stated explicitly in the catalo
 
 Every strong entity uses `INT IDENTITY(1,1)` except `audit_log`, which uses `BIGINT IDENTITY(1,1)` for high-volume append-only logging. Natural keys (`employee_code`, `plate_number`, `code`) are declared as **alternate keys** via filtered `UNIQUE` indexes on soft-deleted master tables (`request_code` on `service_request` and `driver.license_number` use plain `UNIQUE` because those tables have no `deleted_at` column).
 
-**Why:** a surrogate PK is stable under correction — a mistyped national ID can be fixed without
-rewriting every referencing row — and it makes 2NF trivially true for 21 of the 28 tables, since a
+**Why:** a surrogate PK is stable under correction (a mistyped national ID can be fixed without
+rewriting every referencing row) and it makes 2NF trivially true for 21 of the 28 tables, since a
 single-column key admits no partial dependency. The natural keys are still enforced, so no uniqueness is
 lost.
 
@@ -370,13 +370,13 @@ filtered-unique constraint only, and is **not** a prime attribute. The same test
 | --- | --- |
 | `CHAR(17)` for VIN | ISO 3779, fixed length |
 | `DECIMAL(9,6)` for lat/lng | 6 decimal places ≈ 11 cm, the GIS standard |
-| `DECIMAL(10,2)` for weights | exact decimal arithmetic — the mass-balance sums in FR-17 must not drift as binary `FLOAT` does |
+| `DECIMAL(10,2)` for weights | exact decimal arithmetic: the mass-balance sums in FR-17 must not drift as binary `FLOAT` does |
 | `NVARCHAR` throughout | Arabic-safe |
 | `NVARCHAR(20)` + `CHECK IN (…)` for enums | `SRS.md` §5 BR-02 forbids trivial lookup tables for simple enumerations |
 | `deleted_at DATETIME2(0) NULL` | `SRS.md` §5 BR-04 soft-delete pattern; filtered unique indexes keep uniqueness among live rows |
 
 **Corrected during the audit:** the weight rationale previously read *"never FLOAT; weighbridge accuracy
-is ±10 kg"*. That argued against its own conclusion — 2 decimal places is a thousand times the stated
+is ±10 kg"*. That argued against its own conclusion, since 2 decimal places is a thousand times the stated
 instrument resolution. The real reason is exact decimal arithmetic for mass balance. Separately, the EWC
 waste code was cited to "EU Directive 2008/98/EC"; the List of Waste is established by **Commission
 Decision 2000/532/EC** as amended by **2014/955/EU**, and Directive 2008/98/EC Art. 7 only *refers* to
@@ -389,28 +389,28 @@ that list.
 ### 6.1 Result
 
 All 28 tables are **1NF** and **2NF**. **25 of 28** are 3NF unconditionally. Three carry stored derived
-columns and are a documented departure — see §6.4.
+columns and are a documented departure (see §6.4).
 
 ### 6.2 Why 2NF is trivial for most tables, and how the rest were checked
 
 2NF forbids a non-prime attribute depending on *part* of a composite key. A single-column key has no
-proper subset, so 21 tables satisfy 2NF by construction. The seven with composite keys — 4 weak entities
-and 3 junctions — were each checked individually by asking, for every non-prime attribute, whether it
+proper subset, so 21 tables satisfy 2NF by construction. The seven with composite keys (4 weak entities
+and 3 junctions) were each checked individually by asking, for every non-prime attribute, whether it
 depends on one half of the key alone. `10_normalization_proof_28.md` §2–§3 records the answer per table.
 
 The clearest case is `route_bin_stop`, which has a second candidate key `{route_id, stop_sequence}`
-alongside the PK `{route_id, bin_id}` — so `bin_id` and `stop_sequence` are *both* prime, which changes
+alongside the PK `{route_id, bin_id}`, so `bin_id` and `stop_sequence` are *both* prime, which changes
 which attributes need checking at all.
 
 ### 6.3 How 3NF was checked
 
 For each table: enumerate the FDs, then for every non-trivial `X → A` confirm that `X` is a superkey or
 `A` is prime. 52 explicit FDs are written out in the proof. Where an FD looked plausible but does not
-hold, the proof says why — for example `trip_bin_pickup.outcome → exception_reason` is an *existence*
+hold, the proof says why: for example, `trip_bin_pickup.outcome → exception_reason` is an *existence*
 constraint from FR-12, enforced by `CHECK`, not a functional dependency, because two `BLOCKED` pickups
 carry different reason text.
 
-### 6.4 The three tables that are not strictly 3NF — stated plainly
+### 6.4 The three tables that are not strictly 3NF (stated plainly)
 
 Five columns are derivable from other columns **in the same row**:
 
@@ -429,19 +429,19 @@ definition that is a 3NF violation, and we say so** rather than arguing around i
 anomalies. As SQL Server `PERSISTED` computed columns, all three are impossible: the column cannot appear
 in an `INSERT` column list or be assigned in an `UPDATE` (error 271), so the two copies can never
 disagree; the determinants are in the same row and `NOT NULL`, so no insertion anomaly; deleting the
-value requires deleting the row. The redundancy is **physical, not logical** — the column *is* the
+value requires deleting the row. The redundancy is **physical, not logical**; the column *is* the
 expression.
 
 **The route back is one line:** drop the five columns and read them from a view. No other table changes.
 
 **What was wrong before:** the proof claimed *"Lecture 6 permits this (derived attributes may be stored
 if the system guarantees consistency)."* We extracted all six lecture PDFs: **Lecture 6 never mentions
-derived attributes** — its scope is guidelines, anomalies, NULLs, FDs and 1NF/2NF/3NF. Derived attributes
+derived attributes**; its scope is guidelines, anomalies, NULLs, FDs and 1NF/2NF/3NF. Derived attributes
 are a **Lecture 3** concept. The quoted permission does not exist. The defence is now argued from the 3NF
 definition itself, which is what Lecture 6 *does* give us.
 
 **And the fix labels are honest.** Normalization strips 11–13 identify a real 3NF violation and then
-*keep* the column. A `PERSISTED` computed column is still stored and still redundantly determined — only
+*keep* the column. A `PERSISTED` computed column is still stored and still redundantly determined; only
 the write path closes. Calling that "now in 3NF" would be false, so those three strips are drawn in a
 separate colour and labelled *"write path closed — FD REMAINS"*.
 
@@ -463,14 +463,14 @@ Three further columns look similar and are **not** 3NF violations:
 determinant of each value above lives in a **different relation**, so there is no FD inside `smart_bin`
 or `collection_trip` to violate anything. These are controlled cross-relation redundancy, sanctioned by
 `SRS.md` §5 BR-06 and maintained by trigger. The risk is staleness, not an update anomaly, and the
-mitigation is the trigger plus a reconciliation query — not decomposition.
+mitigation is the trigger plus a reconciliation query, not decomposition.
 
 So the answer to *"isn't `current_fill_pct` derived too?"* is **yes, but not from anything in its own
-table, so 3NF has nothing to say about it** — a stronger position than the one in §6.4, not a weaker one.
+table, so 3NF has nothing to say about it**, which is a stronger position than the one in §6.4, not a weaker one.
 
 ### 6.6 Demonstrating the work: the 14 fixes
 
-The schema is 3NF *by design* — the FD rules were applied while choosing entities, so no fat table ever
+The schema is 3NF *by design*: the FD rules were applied while choosing entities, so no fat table ever
 reached the DDL. That is good engineering and bad evidence. To make the reasoning visible we built a
 deliberately denormalized **19-entity BEFORE** schema with 14 named defects and fixed each one.
 
@@ -480,7 +480,7 @@ deliberately denormalized **19-entity BEFORE** schema with 14 named defects and 
 | UNF → 1NF (repeating group) | 2 | 4, 7 |
 | **2NF (partial dependency)** | 1 | 5 |
 | 3NF (transitive dependency) | 1 | 6 |
-| 3NF (stored derived — retained) | 3 | 11, 12, 13 |
+| 3NF (stored derived, retained) | 3 | 11, 12, 13 |
 | NULL anomaly | 1 | 9 |
 | Data loss | 2 | 10, 14 |
 | **total** | **14** | |
@@ -491,19 +491,19 @@ not cover, and are labelled as such rather than inflating the count.
 **Fix 5 was added during the audit** because the original 13 contained **no 2NF example at all**, though
 Lecture 6 devotes five slides to it. It is a genuine one: after Fix 4 extracts the repeating group, a
 careless extraction leaves `trip_date`/`truck_plate` dependent on `trip_id` alone and
-`bin_code`/`bin_zone_id` on `bin_id` alone — partial dependencies on part of the composite key
+`bin_code`/`bin_zone_id` on `bin_id` alone, which are partial dependencies on part of the composite key
 `{trip_id, bin_id}`. The anomalies are concrete: re-dating a trip means one update per bin on it, and a
 bin's code cannot be recorded until it appears on some trip.
 
 **The +9 entities answer.** Each new entity traces to exactly one fix: `bin_sensor_reading` (1),
 `truck_stream_compatibility` (2), `route_bin_stop` (3), `trip_bin_pickup` (4),
 `processed_material_output` (7), `driver` + `facility_inspector` (9), `request_status_history` (10),
-`otp_verification` (14). Note also that fixes 5, 6, 11, 12 and 13 add **no** entities — normalization is
+`otp_verification` (14). Note also that fixes 5, 6, 11, 12 and 13 add **no** entities: normalization is
 not synonymous with adding tables, and we can demonstrate both kinds.
 
 ---
 
-## 7. Decision log — alternatives considered and rejected
+## 7. Decision log: alternatives considered and rejected
 
 | Decision | Rejected alternative | Why |
 | --- | --- | --- |
@@ -535,9 +535,9 @@ not synonymous with adding tables, and we can demonstrate both kinds.
 | "Specialization isn't in our lectures." | Correct, and we flag it. Elmasri Ch. 4 / Ch. 9.2. The fallback design is documented. |
 | "These five columns break 3NF." | Agreed, and named individually in §6.4, with the reason for keeping them and the one-line route back. |
 | "Why is `vehicle_maintenance_order` in a waste project?" | FR-06 presupposes maintenance records; fuel and maintenance feed the "collection efficiency" KPI the brief requires. |
-| "Where are the foreign keys on the ERD?" | Deliberately absent — §3.2. The FK view is the relational-schema sheet. |
+| "Where are the foreign keys on the ERD?" | Deliberately absent (§3.2). The FK view is the relational-schema sheet. |
 | "Count your entities." | 25 boxes + 3 M:N diamonds = 28 relations. Stated on the diagram title. |
-| "Show me a 2NF violation." | Fix 5 — §6.6. |
+| "Show me a 2NF violation." | Fix 5 (§6.6). |
 
 ---
 
@@ -548,7 +548,7 @@ Design and documentation are complete and verified. Production is not:
 - SQL Server DDL for the 28 tables (the catalog has every type, constraint and default needed)
 - Seed data
 - The 10 DQL reports from `SRS.md` §6.2, with relational algebra and output screenshots
-- The bonus set — GUI covering all DML, views, synonyms, roles and grants (**marked on all, not any**)
+- The bonus set: GUI covering all DML, views, synonyms, roles and grants (**marked on all, not any**)
 - The printed cover page
 
 These carry the remaining marks. Nothing above blocks them.

@@ -1,8 +1,8 @@
 # Business & System Requirements Specification (Initial Draft)
 
-> **Status:** Initial Draft
-> **Project:** #6 — Waste Management & Recycling System  
-> **Course:** CNC314 Database Systems Course; Mini-Project (Fall 2026)  
+> **Status:** Baseline Complete (R#1 & R#2 Complete; R#3 DDL Pending)
+> **Project:** #6: Waste Management & Recycling System
+> **Course:** CNC314 Database Systems Course; Mini-Project (Fall 2026)
 > **Source Specification:** [Mini- Project Specs 2026.pdf](./Mini-%20Project%20Specs%202026.pdf)
 
 ---
@@ -63,26 +63,26 @@ Per **R#1**, stakeholders and their high-level needs are identified below based 
 
 ## 6. Course Deliverable Requirements & Checklist
 
-All deliverables below are required by the course specification and are currently **Not Started**:
+All deliverables below are required by the course specification (see [README.md](../README.md) for live progress):
 
 ### Core Requirements
 
-- [ ] **R#1 — Business & System Requirements Specification**
+- [x] **R#1: Business & System Requirements Specification**
   - Document complete business and system requirements specification.
   - Define all stakeholders and their requirements.
-- [ ] **R#2 — Entity-Relationship Diagram (ERD)**
+- [x] **R#2: Entity-Relationship Diagram (ERD)**
   - Design the ERD according to the functional requirements.
   - Deliver the ERD as an **A3 hard copy**.
-- [ ] **R#3 — Database Schema & Data Dictionary**
+- [ ] **R#3: Database Schema & Data Dictionary** _(Data dictionary & mapping complete in `docs/design/`; SQL Server DDL pending)_
   - Design the relational database schema.
   - Document the complete data dictionary.
-- [ ] **R#4 — Reports, DQL Queries & Relational Algebra**
+- [ ] **R#4: Reports, DQL Queries & Relational Algebra**
   - Build multiple reports using `SELECT` queries (DQL).
   - Define and print each query alongside screenshots of its actual database output.
   - Print the corresponding **Relational Algebra** expression for each query.
   - Demonstrate SQL coverage including **Aggregate functions**, **Set Operators**, **Conditions**, **Joins**, etc.
 
-### Bonus Requirements *(All items required for bonus credit, not partial)*
+### Bonus Requirements _(All items required for bonus credit, not partial)_
 
 - [ ] **GUI Implementation**
   - Build a GUI for the system supporting **all DML statements** (`INSERT`, `UPDATE`, `DELETE`).
@@ -104,10 +104,10 @@ All deliverables below are required by the course specification and are currentl
 
 ---
 
-## 7. Next Steps (Pending Analysis)
+## 7. Next Steps (Pending DDL & Database Implementation)
 
-No design or implementation work has started yet. Subsequent iterations of this document will expand on:
+Detailed requirements (`SRS.md`), the 28-entity ERD (`docs/erd/`), ER-to-Relational mapping, normalization proof, and data dictionary (`docs/design/`) are complete. Subsequent work focuses on:
 
-1. Detailed functional & non-functional requirements per stakeholder.
-2. Explicit business rules, constraints, and edge cases (to drive R#2 ERD cardinalities and attributes).
-3. Candidate report specifications aligned with BR-06 and R#4 query criteria.
+1. SQL Server DDL, constraints, views, synonyms, RBAC roles, and seed scripts (`database/`).
+2. Relational Algebra expressions, query optimization plans, and DQL analytical reports (`RPT-01..10`).
+3. FastAPI + `pyodbc` backend and React + Vite web GUI (`#Bonus`).

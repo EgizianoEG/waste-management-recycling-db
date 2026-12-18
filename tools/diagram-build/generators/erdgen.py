@@ -40,8 +40,8 @@ def parse():
     body = s.split('## Entity list by module')[1].split('## Structural totals')[0]
     ents, cur, mod = {}, None, None
     for line in body.split('\n'):
-        # Match module headings such as: "### M1 — Geography & Smart Bins (5 entities)"
-        m = re.match(r'^### (M\d) — (.+?) \(\d+ entit', line)
+        # Match module headings such as: "### M1: Geography & Smart Bins (5 entities)"
+        m = re.match(r'^### (M\d)\s*[:—]\s*(.+?) \(\d+ entit', line)
         if m:
             mod = (m.group(1), m.group(2))
             continue

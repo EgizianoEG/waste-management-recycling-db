@@ -1,18 +1,18 @@
-# 12 — Entity Catalog (28 Entities, Industry-Standard Attributes)
+# 12: Entity Catalog (28 Entities, Industry-Standard Attributes)
 
-**Design-lifecycle step 2 → 4 bridge** — the frozen entity + attribute contract for R#2 (ERD) and R#3 (schema + dictionary).
+**Design-lifecycle step 2 → 4 bridge:** the frozen entity and attribute contract for R#2 (ERD) and R#3 (schema + dictionary).
 **Target DBMS:** Microsoft SQL Server (per team decision, 2026-12-16).
 **Scope:** 28 entities = the audited 25-entity baseline (`SRS.md` §8) + 3 additions.
 
-**Why only 3 additions, and why these 3** — every entity must trace to the project spec or to the reference SRS:
+**Why only 3 additions, and why these 3:** every entity must trace to the project spec or to the reference SRS:
 
 | Addition | Traces to |
 | --- | --- |
 | `waste_code` | SRS FR-01/FR-08 hazardous classification (`is_hazmat_required`, `is_hazmat_certified`, truck type `ENCLOSED_HAZMAT`) needs a regulatory code catalogue to key off |
-| `fuel_log` | Spec #6 *"collection efficiency"* reporting — fuel per route/tonne is the standard efficiency denominator |
+| `fuel_log` | Spec #6 *"collection efficiency"* reporting (fuel per route/tonne is the standard efficiency denominator) |
 | `vehicle_maintenance_order` | SRS FR-06 already blocks a truck moving to `MAINTENANCE` while on an `IN_PROGRESS` trip; that rule presupposes maintenance records |
 
-**Deliberately NOT added** — `fee_payment` and `notification` were dropped on 2026-12-17: `SRS.md` §1.3 lists *"Billing and payment processing"* and *"External SMS or email gateways"* as **explicit out-of-scope boundaries**, and neither appears in the spec's project-#6 description. Adding them contradicted the reference.
+**Deliberately NOT added:** `fee_payment` and `notification` were dropped on 2026-12-17. `SRS.md` §1.3 lists *"Billing and payment processing"* and *"External SMS or email gateways"* as **explicit out-of-scope boundaries**, and neither appears in the spec's project-#6 description. Adding them contradicted the reference.
 **Conventions:** `snake_case` tables, singular names, `<entity>_id` surrogate PKs, explicit constraint prefixes (`pk_`, `fk_`, `uq_`, `ck_`), per `CODE_STYLE.md`.
 
 ---
@@ -28,7 +28,7 @@
 | Vehicle plate | `NVARCHAR(15)` | Fits `ALX-100-AA` with hyphens |
 | VIN | `CHAR(17)` | ISO 3779 |
 | GPS lat / lng | `DECIMAL(9,6)` | 6 decimals ≈ 11 cm precision; standard GIS |
-| Weight (kg) | `DECIMAL(10,2)` | Exact decimal arithmetic — mass-balance sums (SRS FR-17) must not drift as binary `FLOAT` does. 2 dp also carries the finer resolution of on-board bin-lift scales |
+| Weight (kg) | `DECIMAL(10,2)` | Exact decimal arithmetic: mass-balance sums (SRS FR-17) must not drift as binary `FLOAT` does. 2 dp also carries the finer resolution of on-board bin-lift scales |
 | Money (EGP) | `DECIMAL(10,2)` | Standard financial precision |
 | Fuel unit price | `DECIMAL(8,3)` | 3-decimal pricing common at pump |
 | Percentage | `DECIMAL(5,2)` with `CHECK BETWEEN 0 AND 100` | Clamped to real-world range |
@@ -46,9 +46,9 @@
 
 ## Entity list by module
 
-### M1 — Geography & Smart Bins (5 entities)
+### M1: Geography & Smart Bins (5 entities)
 
-#### 1. `waste_code` — Regulatory waste classification (NEW)
+#### 1. `waste_code` (Regulatory waste classification, NEW)
 
 | Column | Type | Null | Key | Constraint / Default | Notes |
 | --- | --- | :-: | :-: | --- | --- |
@@ -59,7 +59,7 @@
 | `created_at` | DATETIME2(0) | N | | DEFAULT SYSUTCDATETIME() | |
 | `deleted_at` | DATETIME2(0) | Y | | | soft delete |
 
-#### 2. `zone` — Municipal service zone
+#### 2. `zone` (Municipal service zone)
 
 | Column | Type | Null | Key | Constraint / Default | Notes |
 | --- | --- | :-: | :-: | --- | --- |
@@ -72,12 +72,12 @@
 | `created_at` | DATETIME2(0) | N | | DEFAULT SYSUTCDATETIME() | |
 | `deleted_at` | DATETIME2(0) | Y | | | |
 
-#### 3. `waste_stream` — Operational waste category
+#### 3. `waste_stream` (Operational waste category)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
 | `waste_stream_id` | INT IDENTITY(1,1) | N | PK | |
-| `code` | NVARCHAR(10) | N | UQ (filtered) | `GEN`, `REC`, `ORG`, `BULKY`, `HAZ` — the 5 categories named in SRS FR-01 |
+| `code` | NVARCHAR(10) | N | UQ (filtered) | `GEN`, `REC`, `ORG`, `BULKY`, `HAZ` (the 5 categories named in SRS FR-01) |
 | `name` | NVARCHAR(50) | N | | |
 | `bulk_density_kg_m3` | DECIMAL(7,2) | Y | | > 0 |
 | `is_divertible` | BIT | N | | DEFAULT 1 |
@@ -85,7 +85,7 @@
 | `waste_code_id` | INT | N | FK → `waste_code` | regulatory classification |
 | `created_at` / `deleted_at` | DATETIME2(0) | N/Y | | |
 
-#### 4. `smart_bin` — Physical container
+#### 4. `smart_bin` (Physical container)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -99,13 +99,13 @@
 | `empty_depth_cm` | DECIMAL(5,2) | N | | `ck_bin_depth` empty > full >= 3.0 |
 | `full_depth_cm` | DECIMAL(5,2) | N | | |
 | `alert_threshold_pct` | DECIMAL(5,2) | N | | DEFAULT 80, BETWEEN 0 AND 100 |
-| `current_fill_pct` | DECIMAL(5,2) | N | | DEFAULT 0 — documented snapshot cache (`SRS.md` §5 BR-06), **not** a derived attribute: it is an aggregate over another relation, so no intra-relation FD exists. See `10_normalization_proof_28.md` §5b |
+| `current_fill_pct` | DECIMAL(5,2) | N | | DEFAULT 0; documented snapshot cache (`SRS.md` §5 BR-06), **not** a derived attribute: it is an aggregate over another relation, so no intra-relation FD exists. See `10_normalization_proof_28.md` §5b |
 | `last_reading_at` | DATETIME2(0) | Y | | snapshot cache (`SRS.md` §5 BR-06) |
 | `status` | NVARCHAR(20) | N | | DEFAULT 'ACTIVE'; IN ('ACTIVE','ALERT_FULL','OVERFLOWING','MAINTENANCE','SENSOR_OFFLINE','RETIRED') |
 | `installed_date` | DATE | Y | | |
 | `created_at` / `deleted_at` | DATETIME2(0) | N/Y | | Plain non-unique index on `(location_lat, location_lng)` for map queries (no `UQ` on coordinates; see Design Decisions below) |
 
-#### 5. `bin_sensor_reading` — Weak entity, append-only telemetry
+#### 5. `bin_sensor_reading` (Weak entity, append-only telemetry)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -121,7 +121,7 @@
 
 ---
 
-### M2 — Fleet & Workforce (7 entities)
+### M2: Fleet & Workforce (7 entities)
 
 #### 6. `truck`
 
@@ -139,7 +139,7 @@
 | `last_tare_verified_at` | DATETIME2(0) | Y | | stored-tare re-verification cadence |
 | `created_at` / `deleted_at` | DATETIME2(0) | N/Y | | |
 
-#### 7. `truck_stream_compatibility` — Associative M:N
+#### 7. `truck_stream_compatibility` (Associative M:N)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -147,7 +147,7 @@
 | `waste_stream_id` | INT | N | PK + FK → `waste_stream` ON DELETE CASCADE | likewise for the stream |
 | `created_at` | DATETIME2(0) | N | | DEFAULT SYSUTCDATETIME() |
 
-#### 8. `employee` — Supertype
+#### 8. `employee` (Supertype)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -163,18 +163,18 @@
 | `user_account_id` | INT | Y | FK → `user_account`, UQ (filtered) | optional 1:1 portal access; filtered unique index `WHERE user_account_id IS NOT NULL AND deleted_at IS NULL` |
 | `created_at` / `deleted_at` | DATETIME2(0) | N/Y | | |
 
-#### 9. `driver` — Disjoint subtype of `employee`
+#### 9. `driver` (Disjoint subtype of `employee`)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
 | `employee_id` | INT | N | PK + FK → `employee` ON DELETE CASCADE | subtype identity |
 | `license_number` | NVARCHAR(30) | N | UQ | Egyptian professional license number (plain `UNIQUE`; `driver` has no `deleted_at` column) |
-| `license_class` | NVARCHAR(20) | N | | IN ('PROF_1','PROF_2','PROF_3') — 1st class = heavy trucks (Egyptian system); mapped from CDL A/B/C in docs |
+| `license_class` | NVARCHAR(20) | N | | IN ('PROF_1','PROF_2','PROF_3'); 1st class = heavy trucks (Egyptian system); mapped from CDL A/B/C in docs |
 | `license_expiry_date` | DATE | N | | |
 | `is_hazmat_certified` | BIT | N | | DEFAULT 0 |
 | `medical_cert_expiry_date` | DATE | Y | | |
 
-#### 10. `facility_inspector` — Disjoint subtype of `employee`
+#### 10. `facility_inspector` (Disjoint subtype of `employee`)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -183,7 +183,7 @@
 | `certification_code` | NVARCHAR(30) | N | | |
 | `cert_expiry_date` | DATE | N | | |
 
-#### 11. `fuel_log` — Fuel transactions (NEW)
+#### 11. `fuel_log` (Fuel transactions, NEW)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -198,7 +198,7 @@
 | `fuel_card_ref` | NVARCHAR(30) | Y | | |
 | `created_at` | DATETIME2(0) | N | | DEFAULT SYSUTCDATETIME() |
 
-#### 12. `vehicle_maintenance_order` — Workshop PM & repairs (NEW)
+#### 12. `vehicle_maintenance_order` (Workshop PM & repairs, NEW)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -217,9 +217,9 @@
 
 ---
 
-### M3 — Scheduling, Routes & Collection (5 entities)
+### M3: Scheduling, Routes & Collection (5 entities)
 
-#### 13. `collection_route` — Route template
+#### 13. `collection_route` (Route template)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -232,7 +232,7 @@
 | `estimated_duration_min` | INT | Y | | > 0 |
 | `created_at` / `deleted_at` | DATETIME2(0) | N/Y | | |
 
-#### 14. `route_bin_stop` — Associative, ordered planned stops
+#### 14. `route_bin_stop` (Associative, ordered planned stops)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -242,7 +242,7 @@
 | `estimated_service_min` | INT | Y | | |
 | `arm_side` | CHAR(1) | N | | IN ('L','R') |
 
-#### 15. `collection_schedule` — Recurring cadence
+#### 15. `collection_schedule` (Recurring cadence)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -256,7 +256,7 @@
 | `effective_to` | DATE | Y | | `ck_sched_range` to >= from |
 | `created_at` / `deleted_at` | DATETIME2(0) | N/Y | | |
 
-#### 16. `collection_trip` — Actual run
+#### 16. `collection_trip` (Actual run)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -269,10 +269,10 @@
 | `started_at` | DATETIME2(0) | Y | | |
 | `completed_at` | DATETIME2(0) | Y | | `ck_trip_dates` completed >= started |
 | `trip_status` | NVARCHAR(20) | N | | DEFAULT 'SCHEDULED'; IN ('SCHEDULED','IN_PROGRESS','COMPLETED','ABORTED','DISRUPTED') |
-| `total_collected_kg` | DECIMAL(12,2) | Y | | snapshot cache (`SRS.md` §5 BR-06) — aggregate over `intake_load`, see `10_normalization_proof_28.md` §5b |
+| `total_collected_kg` | DECIMAL(12,2) | Y | | snapshot cache (`SRS.md` §5 BR-06): aggregate over `intake_load`, see `10_normalization_proof_28.md` §5b |
 | `created_at` | DATETIME2(0) | N | | |
 
-#### 17. `trip_bin_pickup` — Associative, per-bin outcome
+#### 17. `trip_bin_pickup` (Associative, per-bin outcome)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -288,7 +288,7 @@
 
 ---
 
-### M4 — Recycling Operations (4 entities)
+### M4: Recycling Operations (4 entities)
 
 #### 18. `recycling_center`
 
@@ -299,12 +299,12 @@
 | `name` | NVARCHAR(100) | N | | |
 | `address` | NVARCHAR(200) | Y | | |
 | `zone_id` | INT | N | FK → `zone` | |
-| `center_type` | NVARCHAR(20) | N | | IN ('MRF_CLEAN','MRF_SINGLE_STREAM','COMPOST','TRANSFER') — per SRS FR-14 |
+| `center_type` | NVARCHAR(20) | N | | IN ('MRF_CLEAN','MRF_SINGLE_STREAM','COMPOST','TRANSFER') per SRS FR-14 |
 | `daily_capacity_tons` | DECIMAL(10,2) | Y | | > 0 |
 | `max_contamination_pct` | DECIMAL(5,2) | N | | DEFAULT 10.0; BETWEEN 0 AND 100 |
 | `created_at` / `deleted_at` | DATETIME2(0) | N/Y | | |
 
-#### 19. `intake_load` — Weighbridge ticket
+#### 19. `intake_load` (Weighbridge ticket)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -335,7 +335,7 @@
 | `opened_at` | DATETIME2(0) | N | | DEFAULT SYSUTCDATETIME() |
 | `completed_at` | DATETIME2(0) | Y | | `ck_batch_dates` completed > opened |
 
-#### 21. `processed_material_output` — Weak entity
+#### 21. `processed_material_output` (Weak entity)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -349,7 +349,7 @@
 
 ---
 
-### M5 — Citizens & Service Requests (3 entities)
+### M5: Citizens & Service Requests (3 entities)
 
 #### 22. `citizen`
 
@@ -391,7 +391,7 @@
 | `is_escalated` | BIT | N | | DEFAULT 0; set to 1 by `dbo.sp_escalate_overdue_requests` (`SRS.md` FR-21, RPT-06) |
 | `csat_score` | TINYINT | Y | | BETWEEN 1 AND 5 |
 
-#### 24. `request_status_history` — Weak entity
+#### 24. `request_status_history` (Weak entity)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -403,9 +403,9 @@
 | `actor_user_id` | INT | N | FK → `user_account` | |
 | `note` | NVARCHAR(500) | Y | | |
 
-### M6 — Auth, OTP, Audit & Security (4 entities)
+### M6: Auth, OTP, Audit & Security (4 entities)
 
-#### 25. `role` — Application RBAC role
+#### 25. `role` (Application RBAC role)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -430,7 +430,7 @@
 | `last_login_at` | DATETIME2(0) | Y | | |
 | `created_at` / `deleted_at` | DATETIME2(0) | N/Y | | |
 
-#### 27. `otp_verification` — Weak entity
+#### 27. `otp_verification` (Weak entity)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -443,7 +443,7 @@
 | `attempt_count` | TINYINT | N | | DEFAULT 0 |
 | `created_at` | DATETIME2(0) | N | | DEFAULT SYSUTCDATETIME() |
 
-#### 28. `audit_log` — Append-only
+#### 28. `audit_log` (Append-only)
 
 | Column | Type | Null | Key | Notes |
 | --- | --- | :-: | :-: | --- |
@@ -481,7 +481,7 @@ The same design is counted two different ways, and both numbers are correct. Sta
 
 ---
 
-## Relationship summary — 42 relationships
+## Relationship summary (42 relationships)
 
 Participation is stated **for each side**, as Lecture 3 requires: *total* (double line, every instance must participate) or *partial* (single line).
 
@@ -530,7 +530,7 @@ Participation is stated **for each side**, as Lecture 3 requires: *total* (doubl
 | R41 | citizen **has_login** user_account | 1:1 | citizen.user_account_id (NULL, UQ) | partial | partial |
 | R42 | user_account **acts_in** audit_log | 1:N | audit_log.user_account_id (NULL ok) | partial | partial (NULL = system action) |
 
-### Relationship totals — reconciled
+### Relationship totals (reconciled)
 
 | Category | Count | Mapped in Lecture-5 step | Which |
 | --- | :-: | --- | --- |
@@ -541,7 +541,7 @@ Participation is stated **for each side**, as Lecture 3 requires: *total* (doubl
 | Unary / recursive 1:N | 1 | Step 4 | R35 |
 | **TOTAL relationships** | **42** | | |
 
-Of the 34 binary 1:N relationships, **4 are weak-identifying** (R8, R29, R36, R39 — double diamonds, owner FK inside the composite PK, mapped in Step 2) and the other 30 are ordinary parent-child FKs mapped in Step 4.
+Of the 34 binary 1:N relationships, **4 are weak-identifying** (R8, R29, R36, R39: double diamonds, owner FK inside the composite PK, mapped in Step 2) and the other 30 are ordinary parent-child FKs mapped in Step 4.
 
 **Nullable FKs → partial participation on the child side (9):** R16 `mechanic_id`, R19 `schedule_id`, R30 `batch_id`, R33 `bin_id`, R34 `assigned_employee_id`, R35 `duplicate_of_request_id`, R42 `user_account_id`, R40 / R41 `user_account_id`.
 
@@ -577,7 +577,7 @@ This catalog is the **frozen contract**; the following build on it and must agre
 | `../erd/svg/15_relational_schema.svg` (and `pdf/`) | Relational schema (R#3) | 28 relation cards, 45 FK arrows |
 | `../erd/svg/09`–`12_*` (and `pdf/`) | Normalization evidence | 14 fixes, numbering identical to the proof §7.1 |
 
-These are **generated from this file** by `tools/diagram-build/` (`erdgen.py`, `schemagen.py`, `normgen.py`). After editing this catalog, run `bash tools/diagram-build/build_all.sh` then `bash tools/diagram-build/verify_all.sh` — the four checks fail loudly if a diagram no longer matches.
+These are **generated from this file** by `tools/diagram-build/` (`erdgen.py`, `schemagen.py`, `normgen.py`). After editing this catalog, run `bash tools/diagram-build/build_all.sh` then `bash tools/diagram-build/verify_all.sh`; the four checks fail loudly if a diagram no longer matches.
 
-**Still outstanding for the hard copy** (not design work — production work):
+**Still outstanding for the hard copy** (production work, not design work):
 SQL Server DDL, seed data, the 10 DQL reports from `SRS.md` §6.2 with relational algebra and output screenshots, the bonus GUI / views / synonyms / roles, and the cover page.

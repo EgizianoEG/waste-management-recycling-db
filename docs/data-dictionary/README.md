@@ -8,8 +8,8 @@ diagrams and `ENTITY_REFERENCE.md` are generated from, and the generators resolv
 other design documents.
 
 It covers all **28 entities** and **243 column rows**, each with its SQL Server type, nullability, key
-role, constraint and notes — 13 distinct types, 60 rows carrying a `CHECK` or range, 33 carrying a
-`DEFAULT`. That is everything needed to write the DDL.
+role, constraint and notes (13 distinct types, 60 rows carrying a `CHECK` or range, and 33 carrying a
+`DEFAULT`). That is everything needed to write the DDL.
 
 | Looking for | Go to |
 | --- | --- |

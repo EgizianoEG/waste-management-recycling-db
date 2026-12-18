@@ -22,12 +22,12 @@ Generating everything from the catalog makes that class of error structurally im
 
 | Script | Output |
 | --- | --- |
-| `erdgen.py` | Chen ERD — `full` (one sheet), `map` (inter-module), `modules` (six per-module sheets) |
+| `erdgen.py` | Chen ERD: `full` (one sheet), `map` (inter-module), `modules` (six per-module sheets) |
 | `schemagen.py` | relational-schema diagram; `compact` for the keys-only overview |
 | `normgen.py` | the 14 BEFORE→AFTER normalization strips; `1` / `2` split them across two A3 sheets |
 | `beforegen.py` | the pre-normalization ERD; `full` keeps every attribute, default trims to keys + violations for A3 |
 | `ertormgen.py` | splits the Lecture-5 7-step walkthrough across two A3 sheets |
-| `rationalegen.py` | `ENTITY_REFERENCE.md` — per-entity, per-relationship, per-FK rationale |
+| `rationalegen.py` | `ENTITY_REFERENCE.md`: per-entity, per-relationship, per-FK rationale |
 | `readmegen.py` | the measured print-size table in `docs/erd/README.md` |
 | `fixglyphs.py` | wraps glyphs Helvetica lacks (`◇ ∪ ⟷ ⊙ ⊂`) in a symbol font |
 | `build_all.sh` | regenerates and renders everything as SVG + PDF |
@@ -41,13 +41,13 @@ the UNF→1NF→2NF→3NF method walkthrough, and the ER→RM step walkthrough.
 
 `verify_all.sh` exits non-zero if any of these fail. All four pass for the committed diagrams.
 
-1. **`verify_docs.py`** — the catalog, the ER→RM mapping document and the normalization proof name the
+1. **`verify_docs.py`:** the catalog, the ER→RM mapping document and the normalization proof name the
    identical 28 entities.
-2. **`verify_erd.py`** — every catalog attribute appears as an oval and nothing extra does; no
+2. **`verify_erd.py`:** every catalog attribute appears as an oval and nothing extra does; no
    foreign-key ovals leak in; partial keys and derived attributes are correctly marked.
-3. **`verify_edges.py`** — all 42 cardinalities and *both* participations per relationship match the
+3. **`verify_edges.py`:** all 42 cardinalities and *both* participations per relationship match the
    catalog; the recursive relationship carries role labels; no sheet mixes `1`/`N` with `(min,max)`.
-4. **`verify_coverage.py`** — each of the 42 relationships appears on exactly one A3 sheet, and no
+4. **`verify_coverage.py`:** each of the 42 relationships appears on exactly one A3 sheet, and no
    entity or attribute is missing from the set.
 
 `rationalegen.py` additionally refuses to emit `ENTITY_REFERENCE.md` if any entity, relationship or

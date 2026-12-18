@@ -1,7 +1,7 @@
 # Waste Management & Recycling System
 
 **Course:** Database Systems (`CNC314`), ~~Mini~~-Project (Fall 2026)
-**Assigned Project:** #6 — Waste Management & Recycling System
+**Assigned Project:** #6: Waste Management & Recycling System
 **Tech Stack:** Microsoft SQL Server | Python (`FastAPI` + `pyodbc`) | React + Vite
 **Deadline:** **Tuesday, December 22, 2026** (Lab Discussion Day, Week 14)
 **Status:** Pending DDL & Beginning of Database Implementation
@@ -28,20 +28,20 @@ A relational database platform for managing municipal waste collection, recyclin
 
 ## Repository Documentation
 
-- [docs/Mini- Project Specs 2026.pdf](./docs/Mini-%20Project%20Specs%202026.pdf) — Official course mini-project specification
-- [docs/business-requirements.md](./docs/business-requirements.md) — Initial business requirements kickoff draft
-- [SRS.md](./SRS.md) — Business & System Requirements Specification (R#1)
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — System & database architecture notes
-- [CODE_STYLE.md](./CODE_STYLE.md) — Naming & SQL/code conventions
-- [docs/scope-comparison.md](./docs/scope-comparison.md) — Scope comparison (25-entity baseline vs. 72-entity research)
-- [docs/design/12_entity_catalog_28.md](./docs/design/12_entity_catalog_28.md) — 28-entity data dictionary (R#3 single source of truth)
-- [docs/design/09_er_to_rm_mapping_28.md](./docs/design/09_er_to_rm_mapping_28.md) — Lecture-5 7-step ER-to-Relational mapping
-- [docs/design/10_normalization_proof_28.md](./docs/design/10_normalization_proof_28.md) — 1NF–3NF normalization proof and 14 BEFORE→AFTER fixes
-- [docs/design/DESIGN_RATIONALE.md](./docs/design/DESIGN_RATIONALE.md) — Design decisions, rejected alternatives, and defense notes
-- [docs/design/ENTITY_REFERENCE.md](./docs/design/ENTITY_REFERENCE.md) — Item-by-item rationale for all 28 entities, 42 relationships, and 45 FKs
-- [docs/design/CONCEPTS.md](./docs/design/CONCEPTS.md) — Course rules and Chen/EER notation conventions
-- [docs/erd/](./docs/erd/) — ERD, normalization, and relational-mapping diagrams (R#2: `pdf/`, `svg/`, `png/`)
-- [tools/diagram-build/README.md](./tools/diagram-build/README.md) — Diagram generator pipeline and consistency check guide
+- [docs/Mini- Project Specs 2026.pdf](./docs/Mini-%20Project%20Specs%202026.pdf): Official course mini-project specification
+- [docs/business-requirements.md](./docs/business-requirements.md): Initial business requirements kickoff draft
+- [SRS.md](./SRS.md): Business & System Requirements Specification (R#1)
+- [ARCHITECTURE.md](./ARCHITECTURE.md): System & database architecture notes
+- [CODE_STYLE.md](./CODE_STYLE.md): Naming & SQL/code conventions
+- [docs/scope-comparison.md](./docs/scope-comparison.md): Scope comparison (25-entity baseline vs. 72-entity research)
+- [docs/design/12_entity_catalog_28.md](./docs/design/12_entity_catalog_28.md): 28-entity data dictionary (R#3 single source of truth)
+- [docs/design/09_er_to_rm_mapping_28.md](./docs/design/09_er_to_rm_mapping_28.md): Lecture-5 7-step ER-to-Relational mapping
+- [docs/design/10_normalization_proof_28.md](./docs/design/10_normalization_proof_28.md): 1NF–3NF normalization proof and 14 BEFORE→AFTER fixes
+- [docs/design/DESIGN_RATIONALE.md](./docs/design/DESIGN_RATIONALE.md): Design decisions, rejected alternatives, and defense notes
+- [docs/design/ENTITY_REFERENCE.md](./docs/design/ENTITY_REFERENCE.md): Item-by-item rationale for all 28 entities, 42 relationships, and 45 FKs
+- [docs/design/CONCEPTS.md](./docs/design/CONCEPTS.md): Course rules and Chen/EER notation conventions
+- [docs/erd/](./docs/erd/): ERD, normalization, and relational-mapping diagrams (R#2: `pdf/`, `svg/`, `png/`)
+- [tools/diagram-build/README.md](./tools/diagram-build/README.md): Diagram generator pipeline and consistency check guide
 
 ---
 
@@ -86,7 +86,7 @@ Thin Bash wrappers (`build_all.sh`, `make_images.sh`, `verify_all.sh`) are also 
 ### Core Requirements
 
 - [x] **R#1:** Business & System Requirements Specification + Stakeholders (`SRS.md`)
-- [x] **R#2:** Entity-Relationship Diagram (ERD) — A3 hard copy (`docs/erd/pdf/`, `docs/design/`)
+- [x] **R#2:** Entity-Relationship Diagram (ERD), A3 hard copy (`docs/erd/pdf/`, `docs/design/`)
 - [ ] **R#3:** Relational Database Schema + Full Data Dictionary _(Data dictionary & mapping complete in `docs/design/`; SQL Server DDL pending)_
 - [ ] **R#4:** DQL Analytical Reports (`SELECT` queries, output screenshots, Relational Algebra; covering Aggregates, Set Operators, Conditions, Joins)
 

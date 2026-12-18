@@ -22,7 +22,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 E = {}
 
 E['waste_code'] = dict(
- purpose="Regulatory classification catalogue — the official List-of-Waste code for a stream.",
+ purpose="Regulatory classification catalogue: the official List-of-Waste code for a stream.",
  serves="FR-01 and FR-08. Hazardous handling (`is_hazmat_required`, `is_hazmat_certified`, truck type "
         "`ENCLOSED_HAZMAT`) needs a legally-defined code to key off, not a free-text label.",
  why="Separate from `waste_stream` because the two change for different reasons and at different rates. "
@@ -30,16 +30,16 @@ E['waste_code'] = dict(
      "regulation we do not control. Folding the code into `waste_stream` would mean re-editing operational "
      "rows whenever the EU list is amended, and would block one stream mapping to a code shared with others.",
  key="Surrogate `waste_code_id` because the external `code` is a string we do not own and could in "
-     "principle be re-issued. `code` is an alternate key — it is genuinely unique and is what a regulator "
+     "principle be re-issued. `code` is an alternate key; it is genuinely unique and is what a regulator "
      "would quote.",
  groups=[("Identity", ["code"],
           "The six-digit List-of-Waste code, e.g. `20 01 01`. Hazardous entries carry a trailing asterisk."),
          ("Classification", ["description", "is_hazardous"],
-          "`description` is the official wording. `is_hazardous` mirrors the asterisk — stored rather than "
+          "`description` is the official wording. `is_hazardous` mirrors the asterisk (stored rather than "
           "parsed out of `code` at query time because every hazmat check reads it.")])
 
 E['zone'] = dict(
- purpose="Municipal service district — the geographic unit everything else is reported by.",
+ purpose="Municipal service district: the geographic unit everything else is reported by.",
  serves="Spec #6: *\"schedules waste collection by zone\"* and *\"zone-wise waste statistics\"*. FR-01.",
  why="A first-class entity, not a string on `citizen` and `smart_bin`, because the per-capita KPI divides "
      "collected weight by `population`. A denormalized zone name would have no population to divide by, and "
@@ -53,18 +53,18 @@ E['zone'] = dict(
           "`NULLIF(...,0)` anyway. `population` is what makes the per-capita KPI in SRS §6.1 computable.")])
 
 E['waste_stream'] = dict(
- purpose="Operational waste category — general, recyclable, organic, bulky, hazardous.",
+ purpose="Operational waste category: general, recyclable, organic, bulky, hazardous.",
  serves="FR-01. Also BR-03: a route is locked to one stream, which is what lets `intake_load` omit its own "
         "stream column.",
  why="Separate from `waste_code` (see above) and from `smart_bin` because a stream is referenced by bins, "
-     "routes and truck compatibility alike. Its properties — bulk density, whether it is divertible, whether "
-     "it needs hazmat handling — are facts about the material, not about any one bin.",
+     "routes and truck compatibility alike. Its properties (bulk density, whether it is divertible, whether "
+     "it needs hazmat handling) are facts about the material, not about any one bin.",
  key="Surrogate; `code` (`GEN`, `REC`, `ORG`, `BULKY`, `HAZ`) is the alternate key.",
  groups=[("Identity", ["code", "name"], "The five categories named in FR-01."),
          ("Physical property", ["bulk_density_kg_m3"],
           "Converts bin volume to an expected weight. Nullable because it is not known for every stream."),
          ("Operational flags", ["is_divertible", "is_hazmat_required"],
-          "`is_divertible` drives the diversion-rate KPI — it marks whether this stream counts toward "
+          "`is_divertible` drives the diversion-rate KPI; it marks whether this stream counts toward "
           "landfill diversion. `is_hazmat_required` drives driver eligibility in FR-08 and truck selection.")])
 
 E['smart_bin'] = dict(
@@ -72,13 +72,13 @@ E['smart_bin'] = dict(
          "into a fill percentage.",
  serves="Spec #6 *\"tracks bin fill levels\"*; FR-02, FR-03, FR-04.",
  why="The central physical asset. Its two FKs fix what it is (`waste_stream_id`) and where it is "
-     "(`zone_id`) — both NOT NULL, because a bin with no stream could not be routed and a bin with no zone "
+     "(`zone_id`), both NOT NULL, because a bin with no stream could not be routed and a bin with no zone "
      "could not be reported on.",
- key="Surrogate `bin_id`; `bin_code` (e.g. `BIN-DWN-0001`) is the alternate key — it is what is stencilled "
+ key="Surrogate `bin_id`; `bin_code` (e.g. `BIN-DWN-0001`) is the alternate key, as it is what is stencilled "
      "on the bin and what a field crew reads out.",
  groups=[("Identity", ["bin_code"], "Human-readable asset tag."),
          ("Location", ["location_lat", "location_lng"],
-          "`DECIMAL(9,6)` — 6 decimal places is ~11 cm, the GIS standard. Needed for route ordering and for "
+          "`DECIMAL(9,6)`: 6 decimal places is ~11 cm, the GIS standard. Needed for route ordering and for "
           "dispatching against a citizen complaint. No unique index on coordinates (co-located bins of "
           "different streams share a station); uniqueness relies on `bin_code`, with a plain non-unique index "
           "for map queries."),
@@ -95,12 +95,12 @@ E['smart_bin'] = dict(
           "Kept because the dispatcher map reads them on every refresh and the alternative is a correlated "
           "subquery per bin."),
          ("Lifecycle", ["installed_date"],
-          "Nullable — bins migrated from the legacy paper register have no known install date.")])
+          "Nullable: bins migrated from the legacy paper register have no known install date.")])
 
 E['bin_sensor_reading'] = dict(
  purpose="Append-only telemetry: one row per sensor transmission.",
  serves="FR-03 and FR-04.",
- why="**Weak entity.** A reading has no identity of its own — a timestamp identifies a reading only *for a "
+ why="**Weak entity.** A reading has no identity of its own; a timestamp identifies a reading only *for a "
      "given bin*. Extracting it is normalization Fix 1: the denormalized design held a `readings_json` blob "
      "on `smart_bin`, which is a 1NF break and makes 'all bins over 80% last Tuesday' unanswerable in SQL.",
  key="Composite `{bin_id, reading_at}`. `reading_at` is the **partial key** (dashed underline; printed with "
@@ -122,8 +122,8 @@ E['bin_sensor_reading'] = dict(
 E['truck'] = dict(
  purpose="Collection vehicle asset.",
  serves="Spec #6 *\"optimizes collection routes for trucks and drivers\"*; FR-05, FR-06.",
- why="Separate from `collection_trip` because a truck outlives any trip and carries capability facts — "
-     "payload, body type, compaction — that constrain which trips it may take.",
+ why="Separate from `collection_trip` because a truck outlives any trip and carries capability facts ("
+     "payload, body type, compaction) that constrain which trips it may take.",
  key="Surrogate `truck_id`; `plate_number` is the alternate key. **`vin` is not a candidate key**: it is "
      "nullable (older vehicles predate VIN recording) and a candidate key cannot contain NULL (Lecture 4). "
      "It carries a filtered unique index only.",
@@ -131,11 +131,11 @@ E['truck'] = dict(
          ("Capability", ["truck_type", "max_payload_kg", "compaction_ratio", "has_sealed_body"],
           "These decide eligibility. `max_payload_kg` is the denominator of the payload-utilisation KPI. "
           "`has_sealed_body` gates hazardous streams. `compaction_ratio` is nullable and is *not* derivable "
-          "from `truck_type` — two compactors of the same type can have different compactors fitted, which "
+          "from `truck_type`: two compactors of the same type can have different compactors fitted, which "
           "is why it is a column and not a lookup on type."),
          ("Weighbridge input", ["tare_weight_kg", "last_tare_verified_at"],
           "`tare_weight_kg` is the empty weight used when a trip is weighed in. It drifts as equipment is "
-          "added, so `last_tare_verified_at` records when it was last checked — without it, a stale tare "
+          "added, so `last_tare_verified_at` records when it was last checked; without it, a stale tare "
           "silently corrupts every net weight for that truck."),
          ("Lifecycle", ["status"], "Enum via CHECK (BR-02). FR-06 blocks the transition to `MAINTENANCE` "
           "or `RETIRED` while an `IN_PROGRESS` trip references the truck.")])
@@ -147,7 +147,7 @@ E['truck_stream_compatibility'] = dict(
      "handled by many trucks, so neither side can hold the other's key. This is normalization Fix 2: the "
      "denormalized design held `allowed_stream_codes = \"GEN,REC,ORG\"` as a CSV string on `truck`, a 1NF "
      "break that makes 'which trucks can take organics' a string search.",
- key="Composite `{truck_id, waste_stream_id}` — the union of both participants' keys, per Lecture 5 Step 5.",
+ key="Composite `{truck_id, waste_stream_id}`, the union of both participants' keys, per Lecture 5 Step 5.",
  groups=[])
 
 E['employee'] = dict(
@@ -164,10 +164,10 @@ E['employee'] = dict(
          ("Name", ["first_name", "last_name"],
           "The composite attribute `full_name` is shown decomposed in the ERD and flattened to two atomic "
           "columns in the schema, per Lecture 5's composite-attribute rule."),
-         ("Contact", ["phone", "email"], "Both nullable — field staff may have neither on file."),
+         ("Contact", ["phone", "email"], "Both nullable; field staff may have neither on file."),
          ("Employment", ["role_discriminator", "hire_date", "salary_egp"],
           "`role_discriminator` names which subtype (if any) applies and covers roles that need no subtype "
-          "— `DISPATCHER`, `MECHANIC`, `ADMIN` — because those carry no role-specific attributes and BR-01 "
+          "(`DISPATCHER`, `MECHANIC`, `ADMIN`), because those carry no role-specific attributes and BR-01 "
           "forbids a 1:1 split without one.")])
 
 E['driver'] = dict(
@@ -176,14 +176,14 @@ E['driver'] = dict(
  why="Five columns that are meaningless for a non-driver. Flattening them into `employee` means ~85% NULLs, "
      "which breaks Codd's rule on consistent interpretation of NULL. BR-01 permits a 1:1 split precisely for "
      "a genuine subtype. This is normalization Fix 9.",
- key="`employee_id` is **both** the PK and an FK to `employee` — the shared-PK mapping (Elmasri Ch. 9.2 "
+ key="`employee_id` is **both** the PK and an FK to `employee` (the shared-PK mapping, Elmasri Ch. 9.2 "
      "Option 8A). `ON DELETE CASCADE`: a driver record cannot outlive the employee. `license_number` is an "
      "alternate key.",
  groups=[("Licence", ["license_number", "license_class", "license_expiry_date"],
-          "`license_class` is `PROF_1/2/3`, the Egyptian professional classes — verified: a driver holds "
+          "`license_class` is `PROF_1/2/3`, the Egyptian professional classes (verified: a driver holds "
           "3rd class for three years, then 2nd, then 1st, and 1st covers all vehicle types. `license_expiry_date` "
           "is what FR-08 checks before dispatch. Note `license_class` does **not** determine "
-          "`license_expiry_date` — two PROF_2 drivers expire on different dates — so there is no transitive "
+          "`license_expiry_date`: two PROF_2 drivers expire on different dates, so there is no transitive "
           "dependency here."),
          ("Endorsements", ["is_hazmat_certified", "medical_cert_expiry_date"],
           "`is_hazmat_certified` is a separate endorsement in Egyptian regulation, independent of class, so "
@@ -193,18 +193,18 @@ E['driver'] = dict(
 E['facility_inspector'] = dict(
  purpose="Disjoint subtype of `employee`, certified to sign off intake and batches at one centre.",
  serves="FR-07, FR-15, FR-16.",
- why="Same reasoning as `driver` — ~95% NULLs if flattened. Also gives the role a place to hang its centre "
+ why="Same reasoning as `driver` (~95% NULLs if flattened). Also gives the role a place to hang its centre "
      "assignment, which an undifferentiated `employee` could not carry meaningfully.",
  key="Shared PK `employee_id`, FK to `employee`, `ON DELETE CASCADE`.",
  groups=[("Certification", ["certification_code", "cert_expiry_date"],
-          "Both NOT NULL — an inspector without a current certificate is not an inspector.")])
+          "Both NOT NULL: an inspector without a current certificate is not an inspector.")])
 
 E['fuel_log'] = dict(
  purpose="One row per refuelling transaction.",
  serves="Spec #6's *\"collection efficiency\"* reporting. Fuel per tonne and per km is the standard "
         "efficiency denominator.",
  why="An addition beyond the reference's 25. Separate from `collection_trip` because refuelling does not "
-     "align with trips — a truck may fill once for three trips, or mid-trip.",
+     "align with trips: a truck may fill once for three trips, or mid-trip.",
  key="Surrogate. No natural key: the same truck can refuel twice in a day, and `fuel_card_ref` is nullable "
      "(cash purchases exist).",
  groups=[("Transaction", ["fueled_at", "odometer_km", "liters_dispensed", "unit_price_egp", "fuel_card_ref"],
@@ -217,7 +217,7 @@ E['fuel_log'] = dict(
           "`DESIGN_RATIONALE.md` §6.4.")])
 
 E['vehicle_maintenance_order'] = dict(
- purpose="Workshop work order — preventive maintenance, repair or inspection.",
+ purpose="Workshop work order: preventive maintenance, repair or inspection.",
  serves="FR-06, which blocks a truck entering `MAINTENANCE` mid-trip and therefore presupposes maintenance "
         "records exist.",
  why="An addition beyond the reference's 25. Separate from `truck.status` because status is a single current "
@@ -229,7 +229,7 @@ E['vehicle_maintenance_order'] = dict(
           "`started − reported`. `ck_wo_dates` enforces `completed >= started >= reported`."),
          ("Cost", ["labor_cost_egp", "parts_cost_egp"],
           "Held separately because they are budgeted separately. A `total_cost` column is deliberately "
-          "**not** stored — it would be a sixth derived column for no reporting gain."),
+          "**not** stored; it would be a sixth derived column for no reporting gain."),
          ("Free text", ["notes"], "Nullable; the only unstructured field in the module.")])
 
 E['collection_route'] = dict(
@@ -241,7 +241,7 @@ E['collection_route'] = dict(
  groups=[("Identity", ["route_code", "route_name"], "Code for dispatch, name for humans."),
          ("Estimates", ["estimated_distance_km", "estimated_duration_min"],
           "Planning figures, compared against actuals for the efficiency KPI. `estimated_duration_min` is "
-          "**not** functionally determined by `estimated_distance_km` — traffic and bin density differ — so "
+          "**not** functionally determined by `estimated_distance_km` (traffic and bin density differ), so "
           "both are stored and neither is a transitive dependency.")])
 
 E['route_bin_stop'] = dict(
@@ -250,14 +250,14 @@ E['route_bin_stop'] = dict(
  why="**Associative entity with its own attributes.** A bin appears on several routes and a route visits "
      "many bins. Normalization Fix 3: the denormalized design held `bin_ids_sequence = \"12,17,23,41\"` on "
      "`collection_route`, a 1NF break.",
- key="Composite `{route_id, bin_id}`, plus a second candidate key `{route_id, stop_sequence}` — stop order "
+ key="Composite `{route_id, bin_id}`, plus a second candidate key `{route_id, stop_sequence}` (stop order "
      "is unique within a route. **Both `bin_id` and `stop_sequence` are therefore prime**, which is what the "
      "2NF argument in the proof turns on.",
  groups=[("Ordering", ["stop_sequence"],
           "Depends on *both* halves of the key: bin X is stop 3 on route A and stop 7 on route B. That full "
           "dependency is why it satisfies 2NF."),
          ("Service detail", ["estimated_service_min", "arm_side"],
-          "`arm_side` ('L'/'R') is which side the lifting arm must reach — a property of this bin *on this "
+          "`arm_side` ('L'/'R') is which side the lifting arm must reach, a property of this bin *on this "
           "route*, since approaching from the other direction flips it. Another attribute that is only "
           "meaningful on the relationship, not on either entity.")])
 
@@ -281,7 +281,7 @@ E['collection_trip'] = dict(
  purpose="One actual execution of a route by a truck and driver.",
  serves="FR-11, FR-13.",
  why="The event entity that everything operational hangs off. It reifies what would otherwise be a ternary "
-     "relationship between route, truck and driver — see `DESIGN_RATIONALE.md` on Step 7.",
+     "relationship between route, truck and driver (see `DESIGN_RATIONALE.md` on Step 7).",
  key="Surrogate `trip_id`.",
  groups=[("When", ["trip_date", "started_at", "completed_at"],
           "`trip_date` is the operational day (what reports group by); the timestamps are actual start and "
@@ -290,7 +290,7 @@ E['collection_trip'] = dict(
           "Enum via CHECK. `ABORTED` and `DISRUPTED` are distinct so the efficiency KPI can exclude trips "
           "that failed for external reasons."),
          ("Snapshot cache", ["total_collected_kg"],
-          "`SUM(intake_load.net_weight_kg)` for this trip, under BR-06. **Not** a 3NF violation — the "
+          "`SUM(intake_load.net_weight_kg)` for this trip, under BR-06. **Not** a 3NF violation; the "
           "determinant is in another relation, so no intra-relation FD exists. See §6.5 of the rationale.")])
 
 E['trip_bin_pickup'] = dict(
@@ -298,7 +298,7 @@ E['trip_bin_pickup'] = dict(
  serves="FR-12. Also RPT-03 (route completion rate) and RPT-07 (missed-pickup rate), both of which read "
         "`outcome`.",
  why="**Associative entity with the richest attribute set in the schema.** Normalization Fix 4: the "
-     "denormalized design held `pickup_1_bin_id … pickup_20_*` as a repeating group on `collection_trip` — "
+     "denormalized design held `pickup_1_bin_id … pickup_20_*` as a repeating group on `collection_trip`; "
      "an unnormalized form that caps a trip at 20 bins and makes aggregation impossible. Fix 5 then removes "
      "the partial dependencies a careless extraction leaves behind.",
  key="Composite `{trip_id, bin_id}`.",
@@ -308,11 +308,11 @@ E['trip_bin_pickup'] = dict(
          ("Measurement", ["pre_fill_pct", "lifted_weight_kg"],
           "`lifted_weight_kg` is **not** derivable from `pre_fill_pct`: fill is a volume reading from an "
           "ultrasonic sensor, weight comes from the lift-arm load cell, and converting between them needs "
-          "`waste_stream.bulk_density_kg_m3` from another relation. Both nullable — older trucks have no "
+          "`waste_stream.bulk_density_kg_m3` from another relation. Both nullable; older trucks have no "
           "on-board scale."),
          ("Outcome", ["outcome", "exception_reason", "proof_photo_url"],
           "The five outcomes are FR-12 verbatim. `outcome → exception_reason` is **not** a functional "
-          "dependency — two `BLOCKED` pickups carry different reason text — it is an *existence* constraint "
+          "dependency (two `BLOCKED` pickups carry different reason text); it is an *existence* constraint "
           "enforced by CHECK. That distinction is what keeps this table in 3NF.")])
 
 E['recycling_center'] = dict(
@@ -322,18 +322,18 @@ E['recycling_center'] = dict(
      "contamination limits that a zone does not.",
  key="Surrogate `center_id`; `center_code` is the alternate key.",
  groups=[("Identity", ["center_code", "name", "address"],
-          "`address` is free text and nullable — the operational location is `zone_id`, and the postal "
+          "`address` is free text and nullable: the operational location is `zone_id`, and the postal "
           "address is only for correspondence."),
          ("Capability", ["center_type", "daily_capacity_tons", "max_contamination_pct"],
           "The four types are FR-14's. `max_contamination_pct` is **per centre**, not a global constant, "
-          "because a clean MRF tolerates far less than a transfer station — and FR-15 compares each intake "
+          "because a clean MRF tolerates far less than a transfer station, and FR-15 compares each intake "
           "load against the receiving centre's own limit.")])
 
 E['intake_load'] = dict(
  purpose="A weighbridge ticket: one truck arriving at one centre, weighed and inspected.",
  serves="FR-15.",
  why="The bridge between collection and processing, and the source of nearly every weight-based KPI.",
- key="Surrogate `intake_load_id` — named to match the reference's `SRS.md` §8.",
+ key="Surrogate `intake_load_id`, named to match the reference's `SRS.md` §8.",
  groups=[("Weights", ["gross_weight_kg", "tare_weight_kg", "net_weight_kg", "rejected_weight_kg",
                       "accepted_weight_kg"],
           "`gross` and `tare` are measured; `net` and `accepted` are **derived and a documented 3NF "
@@ -343,7 +343,7 @@ E['intake_load'] = dict(
          ("Inspection", ["contamination_pct", "has_prohibitive_item", "inspection_decision"],
           "FR-15: if `has_prohibitive_item = 1` or contamination exceeds the centre's limit, the decision is "
           "forced to `FULL_REJECT`, `rejected_weight_kg` is set to net, and `batch_id` stays NULL. Note the "
-          "schema deliberately carries **no** `waste_stream_id` here — BR-03 fixes the stream through "
+          "schema deliberately carries **no** `waste_stream_id` here: BR-03 fixes the stream through "
           "`trip → route → stream`, so storing it again would be a transitive dependency."),
          ("Timing", ["weighed_at"], "When the ticket was raised, distinct from the trip's own timestamps.")])
 
@@ -359,7 +359,7 @@ E['processing_batch'] = dict(
           "`completed_at` nullable until the batch closes; `ck_batch_dates` enforces ordering.")])
 
 E['processed_material_output'] = dict(
- purpose="One sorted output line from a batch — a commodity grade, compost, or landfill residue.",
+ purpose="One sorted output line from a batch: a commodity grade, compost, or landfill residue.",
  serves="FR-17.",
  why="**Weak entity.** 'Line 3' has no meaning without its batch. Normalization Fix 7: the denormalized "
      "design held `output_1_grade … output_5_weight` as a repeating group on `processing_batch`, capping a "
@@ -375,7 +375,7 @@ E['processed_material_output'] = dict(
 E['citizen'] = dict(
  purpose="A registered resident who can file service requests.",
  serves="Spec #6 *\"handles citizen complaints and service requests\"*; FR-18.",
- why="Separate from `user_account` because not every citizen self-registers for the portal — field agents "
+ why="Separate from `user_account` because not every citizen self-registers for the portal; field agents "
      "record complaints on behalf of residents who never create a login. That is why the link is a nullable "
      "1:1 rather than a merge.",
  key="Surrogate `citizen_id` (sole candidate key). `national_id` is omitted for PII minimization "
@@ -386,11 +386,11 @@ E['citizen'] = dict(
           "The composite attribute `full_name` decomposed into atomic columns per Lecture 5."),
          ("Contact", ["phone", "email"],
           "**`phone` is single-valued.** The earlier design drew it as a multivalued double oval while "
-          "mapping it to one column — a contradiction with Lecture 5 Step 6, which would oblige a "
+          "mapping it to one column, a contradiction with Lecture 5 Step 6, which would oblige a "
           "`citizen_phone` relation. Resolved in favour of one number, matching the reference schema."),
          ("Address", ["street", "city"],
           "The composite attribute `address` decomposed into atomic columns per Lecture 5. `city` is "
-          "deliberately **not** treated as determined by `zone_id` — zone boundaries can cross city lines — "
+          "deliberately **not** treated as determined by `zone_id` (zone boundaries can cross city lines), "
           "so there is no transitive dependency to remove."),
          ("Registration", ["registration_date"], "When the resident entered the system.")])
 
@@ -399,13 +399,13 @@ E['service_request'] = dict(
  serves="FR-18, FR-19, FR-20.",
  why="The widest entity in the schema (18 columns) because a ticket genuinely carries that much: who, "
      "where, what, when, priority, assignment, resolution and satisfaction.",
- key="Surrogate `request_id`; `request_code` (e.g. `SR-2026-000123`) is the alternate key — it is what the "
+ key="Surrogate `request_id`; `request_code` (e.g. `SR-2026-000123`) is the alternate key, as it is what the "
      "citizen is told to quote.",
  groups=[("Identity", ["request_code"], "Human-quotable ticket reference."),
          ("Classification", ["category", "priority"],
           "The six categories and four priority lanes are FR-18's. Priority determines the SLA window: "
           "P1 = 4 h, P2 = 24 h, P3 = 48 h, P4 = 120 h."),
-         ("Content", ["description", "photo_url"], "Both nullable — a phoned-in complaint has neither."),
+         ("Content", ["description", "photo_url"], "Both nullable; a phoned-in complaint has neither."),
          ("SLA", ["submitted_at", "sla_due_at", "is_sla_met", "is_escalated"],
           "`sla_due_at` and `is_sla_met` are **derived and a documented 3NF departure** (§6.4). "
           "`is_sla_met` must inline the whole `sla_due_at` expression rather than reference it, per BR-05, "
@@ -415,7 +415,7 @@ E['service_request'] = dict(
           "`status` is the *current* value only; the full transition history is the weak entity "
           "`request_status_history`, extracted as normalization Fix 10. `resolution_notes` is required on "
           "closure by FR-20, enforced by trigger rather than CHECK because it is conditional on status."),
-         ("Feedback", ["csat_score"], "1–5, nullable — most citizens never respond.")])
+         ("Feedback", ["csat_score"], "1–5, nullable; most citizens never respond.")])
 
 E['request_status_history'] = dict(
  purpose="Immutable audit trail of every status transition on a request.",
@@ -425,13 +425,13 @@ E['request_status_history'] = dict(
      "*data-loss* defect rather than a normal-form violation, and is labelled as such.",
  key="Composite `{request_id, history_seq_no}`; `history_seq_no` is the partial key. `ON DELETE NO ACTION` (BR-07).",
  groups=[("Transition", ["status_from", "status_to", "changed_at"],
-          "`status_from` is nullable — the first row records creation, which has no prior state."),
+          "`status_from` is nullable: the first row records creation, which has no prior state."),
          ("Note", ["note"], "Optional free text explaining the transition.")])
 
 E['role'] = dict(
  purpose="Application RBAC role catalogue.",
  serves="The bonus requirement *\"Apply user control to your DB\"*, and `SRS.md` §3.1's role matrix.",
- why="A small lookup, and the one place BR-02's 'no trivial lookup tables' rule does **not** apply — "
+ why="A small lookup, and the one place BR-02's 'no trivial lookup tables' rule does **not** apply, "
      "because roles are administered at runtime (an admin adds a role) rather than being a fixed "
      "enumeration known at design time, which is the test BR-02 actually draws.",
  key="Surrogate `role_id`; `role_code` (e.g. `APP_ADMIN`) is the alternate key.",
@@ -443,7 +443,7 @@ E['user_account'] = dict(
  why="One account table rather than separate staff and citizen logins, so the lockout, OTP and audit "
      "mechanisms are written once. The link to a person is a nullable 1:1 from each side, because an "
      "account may exist before it is attached and a person may exist with no account.",
- key="Surrogate; `username` and `email` are both alternate keys — both NOT NULL and unique here, unlike "
+ key="Surrogate; `username` and `email` are both alternate keys (both NOT NULL and unique here, unlike "
      "the nullable `email` on `employee` and `citizen`.",
  groups=[("Identity", ["username", "email"], "Either may be used to sign in."),
          ("Credentials", ["password_hash", "password_salt"],
@@ -451,7 +451,7 @@ E['user_account'] = dict(
           "algorithm can be migrated without re-parsing."),
          ("Lockout state", ["is_active", "failed_login_count", "locked_until"],
           "FR-22: lock for 15 minutes after 10 consecutive failures. `failed_login_count` is a counter "
-          "reset on success — mutable state, deliberately not history, because the forensic record is "
+          "reset on success: mutable state, deliberately not history, because the forensic record is "
           "`audit_log`."),
          ("Activity", ["last_login_at"], "Nullable until first sign-in.")])
 
@@ -464,7 +464,7 @@ E['otp_verification'] = dict(
      "normal-form one.",
  key="Composite `{user_account_id, otp_seq_no}`; `otp_seq_no` is the partial key. `ON DELETE CASCADE` (ephemeral 5-minute security challenges, not long-term audit history).",
  groups=[("Challenge", ["purpose", "code_hash"],
-          "The code is hashed, like a password — an OTP in plaintext is a credential in plaintext."),
+          "The code is hashed, like a password: an OTP in plaintext is a credential in plaintext."),
          ("Lifecycle", ["expires_at", "consumed_at", "attempt_count"],
           "FR-23: 5-minute TTL, maximum 5 attempts, single use. `consumed_at` NULL means unused, which is "
           "what makes 'invalidate prior unused OTPs' expressible as an UPDATE.")])
@@ -473,7 +473,7 @@ E['audit_log'] = dict(
  purpose="Append-only record of privileged data changes.",
  serves="FR-24; NFR-02.",
  why="Separate from every domain table because it must survive their deletes and be writable by a trigger "
-     "that knows nothing about the table it is auditing — hence the polymorphic `table_name` / `record_pk` "
+     "that knows nothing about the table it is auditing, hence the polymorphic `table_name` / `record_pk` "
      "pair rather than 28 typed FKs.",
  key="Surrogate `audit_log_id`, `BIGINT` rather than `INT` because this is the highest-volume table in the "
      "schema.",
@@ -483,7 +483,7 @@ E['audit_log'] = dict(
           "trade: a typed FK per table would mean 28 nullable columns, 27 of them NULL on every row."),
          ("Payload", ["before_json", "after_json"],
           "Serialized snapshots. 1NF asks that a value be atomic *with respect to the schema that stores "
-          "it* — this schema never joins, filters or projects on a field inside those documents, so the "
+          "it*: this schema never joins, filters or projects on a field inside those documents, so the "
           "value is atomic here. If a report ever needed `after_json.status`, that would be a genuine 1NF "
           "break and the field would have to be extracted."),
          ("When", ["logged_at"], "Append-only; never updated.")])
@@ -497,78 +497,78 @@ R = {
         "code; one code covers many streams (several of our operational categories map to the same EU entry).",
  'R2':  "Service is organised by zone, so every citizen belongs to one. A zone has many residents.",
  'R3':  "A bin stands in exactly one place, so one zone; a zone holds many bins.",
- 'R4':  "BR-03 locks a route to a single zone — crossing zones would break zone-wise reporting. A zone needs "
+ 'R4':  "BR-03 locks a route to a single zone; crossing zones would break zone-wise reporting. A zone needs "
         "several routes, one per waste stream.",
  'R5':  "A centre has one physical location. A zone may host several centres, or none.",
- 'R6':  "FR-02: a bin accepts exactly one stream — that is what makes contamination meaningful. A stream "
+ 'R6':  "FR-02: a bin accepts exactly one stream, which is what makes contamination meaningful. A stream "
         "flows into many bins.",
  'R7':  "BR-03 again: one route, one stream. This is what lets `intake_load` omit a stream column without "
         "losing the information.",
  'R8':  "Identifying. A reading cannot exist without its bin; a bin emits many readings over its life. "
         "Partial on the bin side because a newly installed bin has none yet.",
- 'R9':  "M:N by nature — a truck handles several streams, a stream is handled by several trucks. Partial on "
+ 'R9':  "M:N by nature: a truck handles several streams, and a stream is handled by several trucks. Partial on "
         "both sides: a new truck may have no compatibilities recorded, and a stream may have no fleet yet.",
  'R10': "Disjoint specialization. Partial on the employee side (most employees are not drivers), total on "
         "the driver side (every driver is an employee).",
  'R11': "Same pattern as R10 for inspectors.",
  'R12': "FR-07 certifies an inspector *for* a centre, so the FK is NOT NULL and the inspector side is total. "
         "A centre has several inspectors.",
- 'R13': "Every fuel transaction is for one truck. Partial on the truck side — a newly acquired truck has not "
+ 'R13': "Every fuel transaction is for one truck. Partial on the truck side: a newly acquired truck has not "
         "refuelled yet.",
  'R14': "Someone must be accountable for each fill, and FR-07 makes that a driver. The FK targets the "
         "`driver` **subtype**, not `employee`, so the role is enforced declaratively.",
- 'R15': "Every work order is against one truck. Partial on the truck side — a well-maintained truck may have "
+ 'R15': "Every work order is against one truck. Partial on the truck side: a well-maintained truck may have "
         "no orders.",
  'R16': "Partial on **both** sides: a work order is raised before a mechanic is assigned, so `mechanic_id` is "
-        "nullable. Targets `employee` rather than a subtype because there is no `mechanic` subtype — "
+        "nullable. Targets `employee` rather than a subtype because there is no `mechanic` subtype; "
         "mechanics carry no role-specific attributes, and BR-01 forbids a 1:1 split without them.",
  'R17': "M:N with attributes. A bin sits on several routes; a route visits many bins; and `stop_sequence`, "
         "`estimated_service_min` and `arm_side` belong to the *pairing*, not to either entity.",
- 'R18': "A schedule times exactly one route. A route may have several schedules — weekday and weekend "
+ 'R18': "A schedule times exactly one route. A route may have several schedules (weekday and weekend "
         "patterns, or a seasonal change.",
  'R19': "Partial on the trip side, and that is the whole point: `schedule_id` is nullable so FR-13's ad-hoc "
         "recovery trips can exist outside the timetable.",
- 'R20': "Every trip executes exactly one route — total on the trip side. A route is run many times.",
+ 'R20': "Every trip executes exactly one route (total on the trip side). A route is run many times.",
  'R21': "A trip uses one truck. Total on the trip side: dispatching without a vehicle is meaningless.",
  'R22': "A trip has one driver. Targets the `driver` subtype so only a licensed driver can be booked.",
- 'R23': "M:N with attributes — the richest relationship in the schema. A trip visits many bins; a bin is "
+ 'R23': "M:N with attributes, the richest relationship in the schema. A trip visits many bins; a bin is "
         "visited on many trips; and the outcome, time, weight and evidence belong to the pairing.",
  'R24': "A trip delivers its load and is weighed. Total on the intake side: FR-15 raises a ticket *for an "
         "arriving trip*, and every zone KPI resolves weight through `trip → route → zone`, which breaks on "
-        "NULL. Partial on the trip side — a trip may be aborted before reaching a centre.",
+        "NULL. Partial on the trip side: a trip may be aborted before reaching a centre.",
  'R25': "Every ticket is raised at one centre.",
  'R26': "FR-15 requires an inspector's decision on every load, so NOT NULL. Targets the "
         "`facility_inspector` subtype.",
  'R27': "A batch runs at one centre.",
  'R28': "FR-16 makes an inspector accountable for each batch. Subtype-targeted, as R26.",
- 'R29': "Identifying. An output line cannot exist without its batch. Partial on the batch side — a freshly "
+ 'R29': "Identifying. An output line cannot exist without its batch. Partial on the batch side: a freshly "
         "`OPEN` batch has no output lines yet, which is why that side is a single line.",
  'R30': "Partial on **both** sides: `batch_id` is nullable because FR-15 leaves a fully rejected load "
         "unbatched, and an open batch may not yet have loads assigned.",
- 'R31': "Every request is filed by an identified citizen — anonymous reporting is out of scope.",
+ 'R31': "Every request is filed by an identified citizen; anonymous reporting is out of scope.",
  'R32': "A request is scoped to one zone for routing and reporting. Stored rather than derived through "
-        "`citizen.zone_id` because a resident can report a problem outside their own zone — the complaint "
+        "`citizen.zone_id` because a resident can report a problem outside their own zone; the complaint "
         "belongs where the bin is, not where the complainant lives. That is why this is **not** a transitive "
         "dependency.",
- 'R33': "Partial — `bin_id` is nullable because not every complaint concerns a specific bin (illegal "
+ 'R33': "Partial: `bin_id` is nullable because not every complaint concerns a specific bin (illegal "
         "dumping, a missed street). `ON DELETE SET NULL`: a bin can be retired while its complaint history "
         "must survive.",
- 'R34': "Partial — a request is unassigned when first filed. Targets `employee`, not a subtype, because any "
+ 'R34': "Partial: a request is unassigned when first filed. Targets `employee`, not a subtype, because any "
         "employee may be assigned.",
  'R35': "**Unary (recursive).** One canonical request absorbs many duplicates, per FR-19. Roles are "
         "*original* and *duplicate*, labelled on the arcs as Lecture 3 requires. Nullable, since most "
         "requests are not duplicates.",
  'R36': "Identifying, and the **only relationship in the schema that is total on both sides**: FR-21 appends "
         "a history row on every transition including creation, so no request exists without at least one.",
- 'R37': "Every transition is attributable to an actor. NOT NULL — an unattributed audit entry defeats the "
+ 'R37': "Every transition is attributable to an actor. NOT NULL: an unattributed audit entry defeats the "
         "purpose.",
  'R38': "Every account holds exactly one role. A role is held by many accounts.",
- 'R39': "Identifying. Partial on the account side — only accounts that use OTP sign-in have challenges.",
+ 'R39': "Identifying. Partial on the account side: only accounts that use OTP sign-in have challenges.",
  'R40': "1:1, optional on both sides. An employee may have no portal login; an account exists before it is "
         "attached. A UNIQUE constraint on the FK is what makes it 1:1 rather than 1:N.",
- 'R41': "Same pattern as R40 for citizens — and the reason `citizen` and `user_account` are separate "
+ 'R41': "Same pattern as R40 for citizens, and the reason `citizen` and `user_account` are separate "
         "entities at all.",
- 'R42': "Partial — `user_account_id` is nullable because system-initiated changes have no human actor.",
+ 'R42': "Partial: `user_account_id` is nullable because system-initiated changes have no human actor.",
 }
 
 
@@ -623,7 +623,7 @@ def main():
                    'weak entity' if e in WEAK else
                    'EER disjoint subtype' if e in SUBTYPE else 'strong entity')
 
-    L = ["# Entity Reference — why every entity, attribute, relationship and foreign key is what it is",
+    L = ["# Entity Reference: Why Every Entity, Attribute, Relationship and Foreign Key Exists",
          "",
          "**Companion to `DESIGN_RATIONALE.md`.** That document explains the *method* and the contested "
          "design decisions. This one goes item by item: all **28 entities**, all **42 relationships** and "
@@ -636,7 +636,7 @@ def main():
          "",
          "**How participation is read throughout:** a relationship is **total** on the child side exactly "
          "when its foreign key is `NOT NULL`, and **partial** when the FK is nullable. On the parent side it "
-         "is partial unless every parent must have at least one child — true once in this schema (R36). So "
+         "is partial unless every parent must have at least one child (true once in this schema: R36). So "
          "each 'why is this line double?' question resolves to a `NOT NULL`, not an opinion.",
          "", "---", ""]
 
@@ -648,7 +648,7 @@ def main():
         mods.setdefault(MODULE[e][0] if MODULE.get(e) else '?', []).append((i, e))
     for m in sorted(mods):
         label = MODULE[mods[m][0][1]][1]
-        L.append("**%s — %s:** %s" % (m, label, ' · '.join('[%d. `%s`](#%d-%s)' %
+        L.append("**%s (%s):** %s" % (m, label, ' · '.join('[%d. `%s`](#%d-%s)' %
                  (i, e, i, e) for i, e in mods[m])))
         L.append("")
     L.append("---")
@@ -681,7 +681,7 @@ def main():
                     if c['null'] == 'Y' and 'unique, nullable' not in flags:
                         flags.append('null')
                     spec.append('`%s`%s' % (cn, (' *(%s)*' % ', '.join(flags)) if flags else ''))
-                L.append('**%s** — %s' % (label, ', '.join(spec)))
+                L.append('**%s:** %s' % (label, ', '.join(spec)))
                 L.append('')
                 L.append('%s' % why)
                 L.append('')
@@ -692,7 +692,7 @@ def main():
             L.append('| Column | References | Null? | On delete | Role |')
             L.append('| --- | --- | --- | --- | --- |')
             for n, tgt, nul, act, ispk in fks:
-                role = 'identifying — part of the composite PK' if ispk else 'ordinary reference'
+                role = 'identifying (part of the composite PK)' if ispk else 'ordinary reference'
                 L.append('| `%s` | `%s` | %s | %s | %s |' % (n, tgt, nul, act, role))
             L.append('')
         mine = [r for r in rels if r['left'] == e or r['right'] == e]
@@ -707,14 +707,14 @@ def main():
                 r = own[0]
                 L.append('### The relationship this table realises')
                 L.append('')
-                L.append('**%s · %s `%s` %s** — %s' %
+                L.append('**%s · %s `%s` %s:** %s' %
                          (r['id'], r['left'], r['verb'], r['right'], r['card'].replace('**', '')))
                 L.append('')
                 L.append('%s' % R[r['id']])
                 L.append('')
                 L.append('This table does not appear on the ERD as a box. At the conceptual level it **is** '
                          'the diamond above; Lecture-5 Step 5 turns that diamond into this relation, with '
-                         'PK `{%s}` — the union of both participants\' keys — and the relationship\'s own '
+                         'PK `{%s}` (the union of both participants\' keys) and the relationship\'s own '
                          'attributes carried here.' % ', '.join(pk))
                 L.append('')
         if mine:
@@ -725,7 +725,7 @@ def main():
                 other = r['right'] if r['left'] == e else r['left']
                 lp = 'total' if r['lp'] else 'partial'
                 rp = 'total' if r['rp'] else 'partial'
-                L.append('**%s · %s `%s` %s** — %s · participation %s / %s' %
+                L.append('**%s · %s `%s` %s:** %s · participation %s / %s' %
                          (r['id'], r['left'], r['verb'], r['right'], r['card'].replace('**', ''), lp, rp))
                 L.append('')
                 L.append('%s' % R[r['id']])
