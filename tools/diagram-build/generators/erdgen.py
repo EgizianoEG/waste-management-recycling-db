@@ -112,9 +112,15 @@ def attrs_for(ent, cols):
 def oval(nid, a):
     lab, style, extra = a['name'], [], ''
     if a['pk'] and not a['partial']:
-        lab = '<<U>%s</U>>' % a['name']
+        lab = (
+            '<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1">'
+            '<TR><TD BORDER="1" SIDES="B">%s</TD></TR></TABLE>>' % a['name']
+        )
     elif a['partial']:
-        lab = '<<U>%s</U>&nbsp;*>' % a['name']
+        lab = (
+            '<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1">'
+            '<TR><TD BORDER="1" SIDES="B">%s</TD><TD>&nbsp;*</TD></TR></TABLE>>' % a['name']
+        )
     elif a['derived']:
         lab = '<<I>%s</I>>' % a['name']; style.append('dashed')
     elif a['ak']:
@@ -258,12 +264,28 @@ def emit_rels(L, rels, ents_cols, only=None):
         L.append('  %s [label="%s",peripheries=%d,fillcolor="%s",color="%s"];'
                  % (rid, r['verb'], peri, fill, edge))
         if r['id'] == 'R35':   # recursive: role labels (Lecture 3 "Role")
-            L.append('  %s -- %s [label=<1&nbsp;&nbsp;<I>original</I>>,len=2.2,fontsize=9];' % (l, rid))
-            L.append('  %s -- %s [label=<N&nbsp;&nbsp;<I>duplicate</I>>,len=2.2,fontsize=9];' % (rid, rt))
+            L.append(
+                '  %s -- %s [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" '
+                'CELLPADDING="1" BGCOLOR="white"><TR><TD>1&nbsp;&nbsp;<I>original</I></TD></TR></TABLE>>,'
+                'len=2.2,fontsize=9];' % (l, rid)
+            )
+            L.append(
+                '  %s -- %s [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" '
+                'CELLPADDING="1" BGCOLOR="white"><TR><TD>N&nbsp;&nbsp;<I>duplicate</I></TD></TR></TABLE>>,'
+                'len=2.2,fontsize=9];' % (rid, rt)
+            )
             continue
         lc, rc = ('M', 'N') if is_mn else (('1', '1') if card == '1:1' else ('1', 'N'))
-        L.append('  %s -- %s [label="%s"%s];' % (l, rid, lc, ', ' + DOUBLE if r['lp'] else ''))
-        L.append('  %s -- %s [label="%s"%s];' % (rid, rt, rc, ', ' + DOUBLE if r['rp'] else ''))
+        L.append(
+            '  %s -- %s [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" '
+            'CELLPADDING="1" BGCOLOR="white"><TR><TD>%s</TD></TR></TABLE>>%s];'
+            % (l, rid, lc, ', ' + DOUBLE if r['lp'] else '')
+        )
+        L.append(
+            '  %s -- %s [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" '
+            'CELLPADDING="1" BGCOLOR="white"><TR><TD>%s</TD></TR></TABLE>>%s];'
+            % (rid, rt, rc, ', ' + DOUBLE if r['rp'] else '')
+        )
         if is_mn:
             assoc = None
             for a, pk in assoc_by_pair.items():
