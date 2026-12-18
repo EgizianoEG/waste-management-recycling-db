@@ -4,7 +4,7 @@
 **Target DBMS:** Microsoft SQL Server (per team decision, 2026-12-16).  
 **Scope:** 28 entities = the audited 25-entity baseline (`SRS.md` §8) + 3 additions.
 
-**Why only 3 additions, and why these 3:** every entity must trace to the project spec or to the reference SRS:
+**Why only 3 additions, and why these 3:** every entity must trace to the project spec or to `SRS.md`:
 
 | Addition | Traces to |
 | --- | --- |
@@ -12,7 +12,7 @@
 | `fuel_log` | Spec #6 *"collection efficiency"* reporting (fuel per route/tonne is the standard efficiency denominator) |
 | `vehicle_maintenance_order` | SRS FR-06 already blocks a truck moving to `MAINTENANCE` while on an `IN_PROGRESS` trip; that rule presupposes maintenance records |
 
-**Deliberately NOT added:** `fee_payment` and `notification` were dropped on 2026-12-17. `SRS.md` §1.3 lists *"Billing and payment processing"* and *"External SMS or email gateways"* as **explicit out-of-scope boundaries**, and neither appears in the spec's project-#6 description. Adding them contradicted the reference.  
+**Deliberately NOT added:** `fee_payment` and `notification` were dropped on 2026-12-17. `SRS.md` §1.3 lists *"Billing and payment processing"* and *"External SMS or email gateways"* as **explicit out-of-scope boundaries**, and neither appears in the spec's project-#6 description. Adding them contradicted `SRS.md`.  
 **Conventions:** `snake_case` tables, singular names, `<entity>_id` surrogate PKs, explicit constraint prefixes (`pk_`, `fk_`, `uq_`, `ck_`), per `CODE_STYLE.md`.
 
 ---
@@ -38,7 +38,7 @@
 | Status / enum | `NVARCHAR(20)` + `CHECK IN (...)` | No lookup-table bloat (`SRS.md` §5 BR-02) |
 | Soft delete | `deleted_at DATETIME2(0) NULL` | Reference pattern (`SRS.md` §5 BR-04); filtered unique indexes handle active uniqueness |
 
-> **Citation note.** The reference repo uses the `BR-xx` prefix twice: `docs/business-requirements.md` §4 numbers business *requirements* BR-01…BR-06, and `SRS.md` §5 numbers business *rules* BR-01…BR-07. They are different lists. This catalog always cites the file and section (`SRS.md` §5 BR-04`) so the two can never be confused.
+> **Citation note.** This repository uses the `BR-xx` prefix twice: `docs/business-requirements.md` §4 numbers business *requirements* `BR-01…BR-06`, and `SRS.md` §5 numbers database business *rules* `BR-01…BR-08`. They are different lists. This catalog always cites the file and section (for example, `SRS.md` §5 `BR-04`) so the two can never be confused.
 
 **Column suffix rules** (from `CODE_STYLE.md`): `_id` for PK/FK, `_at` for timestamps, `_date` for dates, `_kg`/`_l`/`_km`/`_pct`/`_c`/`_egp` for physical units.
 
@@ -468,7 +468,7 @@
 | **EER disjoint subtype** | 2 | driver, facility_inspector |
 | **TOTAL** | **28** | |
 
-Matches the reference baseline (`SRS.md` §8: 16 strong, 4 weak, 3 associative, 2 subtype = 25) plus the 3 additions justified at the top of this file: 16 + 3 = 19 strong.
+Matches the `SRS.md` §8 baseline (16 strong, 4 weak, 3 associative, 2 subtype = 25) plus the 3 additions justified at the top of this file: 16 + 3 = 19 strong.
 
 ### How 28 entities appear in each deliverable
 

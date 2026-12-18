@@ -12,8 +12,7 @@ This is the *why* document. The *what* lives elsewhere:
 | What are the entities and columns? | `12_entity_catalog_28.md` |
 | How does the ERD become relations? | `09_er_to_rm_mapping_28.md` |
 | Is it in 3NF, and how do we know? | `10_normalization_proof_28.md` |
-| What rules must we obey? | `CONCEPTS.md` (lectures), `reference/.../SRS.md` (requirements) |
-| What happened, in order? | `PROCESS_LOG.md` |
+| What rules must we obey? | `CONCEPTS.md` (lectures), `../../SRS.md` (requirements) |
 | Why does *this* entity / attribute / relationship / FK exist? | **`ENTITY_REFERENCE.md`**: item by item, all 28 / 42 / 45 |
 
 Every decision below is recorded as **decision → reason → what we rejected**, because the rejected
@@ -64,7 +63,7 @@ human reviewer gets wrong after the fortieth relationship.
 
 ### 2.1 The baseline
 
-The reference repository's `SRS.md` §8 contains an audited **25-entity** catalogue: 16 strong, 4 weak,
+`SRS.md` §8 contains an audited **25-entity** catalogue: 16 strong, 4 weak,
 3 associative, 2 subtype. We took that as given rather than redesigning, because it was already
 reconciled against the functional requirements.
 
@@ -92,7 +91,7 @@ Neither billing nor notifications appears in the project-#6 brief either (billin
 notifications to #7). Two entities contradicting our own requirements document is a worse answer than
 two fewer entities.
 
-**Rejected:** amending §1.3 to permit them. The reference is the agreed scope; widening it to justify
+**Rejected:** amending §1.3 to permit them. `SRS.md` is the agreed scope; widening it to justify
 work already done is backwards.
 
 **Consequence:** the normalization story is unaffected. The BEFORE schema went from 21 to 19 entities and
