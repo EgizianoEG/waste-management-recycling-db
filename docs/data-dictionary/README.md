@@ -12,7 +12,7 @@ role, constraint and notes — 13 distinct types, 60 rows carrying a `CHECK` or 
 `DEFAULT`. That is everything needed to write the DDL.
 
 | Looking for | Go to |
-|---|---|
+| --- | --- |
 | Column types, nullability, constraints, defaults | [`../design/12_entity_catalog_28.md`](../design/12_entity_catalog_28.md) |
 | Why a given entity, attribute, relationship or FK is what it is | [`../design/ENTITY_REFERENCE.md`](../design/ENTITY_REFERENCE.md) |
 | Why the design was approached this way | [`../design/DESIGN_RATIONALE.md`](../design/DESIGN_RATIONALE.md) |
