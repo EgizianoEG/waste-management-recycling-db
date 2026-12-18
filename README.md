@@ -18,11 +18,11 @@ A relational database platform for managing municipal waste collection, recyclin
 
 | Role | Name | Primary Deliverables |
 | :--- | :--- | :--- |
-| **Backend & Team Lead** | Abdulrahman Salem (@EgizianoEG) | `SRS.md`, `ARCHITECTURE.md`, `CODE_STYLE.md`, FastAPI + `pyodbc` backend, repo coordination |
-| **ERD & Data Dictionary Lead** | Mohammed AbdElhakim (@Mohammed14906) | Initial & 3NF A3 ERD (`R#2`), Relational Schema Mapping, 1NF–3NF Normalization, Data Dictionary (`R#3`) |
-| **SQL Server DBA & Security Lead** | Mohamad Boshra (@Muhammad0015) | SQL Server DDL (`01_ddl`), constraints, 8 Views, 4 Synonyms, DB User Control (`#Bonus`), Seed Data |
-| **Frontend Web GUI Lead** | Mohammed Ahmed (@El-Som3aa159) | React + Vite Web GUI (`#Bonus` CRUD forms, OTP login, KPI dashboard) |
-| **Queries, RA & Optimization Lead** | Omar Ayman (@omaraymanelsayed1-lgtm) | `RPT-01..10` Relational Algebra, DQL `SELECT` queries & outputs (`R#4`), Elmasri Ch. 18–19 indexes & plans |
+| **Backend & Team Lead** | Abdulrahman Salem ([@EgizianoEG](https://github.com/EgizianoEG)) | `SRS.md`, `ARCHITECTURE.md`, `CODE_STYLE.md`, FastAPI + `pyodbc` backend, repo coordination |
+| **ERD & Data Dictionary Lead** | Mohammed AbdElhakim ([@Mohammed14906](https://github.com/Mohammed14906)) | Initial & 3NF A3 ERD (`R#2`), Relational Schema Mapping, 1NF–3NF Normalization, Data Dictionary (`R#3`) |
+| **SQL Server DBA & Security Lead** | Mohamad Boshra ([@Muhammad0015](https://github.com/Muhammad0015)) | SQL Server DDL (`01_ddl`), constraints, 8 Views, 4 Synonyms, DB User Control (`#Bonus`), Seed Data |
+| **Frontend Web GUI Lead** | Mohammed Ahmed ([@El-Som3aa159](https://github.com/El-Som3aa159)) | React + Vite Web GUI (`#Bonus` CRUD forms, OTP login, KPI dashboard) |
+| **Queries, RA & Optimization Lead** | Omar Ayman ([@omaraymanelsayed1-lgtm](https://github.com/omaraymanelsayed1-lgtm)) | `RPT-01..10` Relational Algebra, DQL `SELECT` queries & outputs (`R#4`), Elmasri Ch. 18–19 indexes & plans |
 
 ---
 
