@@ -33,6 +33,51 @@ A relational database platform for managing municipal waste collection, recyclin
 - [SRS.md](./SRS.md) — Business & System Requirements Specification (R#1)
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — System & database architecture notes
 - [CODE_STYLE.md](./CODE_STYLE.md) — Naming & SQL/code conventions
+- [docs/scope-comparison.md](./docs/scope-comparison.md) — Scope comparison (25-entity baseline vs. 72-entity research)
+- [docs/design/12_entity_catalog_28.md](./docs/design/12_entity_catalog_28.md) — 28-entity data dictionary (R#3 single source of truth)
+- [docs/design/09_er_to_rm_mapping_28.md](./docs/design/09_er_to_rm_mapping_28.md) — Lecture-5 7-step ER-to-Relational mapping
+- [docs/design/10_normalization_proof_28.md](./docs/design/10_normalization_proof_28.md) — 1NF–3NF normalization proof and 14 BEFORE→AFTER fixes
+- [docs/design/DESIGN_RATIONALE.md](./docs/design/DESIGN_RATIONALE.md) — Design decisions, rejected alternatives, and defense notes
+- [docs/design/ENTITY_REFERENCE.md](./docs/design/ENTITY_REFERENCE.md) — Item-by-item rationale for all 28 entities, 42 relationships, and 45 FKs
+- [docs/design/CONCEPTS.md](./docs/design/CONCEPTS.md) — Course rules and Chen/EER notation conventions
+- [docs/erd/](./docs/erd/) — ERD, normalization, and relational-mapping diagrams (R#2: `pdf/`, `svg/`, `png/`)
+- [tools/diagram-build/README.md](./tools/diagram-build/README.md) — Diagram generator pipeline and consistency check guide
+
+---
+
+## Repository Structure
+
+```text
+├── docs/
+│   ├── erd/                    # Generated R#2 diagrams separated into pdf/, svg/, and png/
+│   ├── design/                 # Entity catalog (R#3), ER->RM mapping, normalization proof, rationale
+│   ├── data-dictionary/        # Pointer to the authoritative catalog in docs/design/
+│   └── reports-optimization/   # R#4 Relational Algebra, query trees, and SSMS plans
+├── tools/
+│   └── diagram-build/          # Cross-platform Graphviz generator & verification CLI (build.py)
+├── database/                   # T-SQL scripts: 01_ddl .. 06_reports_dql
+├── backend/                    # Python FastAPI + pyodbc REST API
+└── frontend/                   # React + Vite web GUI
+```
+
+---
+
+## Diagram Generation & Verification Tooling
+
+All ERD, normalization, mapping, and relational-schema diagrams are generated from [`docs/design/12_entity_catalog_28.md`](./docs/design/12_entity_catalog_28.md) so the diagrams, data dictionary, and proofs stay synchronized.
+
+**Prerequisites:** Python 3.11+ (standard library only) and [Graphviz](https://graphviz.org/download/) (`dot` and `neato`).
+
+Run from the repository root (works on Windows, macOS, and Linux):
+
+```bash
+python tools/diagram-build/build.py all       # Rebuild 16 SVGs + PDFs, 6 PNGs, READMEs, ENTITY_REFERENCE.md, and run checks
+python tools/diagram-build/build.py svg-pdf   # Rebuild the 16 SVG + PDF sheets and docs, then run checks
+python tools/diagram-build/build.py png       # Render the 6 complete single-image 150 dpi PNGs into docs/erd/png/
+python tools/diagram-build/build.py verify    # Run the 4 consistency checks without re-rendering
+```
+
+Thin Bash wrappers (`build_all.sh`, `make_images.sh`, `verify_all.sh`) are also available in [`tools/diagram-build/`](./tools/diagram-build/). See [`tools/diagram-build/README.md`](./tools/diagram-build/README.md) for details.
 
 ---
 
@@ -41,8 +86,8 @@ A relational database platform for managing municipal waste collection, recyclin
 ### Core Requirements
 
 - [x] **R#1:** Business & System Requirements Specification + Stakeholders (`SRS.md`)
-- [ ] **R#2:** Entity-Relationship Diagram (ERD) — A3 hard copy
-- [ ] **R#3:** Relational Database Schema + Full Data Dictionary
+- [x] **R#2:** Entity-Relationship Diagram (ERD) — A3 hard copy (`docs/erd/pdf/`, `docs/design/`)
+- [ ] **R#3:** Relational Database Schema + Full Data Dictionary _(Data dictionary & mapping complete in `docs/design/`; SQL Server DDL pending)_
 - [ ] **R#4:** DQL Analytical Reports (`SELECT` queries, output screenshots, Relational Algebra; covering Aggregates, Set Operators, Conditions, Joins)
 
 ### Bonus Requirements _(All required for bonus marks)_

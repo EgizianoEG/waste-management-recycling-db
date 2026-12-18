@@ -28,7 +28,7 @@ The two documents target different scales:
 | **Software Engineering Score** (unweighted average, 7 criteria) | **8.3 / 10** | **7.0 / 10** |
 | **Business Analysis Score** (unweighted average, 7 criteria) | **7.2 / 10** | **8.0 / 10** |
 
-The adopted [SRS.md](../SRS.md) uses the 25-entity scope as its base. During adoption, several errors found in the incoming 25-entity draft were corrected, and two small features from the 72-entity draft (linking duplicate citizen tickets and pausing SLA timers) were included.
+The adopted [SRS.md](../SRS.md) started from the 25-entity scope and corrected several errors found in the incoming draft. During ERD finalization (December 17–18, 2026), the team finalized the baseline at **28 entities** (still under the 30-entity ceiling, a poll that was announced in previous week) by adding `waste_code`, `fuel_log`, and `vehicle_maintenance_order`, while keeping `fee_payment` and `notification` excluded per `SRS.md` §1.3. Duplicate ticket linking (`duplicate_of_request_id`) was kept; SLA clock pausing (`is_sla_clock_paused`) was dropped so `sla_due_at` and `is_sla_met` stay deterministic `PERSISTED` computed columns.
 
 ---
 
