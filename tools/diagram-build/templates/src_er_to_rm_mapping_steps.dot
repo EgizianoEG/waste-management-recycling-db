@@ -1,0 +1,344 @@
+// ER → Relational Mapping — visual walkthrough of the Lecture-5 7-step algorithm
+// Each strip shows: ER construct (left) → relational schema (right)
+// Companion to drafts/09_er_to_rm_mapping_28.md
+// Sized for A3 portrait print
+
+digraph ERtoRM_Mapping {
+    rankdir=TB;
+    graph [ fontname="Helvetica", fontsize=16, labelloc="t", labeljust="c",
+            label=<<B>ER → Relational Mapping (Lecture 5, Elmasri Ch. 9 · 7 steps)</B><BR/>
+                   <FONT POINT-SIZE="11">Visual companion to 09_er_to_rm_mapping_28.md · 28 entities → 28 relations</FONT><BR/>
+                   <FONT POINT-SIZE="10" COLOR="#555555">Left column = ER-level construct · Right column = resulting relation(s) with PK (underlined) and FK (italic)</FONT>>,
+            nodesep=0.3, ranksep=0.55, pad=0.3, margin=0.25,
+            ];
+    node  [ fontname="Helvetica", fontsize=9 ];
+    edge  [ fontname="Helvetica-Bold", fontsize=10, penwidth=1.6, arrowsize=0.8 ];
+
+    // ============================================================
+    // STEP 1 — Strong entities → 19 relations
+    // ============================================================
+    subgraph cluster_s1 {
+        label=<<B>STEP 1 · Strong (regular) entity type → 1 relation</B><BR/>
+               <FONT POINT-SIZE="10">PK = entity's key · composite attrs flattened · multivalued attrs skipped (see Step 6) · 19 relations in our schema</FONT>>;
+        labeljust="l"; style="rounded,filled"; fillcolor="#E3F2FD"; color="#1565C0"; fontsize=12; margin=15;
+        {rank=same;
+        s1_er [shape=plaintext, label=<
+            <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+            <TR><TD><B>ER construct</B></TD></TR>
+            <TR><TD>
+                <TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" BGCOLOR="#F4F6FA">
+                <TR><TD><B>EMPLOYEE</B><BR/>
+                    <FONT POINT-SIZE="8">○ employee_id (key)<BR/>
+                    ○ employee_code (alt key)<BR/>
+                    ○ full_name (composite: first_name, last_name)<BR/>
+                    ○ phone, email, salary_egp, hire_date</FONT></TD></TR>
+                </TABLE>
+            </TD></TR></TABLE>>];
+        s1_rm [shape=plaintext, label=<
+            <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+            <TR><TD><B>Relation</B></TD></TR>
+            <TR><TD>
+                <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#E8F5E9">
+                <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>EMPLOYEE</B></FONT></TD></TR>
+                <TR><TD ALIGN="LEFT"><U>employee_id</U>, <B>employee_code</B>,<BR/>first_name, last_name,<BR/>phone, email, salary_egp, hire_date</TD></TR>
+                </TABLE>
+            </TD></TR></TABLE>>];
+        s1_er -> s1_rm [label=<Step 1<BR/>flatten<BR/>composites>, color="#1565C0", fontcolor="#1565C0"];
+        }
+    }
+
+    // ============================================================
+    // STEP 2 — Weak entities → 4 relations
+    // ============================================================
+    subgraph cluster_s2 {
+        label=<<B>STEP 2 · Weak entity type → 1 relation with composite PK</B><BR/>
+               <FONT POINT-SIZE="10">PK = (owner's PK) <FONT FACE="Segoe UI Symbol">∪</FONT> (weak's partial key) · FK to owner (NO ACTION on history, CASCADE on OTP) · 4 relations</FONT>>;
+        labeljust="l"; style="rounded,filled"; fillcolor="#FFF3E0"; color="#E65100"; fontsize=12; margin=15;
+        {rank=same;
+        s2_er [shape=plaintext, label=<
+            <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+            <TR><TD><B>ER construct</B></TD></TR>
+            <TR><TD>
+                <TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" BGCOLOR="#F4F6FA">
+                <TR><TD><B>SMART_BIN</B><BR/><FONT POINT-SIZE="8">(owner)</FONT></TD></TR>
+                </TABLE>
+            </TD></TR>
+            <TR><TD><FONT POINT-SIZE="20"><FONT FACE="Segoe UI Symbol">◇</FONT></FONT><BR/><FONT POINT-SIZE="8">reports (identifying)</FONT></TD></TR>
+            <TR><TD>
+                <TABLE BORDER="4" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" BGCOLOR="#FFF2E6">
+                <TR><TD><B>BIN_SENSOR_READING</B> <I>(weak)</I><BR/>
+                    <FONT POINT-SIZE="8">○ reading_at (partial key)<BR/>
+                    ○ fill_pct, temperature_c, battery_pct, ...</FONT></TD></TR>
+                </TABLE>
+            </TD></TR></TABLE>>];
+        s2_rm [shape=plaintext, label=<
+            <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+            <TR><TD><B>Relation</B></TD></TR>
+            <TR><TD>
+                <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#E8F5E9">
+                <TR><TD BGCOLOR="#E65100"><FONT COLOR="white"><B>BIN_SENSOR_READING</B></FONT></TD></TR>
+                <TR><TD ALIGN="LEFT"><U>bin_id</U>, <U>reading_at</U>,<BR/>fill_pct, temperature_c, battery_pct, ...<BR/>
+                    <I>FK: bin_id → SMART_BIN(bin_id)<BR/>ON DELETE NO ACTION (BR-07)</I></TD></TR>
+                </TABLE>
+            </TD></TR>
+            <TR><TD><FONT POINT-SIZE="8" COLOR="#555555">NO ACTION: PROCESSED_MATERIAL_OUTPUT, REQUEST_STATUS_HISTORY<BR/>
+                CASCADE (ephemeral): OTP_VERIFICATION</FONT></TD></TR></TABLE>>];
+        s2_er -> s2_rm [label=<Step 2<BR/>composite PK<BR/>+ owner FK>, color="#E65100", fontcolor="#E65100"];
+        }
+    }
+
+    // ============================================================
+    // STEP 3 — 1:1 relationships → 2 new relations (EER subtypes)
+    // ============================================================
+    subgraph cluster_s3 {
+        label=<<B>STEP 3 · Binary 1:1 relationship → FK on one side (or shared PK for EER)</B><BR/>
+               <FONT POINT-SIZE="10">FK goes to side with total participation · EER disjoint subtypes use shared-PK pattern · 2 new relations in our schema</FONT>>;
+        labeljust="l"; style="rounded,filled"; fillcolor="#F3E5F5"; color="#663399"; fontsize=12; margin=15;
+        {rank=same;
+        s3_er [shape=plaintext, label=<
+            <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+            <TR><TD><B>ER construct</B></TD></TR>
+            <TR><TD>
+                <TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" BGCOLOR="#F4F6FA">
+                <TR><TD><B>EMPLOYEE</B></TD></TR>
+                </TABLE>
+            </TD></TR>
+            <TR><TD><FONT POINT-SIZE="20"><FONT FACE="Segoe UI Symbol">○</FONT><FONT POINT-SIZE="13"> d </FONT><FONT FACE="Segoe UI Symbol">⊂</FONT></FONT><BR/><FONT POINT-SIZE="8">disjoint specialization &#8212; circle with d, subset symbol on each<BR/>subtype arc (Elmasri Ch. 4). NOT a diamond: specialization is not a relationship.</FONT></TD></TR>
+            <TR><TD>
+                <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="4"><TR>
+                <TD>
+                    <TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" BGCOLOR="#F4F6FA">
+                    <TR><TD><B>DRIVER</B><BR/><FONT POINT-SIZE="7">license_number,<BR/>license_class,<BR/>hazmat_cert</FONT></TD></TR>
+                    </TABLE>
+                </TD>
+                <TD>
+                    <TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" BGCOLOR="#F4F6FA">
+                    <TR><TD><B>FACILITY_INSPECTOR</B><BR/><FONT POINT-SIZE="7">cert_code,<BR/>cert_expiry</FONT></TD></TR>
+                    </TABLE>
+                </TD>
+                </TR></TABLE>
+            </TD></TR></TABLE>>];
+        s3_rm [shape=plaintext, label=<
+            <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+            <TR><TD><B>Relations (shared-PK pattern)</B></TD></TR>
+            <TR><TD>
+                <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#E8F5E9">
+                <TR><TD BGCOLOR="#663399"><FONT COLOR="white"><B>DRIVER</B></FONT></TD></TR>
+                <TR><TD ALIGN="LEFT"><U>employee_id</U>, <B>license_number</B>,<BR/>license_class, license_expiry_date,<BR/>is_hazmat_certified, medical_cert_expiry_date<BR/>
+                    <I>FK: employee_id → EMPLOYEE(employee_id)<BR/>ON DELETE CASCADE</I></TD></TR>
+                </TABLE>
+            </TD></TR>
+            <TR><TD>
+                <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#E8F5E9">
+                <TR><TD BGCOLOR="#663399"><FONT COLOR="white"><B>FACILITY_INSPECTOR</B></FONT></TD></TR>
+                <TR><TD ALIGN="LEFT"><U>employee_id</U>, certification_code, cert_expiry_date,<BR/>
+                    <I>FK: employee_id → EMPLOYEE(employee_id)<BR/>FK: center_id → RECYCLING_CENTER(center_id)</I></TD></TR>
+                </TABLE>
+            </TD></TR>
+            <TR><TD><FONT POINT-SIZE="8" COLOR="#555555">Also: user_account_id FK on EMPLOYEE and CITIZEN (both nullable, filtered UNIQUE)</FONT></TD></TR></TABLE>>];
+        s3_er -> s3_rm [label=<Step 3<BR/>shared PK<BR/>pattern>, color="#663399", fontcolor="#663399"];
+        }
+    }
+
+    // ============================================================
+    // STEP 4 — 1:N relationships → FK on N side (31 placements)
+    // ============================================================
+    subgraph cluster_s4 {
+        label=<<B>STEP 4 · Binary 1:N relationship → FK on the N side, referencing the 1 side's PK</B><BR/>
+               <FONT POINT-SIZE="10">No new relations · 31 FK placements in our schema · NOT NULL when participation is total, NULL otherwise</FONT>>;
+        labeljust="l"; style="rounded,filled"; fillcolor="#E0F7FA"; color="#00838F"; fontsize=12; margin=15;
+        {rank=same;
+        s4_er [shape=plaintext, label=<
+            <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+            <TR><TD><B>ER construct</B></TD></TR>
+            <TR><TD>
+                <TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" BGCOLOR="#F4F6FA">
+                <TR><TD><B>ZONE</B><BR/><FONT POINT-SIZE="8">(1 side)</FONT></TD></TR>
+                </TABLE>
+            </TD></TR>
+            <TR><TD>1 ─ <FONT FACE="Segoe UI Symbol">◇</FONT> contains ─ N</TD></TR>
+            <TR><TD>
+                <TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" BGCOLOR="#F4F6FA">
+                <TR><TD><B>SMART_BIN</B><BR/><FONT POINT-SIZE="8">(N side, total participation)</FONT></TD></TR>
+                </TABLE>
+            </TD></TR></TABLE>>];
+        s4_rm [shape=plaintext, label=<
+            <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+            <TR><TD><B>Relation (FK added to existing SMART_BIN)</B></TD></TR>
+            <TR><TD>
+                <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#E8F5E9">
+                <TR><TD BGCOLOR="#00838F"><FONT COLOR="white"><B>SMART_BIN</B></FONT></TD></TR>
+                <TR><TD ALIGN="LEFT"><U>bin_id</U>, bin_code, location_lat, location_lng, capacity_liters, ...<BR/>
+                    <I>FK: zone_id → ZONE(zone_id) NOT NULL</I><BR/>
+                    <I>FK: waste_stream_id → WASTE_STREAM(waste_stream_id) NOT NULL</I></TD></TR>
+                </TABLE>
+            </TD></TR>
+            <TR><TD><FONT POINT-SIZE="8" COLOR="#555555">Pattern repeats 31× across the schema. Examples:<BR/>
+                COLLECTION_TRIP ← truck_id, driver_id, route_id, schedule_id<BR/>
+                INTAKE_LOAD ← trip_id, center_id, inspector_id, batch_id<BR/>
+                SERVICE_REQUEST ← citizen_id, zone_id, bin_id, assigned_employee_id, duplicate_of_request_id (self-ref)</FONT></TD></TR></TABLE>>];
+        s4_er -> s4_rm [label=<Step 4<BR/>FK on<BR/>N side>, color="#00838F", fontcolor="#00838F"];
+        }
+    }
+
+    // ============================================================
+    // STEP 5 — M:N relationships → 3 junction relations
+    // ============================================================
+    subgraph cluster_s5 {
+        label=<<B>STEP 5 · Binary M:N relationship → new relation with composite PK</B><BR/>
+               <FONT POINT-SIZE="10">PK = union of both entities' PKs · FK to each · relationship attributes go here · 3 relations in our schema</FONT>>;
+        labeljust="l"; style="rounded,filled"; fillcolor="#FCE4EC"; color="#AD1457"; fontsize=12; margin=15;
+        {rank=same;
+        s5_er [shape=plaintext, label=<
+            <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+            <TR><TD><B>ER construct</B></TD></TR>
+            <TR><TD>
+                <TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" BGCOLOR="#F4F6FA">
+                <TR><TD><B>COLLECTION_TRIP</B></TD></TR>
+                </TABLE>
+            </TD></TR>
+            <TR><TD>M ─ <FONT FACE="Segoe UI Symbol">◇</FONT> pickup ─ N<BR/><FONT POINT-SIZE="8">+ pickup_sequence, picked_at, pre_fill_pct,<BR/>lifted_weight_kg, outcome, exception_reason</FONT></TD></TR>
+            <TR><TD>
+                <TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" BGCOLOR="#F4F6FA">
+                <TR><TD><B>SMART_BIN</B></TD></TR>
+                </TABLE>
+            </TD></TR></TABLE>>];
+        s5_rm [shape=plaintext, label=<
+            <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+            <TR><TD><B>New junction relation</B></TD></TR>
+            <TR><TD>
+                <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#E8F5E9">
+                <TR><TD BGCOLOR="#AD1457"><FONT COLOR="white"><B>TRIP_BIN_PICKUP</B></FONT></TD></TR>
+                <TR><TD ALIGN="LEFT"><U>trip_id</U>, <U>bin_id</U>,<BR/>pickup_sequence, picked_at, pre_fill_pct,<BR/>lifted_weight_kg, outcome, exception_reason, proof_photo_url<BR/>
+                    <I>FK: trip_id → COLLECTION_TRIP(trip_id) NO ACTION</I><BR/>
+                    <I>FK: bin_id  → SMART_BIN(bin_id) NO ACTION</I></TD></TR>
+                </TABLE>
+            </TD></TR>
+            <TR><TD><FONT POINT-SIZE="8" COLOR="#555555">Same pattern applied to:<BR/>
+                TRUCK_STREAM_COMPATIBILITY (TRUCK <FONT FACE="Segoe UI Symbol">⟷</FONT> WASTE_STREAM)<BR/>
+                ROUTE_BIN_STOP (COLLECTION_ROUTE <FONT FACE="Segoe UI Symbol">⟷</FONT> SMART_BIN)</FONT></TD></TR></TABLE>>];
+        s5_er -> s5_rm [label=<Step 5<BR/>new relation<BR/>composite PK>, color="#AD1457", fontcolor="#AD1457"];
+        }
+    }
+
+    // ============================================================
+    // STEP 6 — Multivalued attributes → 0 relations
+    // ============================================================
+    subgraph cluster_s6 {
+        label=<<B>STEP 6 · Multivalued attribute → new relation (not used in our schema)</B><BR/>
+               <FONT POINT-SIZE="10">PK = (entity's PK) <FONT FACE="Segoe UI Symbol">∪</FONT> (multivalued attribute) · FK to entity · 0 relations needed</FONT>>;
+        labeljust="l"; style="rounded,filled"; fillcolor="#F9FBE7"; color="#9E9D24"; fontsize=12; margin=15;
+        {rank=same;
+        s6_er [shape=plaintext, label=<
+            <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+            <TR><TD><B>ER construct (hypothetical)</B></TD></TR>
+            <TR><TD>
+                <TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" BGCOLOR="#F4F6FA">
+                <TR><TD><B>CITIZEN</B></TD></TR>
+                <TR><TD ALIGN="LEFT">○ citizen_id<BR/>○ full_name</TD></TR>
+                <TR><TD BGCOLOR="#FFF9C4"><FONT FACE="Segoe UI Symbol">⊙⊙</FONT> <B>phones</B> (multivalued)</TD></TR>
+                </TABLE>
+            </TD></TR></TABLE>>];
+        s6_rm [shape=plaintext, label=<
+            <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+            <TR><TD><B>Pattern (would-be relation)</B></TD></TR>
+            <TR><TD>
+                <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#E8F5E9">
+                <TR><TD BGCOLOR="#9E9D24"><FONT COLOR="white"><B>CITIZEN_PHONE</B></FONT></TD></TR>
+                <TR><TD ALIGN="LEFT"><U>citizen_id</U>, <U>phone_number</U><BR/>
+                    <I>FK: citizen_id → CITIZEN(citizen_id)</I></TD></TR>
+                </TABLE>
+            </TD></TR>
+            <TR><TD><FONT POINT-SIZE="8" COLOR="#555555"><B>Why 0 needed in our schema:</B><BR/>
+                No multivalued attributes exist at the relational level.<BR/>
+                citizen.phone is a single atomic column.<BR/>
+                Multi-stream trucks → handled in Step 5 (M:N junction), not here.</FONT></TD></TR></TABLE>>];
+        s6_er -> s6_rm [label=<Step 6<BR/>pattern<BR/>(not used)>, color="#9E9D24", fontcolor="#9E9D24"];
+        }
+    }
+
+    // ============================================================
+    // STEP 7 — N-ary relationships → 0 relations
+    // ============================================================
+    subgraph cluster_s7 {
+        label=<<B>STEP 7 · N-ary (n ≥ 3) relationship → new relation (not used in our schema)</B><BR/>
+               <FONT POINT-SIZE="10">PK = combination of participants' PKs · FK to each participant · 0 relations needed (all our relationships are binary)</FONT>>;
+        labeljust="l"; style="rounded,filled"; fillcolor="#EFEBE9"; color="#5D4037"; fontsize=12; margin=15;
+        {rank=same;
+        s7_er [shape=plaintext, label=<
+            <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+            <TR><TD><B>ER construct (hypothetical ternary)</B></TD></TR>
+            <TR><TD>
+                <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4">
+                <TR>
+                <TD>
+                    <TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" BGCOLOR="#F4F6FA">
+                    <TR><TD><B>TRUCK</B></TD></TR></TABLE>
+                </TD>
+                <TD>─</TD>
+                <TD>
+                    <TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#FFF9C4">
+                    <TR><TD><FONT POINT-SIZE="18"><FONT FACE="Segoe UI Symbol">◇</FONT></FONT><BR/>drives</TD></TR></TABLE>
+                </TD>
+                <TD>─</TD>
+                <TD>
+                    <TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" BGCOLOR="#F4F6FA">
+                    <TR><TD><B>EMPLOYEE</B></TD></TR></TABLE>
+                </TD>
+                </TR>
+                <TR>
+                <TD COLSPAN="5"><FONT POINT-SIZE="8">│<BR/><B>ROUTE</B></FONT></TD>
+                </TR>
+                </TABLE>
+            </TD></TR></TABLE>>];
+        s7_rm [shape=plaintext, label=<
+            <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">
+            <TR><TD><B>Pattern (would-be relation)</B></TD></TR>
+            <TR><TD>
+                <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#E8F5E9">
+                <TR><TD BGCOLOR="#5D4037"><FONT COLOR="white"><B>DRIVES_TERNARY</B></FONT></TD></TR>
+                <TR><TD ALIGN="LEFT"><U>truck_id</U>, <U>employee_id</U>, <U>route_id</U><BR/>
+                    <I>FK → TRUCK, EMPLOYEE, COLLECTION_ROUTE</I></TD></TR>
+                </TABLE>
+            </TD></TR>
+            <TR><TD><FONT POINT-SIZE="8" COLOR="#555555"><B>Why 0 needed in our schema:</B><BR/>
+                The "truck × driver × route" fact is reified as COLLECTION_TRIP<BR/>
+                — an entity with three binary FKs (truck_id, driver_id, route_id) —<BR/>
+                NOT a ternary relationship. Reification avoids Step 7.</FONT></TD></TR></TABLE>>];
+        s7_er -> s7_rm [label=<Step 7<BR/>pattern<BR/>(not used)>, color="#5D4037", fontcolor="#5D4037"];
+        }
+    }
+
+    // ============================================================
+    // Final summary strip
+    // ============================================================
+    subgraph cluster_sum {
+        label=<<B>Final tally</B>>;
+        labeljust="l"; style="rounded,filled"; fillcolor="#E8F5E9"; color="#1B5E20"; fontsize=12; margin=15;
+        summary [shape=plaintext, label=<
+            <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="6">
+            <TR>
+                <TD BGCOLOR="#1B5E20"><FONT COLOR="white"><B>Step</B></FONT></TD>
+                <TD BGCOLOR="#1B5E20"><FONT COLOR="white"><B>Construct</B></FONT></TD>
+                <TD BGCOLOR="#1B5E20"><FONT COLOR="white"><B>New relations</B></FONT></TD>
+                <TD BGCOLOR="#1B5E20"><FONT COLOR="white"><B>Running total</B></FONT></TD>
+            </TR>
+            <TR><TD>1</TD><TD ALIGN="LEFT">Strong entities</TD><TD ALIGN="RIGHT"><B>19</B></TD><TD ALIGN="RIGHT">19</TD></TR>
+            <TR><TD>2</TD><TD ALIGN="LEFT">Weak entities</TD><TD ALIGN="RIGHT"><B>4</B></TD><TD ALIGN="RIGHT">23</TD></TR>
+            <TR><TD>3</TD><TD ALIGN="LEFT">1:1 (incl. EER subtypes)</TD><TD ALIGN="RIGHT"><B>2</B></TD><TD ALIGN="RIGHT">25</TD></TR>
+            <TR><TD>4</TD><TD ALIGN="LEFT">1:N (31 FK placements)</TD><TD ALIGN="RIGHT">0</TD><TD ALIGN="RIGHT">25</TD></TR>
+            <TR><TD>5</TD><TD ALIGN="LEFT">M:N (junction tables)</TD><TD ALIGN="RIGHT"><B>3</B></TD><TD ALIGN="RIGHT">28</TD></TR>
+            <TR><TD>6</TD><TD ALIGN="LEFT">Multivalued attributes</TD><TD ALIGN="RIGHT">0</TD><TD ALIGN="RIGHT">28</TD></TR>
+            <TR><TD>7</TD><TD ALIGN="LEFT">N-ary relationships</TD><TD ALIGN="RIGHT">0</TD><TD ALIGN="RIGHT">28</TD></TR>
+            <TR><TD BGCOLOR="#C8E6C9" COLSPAN="2"><B>Total final relations</B></TD><TD BGCOLOR="#C8E6C9" ALIGN="RIGHT" COLSPAN="2"><B>28</B> (matches the catalog and the AFTER Chen ERD)</TD></TR>
+            </TABLE>>];
+    }
+
+    // Invisible vertical chain to stack strips top-to-bottom
+    edge [style=invis, penwidth=0, arrowhead=none, minlen=1];
+    // chain LEFT card -> LEFT card so the strips stack in a single left-aligned column.
+    // Chaining s<i>_rm -> s<i+1>_er makes each strip start under the PREVIOUS strip's right
+    // card, which produces a diagonal staircase and a ~2800pt-wide drawing.
+    s1_er -> s2_er; s2_er -> s3_er; s3_er -> s4_er; s4_er -> s5_er;
+    s5_er -> s6_er; s6_er -> s7_er; s7_er -> summary;
+}

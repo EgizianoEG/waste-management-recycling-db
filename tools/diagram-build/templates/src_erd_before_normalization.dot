@@ -1,0 +1,222 @@
+// "BEFORE normalization" Chen ERD — deliberately denormalized version of our schema
+// Shows what the 28-entity design would look like if we had NOT applied Lecture-6 normalization
+// NOTE: this file is the INPUT to build/beforegen.py, which drops FEE_PAYMENT and NOTIFICATION
+//       (out of scope per SRS.md 1.3) and rewrites the entity count to 19. Do not render it directly;
+//       render build/out_before_full.dot (images) or build/out_before.dot (A3 sheet).
+// Used side-by-side with erd_chen_30_full.dot (the AFTER / 3NF version) to demonstrate the method
+//
+// Violations highlighted in RED (hard 1NF/UNF breaks) and ORANGE (3NF transitive / NULL anomalies)
+// Entity count: 21 (vs 30 in AFTER) — fewer tables but each one anomaly-prone
+
+graph ERD_Chen_30_Before {
+    graph [ layout=neato, overlap=false, splines=true, sep="+12",
+            fontname="Helvetica", labelloc="t",
+            label=<<B>BEFORE normalization — denormalized Chen ERD (21 entities)</B><BR/>
+                   <FONT POINT-SIZE="10" COLOR="#B00020">RED = 1NF/UNF violation (non-atomic, repeating group)</FONT><BR/>
+                   <FONT POINT-SIZE="10" COLOR="#E65100">ORANGE = 3NF violation (transitive FD) or anomaly-prone NULL inheritance</FONT>> ];
+    node [ fontname="Helvetica", fontsize=9 ];
+    edge [ fontname="Helvetica", fontsize=8, color="#555555", len=0.9 ];
+
+    // ========== ENTITY RECTANGLES ==========
+    node [ shape=box, style="filled", fillcolor="#F4F6FA", color="#1F4E79", penwidth=1.5, fontsize=11, width=1.2, height=0.5 ];
+    WASTE_CODE; ZONE; WASTE_STREAM; SMART_BIN; TRUCK; EMPLOYEE;
+    FUEL_LOG; VMO [label="VEHICLE_\nMAINT_ORDER"];
+    COLLECTION_ROUTE [label="COLLECTION_\nROUTE"]; COLLECTION_SCHED [label="COLLECTION_\nSCHEDULE"];
+    COLLECTION_TRIP [label="COLLECTION_\nTRIP"]; RECYCLING_CENTER [label="RECYCLING_\nCENTER"];
+    INTAKE_LOAD; PROCESSING_BATCH [label="PROCESSING_\nBATCH"];
+    CITIZEN; SERVICE_REQUEST [label="SERVICE_\nREQUEST"]; FEE_PAYMENT;
+    ROLE_E [label="ROLE"]; USER_ACCOUNT; AUDIT_LOG; NOTIFICATION;
+
+    // ========== ATTRIBUTE OVALS ==========
+    node [ shape=ellipse, style="", fillcolor="white", color="#444444", penwidth=1.0, peripheries=1, fontsize=8, width=0.55, height=0.3 ];
+
+    // ---------- WASTE_CODE (clean — same as AFTER) ----------
+    wc_id [label=<<U>waste_code_id</U>>]; wc_cd [label=<<U>code</U>>]; wc_hz [label="is_hazardous"];
+    WASTE_CODE -- { wc_id wc_cd wc_hz };
+
+    // ---------- ZONE (clean) ----------
+    z_id [label=<<U>zone_id</U>>]; z_nm [label="name"]; z_dt [label="district"]; z_pp [label="population"];
+    ZONE -- { z_id z_nm z_dt z_pp };
+
+    // ---------- WASTE_STREAM (clean) ----------
+    ws_id [label=<<U>waste_stream_id</U>>]; ws_nm [label="name"]; ws_wc [label="waste_code_id", style=dashed];
+    WASTE_STREAM -- { ws_id ws_nm ws_wc };
+
+    // ---------- SMART_BIN (1NF VIOLATION — readings_json swallows bin_sensor_reading) ----------
+    sb_id [label=<<U>bin_id</U>>]; sb_cd [label=<<U>bin_code</U>>];
+    sb_zn [label="zone_id", style=dashed]; sb_ws [label="waste_stream_id", style=dashed];
+    sb_cp [label="capacity_liters"]; sb_cf [label="current_fill_pct"];
+    sb_rj [label=<<B>readings_json</B>>, fillcolor="#FFCDD2", color="#B00020", style="filled", penwidth=2.0];  // 1NF VIOLATION
+    SMART_BIN -- { sb_id sb_cd sb_zn sb_ws sb_cp sb_cf sb_rj };
+
+    // ---------- TRUCK (1NF VIOLATION — allowed_stream_codes as comma-string) ----------
+    t_id [label=<<U>truck_id</U>>]; t_pl [label=<<U>plate_number</U>>]; t_vn [label=<<U>vin</U>>];
+    t_mp [label="max_payload_kg"]; t_st [label="status"];
+    t_as [label=<<B>allowed_stream_codes</B><BR/>"GEN,REC,ORG"<BR/>(CSV string)>, fillcolor="#FFCDD2", color="#B00020", style="filled", penwidth=2.0];
+    TRUCK -- { t_id t_pl t_vn t_mp t_st t_as };
+
+    // ---------- EMPLOYEE (ORANGE — merged driver + inspector = sparse nullable columns) ----------
+    e_id [label=<<U>employee_id</U>>];
+    e_nm [label="full_name"]; e_ph [label="phone"]; e_rl [label="role_discriminator"]; e_sl [label="salary_egp"];
+    e_dl [label=<<B>license_number</B><BR/>(NULL for 85%)>, fillcolor="#FFE0B2", color="#E65100", style="filled", penwidth=2.0];
+    e_dc [label=<<B>license_class</B><BR/>(NULL for 85%)>, fillcolor="#FFE0B2", color="#E65100", style="filled"];
+    e_de [label=<<B>license_expiry_date</B><BR/>(NULL for 85%)>, fillcolor="#FFE0B2", color="#E65100", style="filled"];
+    e_dh [label=<<B>is_hazmat_certified</B><BR/>(NULL for 85%)>, fillcolor="#FFE0B2", color="#E65100", style="filled"];
+    e_ic [label=<<B>certification_code</B><BR/>(NULL for 95%)>, fillcolor="#FFE0B2", color="#E65100", style="filled"];
+    e_ie [label=<<B>cert_expiry_date</B><BR/>(NULL for 95%)>, fillcolor="#FFE0B2", color="#E65100", style="filled"];
+    EMPLOYEE -- { e_id e_nm e_ph e_rl e_sl e_dl e_dc e_de e_dh e_ic e_ie };
+
+    // ---------- FUEL_LOG (3NF VIOLATION — total_cost_egp plain writable) ----------
+    fl_id [label=<<U>fuel_log_id</U>>]; fl_tk [label="truck_id", style=dashed]; fl_dv [label="driver_id", style=dashed];
+    fl_ld [label="liters_dispensed"]; fl_up [label="unit_price_egp"];
+    fl_tc [label=<<B>total_cost_egp</B><BR/>(plain column,<BR/>can diverge)>, fillcolor="#FFE0B2", color="#E65100", style="filled", penwidth=2.0];
+    FUEL_LOG -- { fl_id fl_tk fl_dv fl_ld fl_up fl_tc };
+
+    // ---------- VEHICLE_MAINTENANCE_ORDER (clean) ----------
+    vmo_id [label=<<U>maintenance_order_id</U>>]; vmo_tk [label="truck_id", style=dashed]; vmo_me [label="mechanic_id", style=dashed];
+    vmo_st [label="status"]; vmo_tc [label="labor_cost_egp"];
+    VMO -- { vmo_id vmo_tk vmo_me vmo_st vmo_tc };
+
+    // ---------- COLLECTION_ROUTE (1NF — bin_ids_sequence as CSV) ----------
+    cr_id [label=<<U>route_id</U>>]; cr_nm [label="route_name"]; cr_zn [label="zone_id", style=dashed];
+    cr_bs [label=<<B>bin_ids_sequence</B><BR/>"12,17,23,41"<BR/>(CSV)>, fillcolor="#FFCDD2", color="#B00020", style="filled", penwidth=2.0];
+    COLLECTION_ROUTE -- { cr_id cr_nm cr_zn cr_bs };
+
+    // ---------- COLLECTION_SCHEDULE (clean) ----------
+    cs_id [label=<<U>schedule_id</U>>]; cs_rt [label="route_id", style=dashed];
+    cs_dw [label="day_of_week"]; cs_ss [label="shift_start"]; cs_fr [label="frequency"];
+    COLLECTION_SCHED -- { cs_id cs_rt cs_dw cs_ss cs_fr };
+
+    // ---------- COLLECTION_TRIP (UNF + 3NF double violation) ----------
+    ct_id [label=<<U>trip_id</U>>]; ct_rt [label="route_id", style=dashed];
+    ct_tk [label="truck_id", style=dashed];
+    ct_tp [label=<<B>truck_plate</B><BR/>(transitive via<BR/>truck_id)>, fillcolor="#FFE0B2", color="#E65100", style="filled", penwidth=2.0];
+    ct_tm [label=<<B>truck_max_payload</B><BR/>(transitive)>, fillcolor="#FFE0B2", color="#E65100", style="filled", penwidth=2.0];
+    ct_dt [label="trip_date"]; ct_st [label="trip_status"];
+    ct_p1 [label=<<B>pickup_1_bin_id</B>>, fillcolor="#FFCDD2", color="#B00020", style="filled"];
+    ct_p2 [label=<<B>pickup_1_weight</B>>, fillcolor="#FFCDD2", color="#B00020", style="filled"];
+    ct_p3 [label=<<B>pickup_2_bin_id</B>>, fillcolor="#FFCDD2", color="#B00020", style="filled"];
+    ct_p4 [label=<<B>pickup_2_weight</B>>, fillcolor="#FFCDD2", color="#B00020", style="filled"];
+    ct_p5 [label=<<B>...up to pickup_20</B>>, fillcolor="#FFCDD2", color="#B00020", style="filled"];
+    COLLECTION_TRIP -- { ct_id ct_rt ct_tk ct_tp ct_tm ct_dt ct_st ct_p1 ct_p2 ct_p3 ct_p4 ct_p5 };
+
+    // ---------- RECYCLING_CENTER (clean) ----------
+    rc_id [label=<<U>center_id</U>>]; rc_nm [label="name"]; rc_zn [label="zone_id", style=dashed];
+    rc_cp [label="daily_capacity_tons"];
+    RECYCLING_CENTER -- { rc_id rc_nm rc_zn rc_cp };
+
+    // ---------- INTAKE_LOAD (3NF — plain derived columns) ----------
+    il_id [label=<<U>intake_load_id</U>>]; il_tp [label="trip_id", style=dashed]; il_ct [label="center_id", style=dashed];
+    il_gw [label="gross_weight_kg"]; il_tw [label="tare_weight_kg"];
+    il_nw [label=<<B>net_weight_kg</B><BR/>(plain, can diverge)>, fillcolor="#FFE0B2", color="#E65100", style="filled", penwidth=2.0];
+    il_rw [label="rejected_weight_kg"];
+    il_aw [label=<<B>accepted_weight_kg</B><BR/>(plain, can diverge)>, fillcolor="#FFE0B2", color="#E65100", style="filled", penwidth=2.0];
+    il_dc [label="inspection_decision"];
+    INTAKE_LOAD -- { il_id il_tp il_ct il_gw il_tw il_nw il_rw il_aw il_dc };
+
+    // ---------- PROCESSING_BATCH (UNF — repeating output columns) ----------
+    pb_id [label=<<U>batch_id</U>>]; pb_ct [label="center_id", style=dashed]; pb_st [label="batch_status"];
+    pb_o1 [label=<<B>output_1_grade</B>>, fillcolor="#FFCDD2", color="#B00020", style="filled"];
+    pb_o2 [label=<<B>output_1_weight</B>>, fillcolor="#FFCDD2", color="#B00020", style="filled"];
+    pb_o3 [label=<<B>output_2_grade</B>>, fillcolor="#FFCDD2", color="#B00020", style="filled"];
+    pb_o4 [label=<<B>output_2_weight</B>>, fillcolor="#FFCDD2", color="#B00020", style="filled"];
+    pb_o5 [label=<<B>...up to output_5</B>>, fillcolor="#FFCDD2", color="#B00020", style="filled"];
+    PROCESSING_BATCH -- { pb_id pb_ct pb_st pb_o1 pb_o2 pb_o3 pb_o4 pb_o5 };
+
+    // ---------- CITIZEN (1NF — phones as CSV) ----------
+    c_id [label=<<U>citizen_id</U>>]; c_nm [label="full_name"];
+    c_ph [label=<<B>phones</B><BR/>"010...,011...,012..."<BR/>(CSV)>, fillcolor="#FFCDD2", color="#B00020", style="filled", penwidth=2.0];
+    c_em [label="email"]; c_ad [label="address"];
+    c_zn [label="zone_id", style=dashed]; c_ua [label="user_account_id", style=dashed];
+    CITIZEN -- { c_id c_nm c_ph c_em c_ad c_zn c_ua };
+
+    // ---------- SERVICE_REQUEST (3NF + data loss — no history table) ----------
+    sr_id [label=<<U>request_id</U>>]; sr_cz [label="citizen_id", style=dashed]; sr_zn [label="zone_id", style=dashed];
+    sr_cg [label="category"]; sr_pr [label="priority"]; sr_sa [label="submitted_at"]; sr_st [label="status"];
+    sr_sd [label=<<B>sla_due_at</B><BR/>(plain, derivable)>, fillcolor="#FFE0B2", color="#E65100", style="filled", penwidth=2.0];
+    sr_ps [label=<<B>previous_status</B><BR/>(only one!<BR/>audit trail lost)>, fillcolor="#FFE0B2", color="#E65100", style="filled", penwidth=2.0];
+    SERVICE_REQUEST -- { sr_id sr_cz sr_zn sr_cg sr_pr sr_sa sr_st sr_sd sr_ps };
+
+    // ---------- FEE_PAYMENT (clean) ----------
+    fp_id [label=<<U>payment_id</U>>]; fp_cz [label="citizen_id", style=dashed];
+    fp_am [label="amount_egp"]; fp_pd [label="payment_date"]; fp_pm [label="payment_method"];
+    FEE_PAYMENT -- { fp_id fp_cz fp_am fp_pd fp_pm };
+
+    // ---------- ROLE (clean) ----------
+    rl_id [label=<<U>role_id</U>>]; rl_cd [label=<<U>role_code</U>>];
+    ROLE_E -- { rl_id rl_cd };
+
+    // ---------- USER_ACCOUNT (ORANGE — otp folded in, loses history) ----------
+    ua_id [label=<<U>user_account_id</U>>]; ua_un [label=<<U>username</U>>];
+    ua_ph [label="password_hash"]; ua_rl [label="role_id", style=dashed];
+    ua_ot [label=<<B>last_otp_hash</B><BR/>(only one!<BR/>history lost)>, fillcolor="#FFE0B2", color="#E65100", style="filled", penwidth=2.0];
+    ua_oe [label=<<B>last_otp_expires</B>>, fillcolor="#FFE0B2", color="#E65100", style="filled"];
+    ua_oa [label=<<B>otp_attempt_count</B>>, fillcolor="#FFE0B2", color="#E65100", style="filled"];
+    USER_ACCOUNT -- { ua_id ua_un ua_ph ua_rl ua_ot ua_oe ua_oa };
+
+    // ---------- AUDIT_LOG (clean) ----------
+    al_id [label=<<U>audit_log_id</U>>]; al_tn [label="table_name"]; al_rk [label="record_pk"]; al_ac [label="action"];
+    AUDIT_LOG -- { al_id al_tn al_rk al_ac };
+
+    // ---------- NOTIFICATION (clean) ----------
+    n_id [label=<<U>notification_id</U>>]; n_ua [label="user_account_id", style=dashed];
+    n_ch [label="channel"]; n_bd [label="body"]; n_ds [label="delivery_status"];
+    NOTIFICATION -- { n_id n_ua n_ch n_bd n_ds };
+
+    // ========== RELATIONSHIPS (diamonds) ==========
+    node [ shape=diamond, style="filled", fillcolor="#FFF2CC", color="#A66F00",
+           penwidth=1.2, peripheries=1, fontsize=9, width=0.9, height=0.5 ];
+
+    R_classifies [label="classifies"];      R_houses [label="houses"];
+    R_contains_bin [label="contains"];      R_served_by_rt [label="served_by"];
+    R_serves_ctr [label="serves"];          R_flows [label="flows_into"];
+    R_routed_by [label="routed_by"];        R_fuel_truck [label="fueled_by"];
+    R_fuel_drv [label="drives_fuel"];       R_svc_truck [label="serviced"];
+    R_svc_mech [label="performs"];          R_scheduled [label="scheduled_as"];
+    R_generates [label="generates"];        R_executed_by [label="executed_by"];
+    R_assigned [label="assigned"];          R_drives [label="drives"];
+    R_delivers [label="delivers"];          R_receives [label="receives"];
+    R_inspects [label="inspects"];          R_runs [label="runs"];
+    R_supervises [label="supervises"];      R_files [label="files"];
+    R_scopes [label="scopes"];              R_assigned_req [label="assigned_req"];
+    R_pays [label="pays"];                  R_held_by [label="held_by"];
+    R_emp_login [label="emp_portal"];       R_cit_login [label="cit_portal"];
+    R_actor_audit [label="actor"];          R_notified [label="notified"];
+
+    // ========== RELATIONSHIP EDGES ==========
+    WASTE_CODE -- R_classifies       [label="1"]; R_classifies -- WASTE_STREAM    [label="N", color="black:black"];
+    ZONE -- R_houses                 [label="1"]; R_houses -- CITIZEN              [label="N", color="black:black"];
+    ZONE -- R_contains_bin           [label="1"]; R_contains_bin -- SMART_BIN      [label="N", color="black:black"];
+    ZONE -- R_served_by_rt           [label="1"]; R_served_by_rt -- COLLECTION_ROUTE[label="N", color="black:black"];
+    ZONE -- R_serves_ctr             [label="1"]; R_serves_ctr -- RECYCLING_CENTER [label="N", color="black:black"];
+    WASTE_STREAM -- R_flows          [label="1"]; R_flows -- SMART_BIN             [label="N", color="black:black"];
+    WASTE_STREAM -- R_routed_by      [label="1"]; R_routed_by -- COLLECTION_ROUTE  [label="N", color="black:black"];
+
+    TRUCK -- R_fuel_truck            [label="1"]; R_fuel_truck -- FUEL_LOG          [label="N", color="black:black"];
+    EMPLOYEE -- R_fuel_drv           [label="1"]; R_fuel_drv -- FUEL_LOG            [label="N", color="black:black"];
+    TRUCK -- R_svc_truck             [label="1"]; R_svc_truck -- VMO                [label="N", color="black:black"];
+    EMPLOYEE -- R_svc_mech           [label="1"]; R_svc_mech -- VMO                 [label="N"];
+
+    COLLECTION_ROUTE -- R_scheduled  [label="1"]; R_scheduled -- COLLECTION_SCHED  [label="N", color="black:black"];
+    COLLECTION_SCHED -- R_generates  [label="1"]; R_generates -- COLLECTION_TRIP   [label="N"];
+    COLLECTION_ROUTE -- R_executed_by[label="1"]; R_executed_by -- COLLECTION_TRIP [label="N", color="black:black"];
+    TRUCK -- R_assigned              [label="1"]; R_assigned -- COLLECTION_TRIP    [label="N", color="black:black"];
+    EMPLOYEE -- R_drives             [label="1"]; R_drives -- COLLECTION_TRIP      [label="N", color="black:black"];
+
+    COLLECTION_TRIP -- R_delivers    [label="1"]; R_delivers -- INTAKE_LOAD         [label="N"];
+    RECYCLING_CENTER -- R_receives   [label="1"]; R_receives -- INTAKE_LOAD         [label="N", color="black:black"];
+    EMPLOYEE -- R_inspects           [label="1"]; R_inspects -- INTAKE_LOAD         [label="N", color="black:black"];
+    RECYCLING_CENTER -- R_runs       [label="1"]; R_runs -- PROCESSING_BATCH        [label="N", color="black:black"];
+    EMPLOYEE -- R_supervises         [label="1"]; R_supervises -- PROCESSING_BATCH  [label="N", color="black:black"];
+
+    CITIZEN -- R_files               [label="1"]; R_files -- SERVICE_REQUEST        [label="N", color="black:black"];
+    ZONE -- R_scopes                 [label="1"]; R_scopes -- SERVICE_REQUEST       [label="N", color="black:black"];
+    EMPLOYEE -- R_assigned_req       [label="1"]; R_assigned_req -- SERVICE_REQUEST [label="N"];
+    CITIZEN -- R_pays                [label="1"]; R_pays -- FEE_PAYMENT             [label="N", color="black:black"];
+
+    ROLE_E -- R_held_by              [label="1"]; R_held_by -- USER_ACCOUNT         [label="N", color="black:black"];
+    USER_ACCOUNT -- R_emp_login      [label="0..1"]; R_emp_login -- EMPLOYEE        [label="0..1"];
+    USER_ACCOUNT -- R_cit_login      [label="0..1"]; R_cit_login -- CITIZEN         [label="0..1"];
+    USER_ACCOUNT -- R_actor_audit    [label="1"]; R_actor_audit -- AUDIT_LOG        [label="N"];
+    USER_ACCOUNT -- R_notified       [label="1"]; R_notified -- NOTIFICATION        [label="N"];
+}
