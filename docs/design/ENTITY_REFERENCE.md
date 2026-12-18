@@ -123,7 +123,7 @@ Converts bin volume to an expected weight. Nullable because it is not known for 
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `waste_code_id` | `waste_code` | NOT NULL | NO ACTION (default) | ordinary reference |
 
 ### Relationships
@@ -244,7 +244,7 @@ Distinct from `reading_at`. A sensor buffers when the network is down, so a read
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `bin_id` | `smart_bin` | NOT NULL | NO ACTION | identifying — part of the composite PK |
 
 ### Relationships
@@ -361,7 +361,7 @@ Both nullable — field staff may have neither on file.
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `user_account_id` | `user_account` | NULL | NO ACTION (default) | ordinary reference |
 
 ### Relationships
@@ -411,7 +411,7 @@ Partial — a request is unassigned when first filed. Targets `employee`, not a 
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `employee_id` | `employee` | NOT NULL | CASCADE | identifying — part of the composite PK |
 
 ### Relationships
@@ -674,7 +674,7 @@ A schedule is superseded rather than deleted, so history stays reconstructable. 
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `route_id` | `collection_route` | NOT NULL | NO ACTION (default) | ordinary reference |
 
 ### Relationships
@@ -814,7 +814,7 @@ The four types are FR-14's. `max_contamination_pct` is **per centre**, not a glo
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `zone_id` | `zone` | NOT NULL | NO ACTION (default) | ordinary reference |
 
 ### Relationships
@@ -960,7 +960,7 @@ Partial on **both** sides: `batch_id` is nullable because FR-15 leaves a fully r
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `batch_id` | `processing_batch` | NOT NULL | NO ACTION | identifying — part of the composite PK |
 
 ### Relationships
@@ -1190,7 +1190,7 @@ Nullable until first sign-in.
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `role_id` | `role` | NOT NULL | NO ACTION (default) | ordinary reference |
 
 ### Relationships
@@ -1244,7 +1244,7 @@ FR-23: 5-minute TTL, maximum 5 attempts, single use. `consumed_at` NULL means un
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `user_account_id` | `user_account` | NOT NULL | CASCADE | identifying — part of the composite PK |
 
 ### Relationships
@@ -1282,7 +1282,7 @@ Append-only; never updated.
 ### Foreign keys on this table
 
 | Column | References | Null? | On delete | Role |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | `user_account_id` | `user_account` | NULL | NO ACTION (default) | ordinary reference |
 
 ### Relationships

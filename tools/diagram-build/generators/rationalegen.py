@@ -649,7 +649,7 @@ def main():
     for m in sorted(mods):
         label = MODULE[mods[m][0][1]][1]
         L.append("**%s — %s:** %s" % (m, label, ' · '.join('[%d. `%s`](#%d-%s)' %
-                 (i, e, i, e.replace('_', '-')) for i, e in mods[m])))
+                 (i, e, i, e) for i, e in mods[m])))
         L.append("")
     L.append("---")
     L.append("")
@@ -690,7 +690,7 @@ def main():
             L.append('### Foreign keys on this table')
             L.append('')
             L.append('| Column | References | Null? | On delete | Role |')
-            L.append('|---|---|---|---|---|')
+            L.append('| --- | --- | --- | --- | --- |')
             for n, tgt, nul, act, ispk in fks:
                 role = 'identifying — part of the composite PK' if ispk else 'ordinary reference'
                 L.append('| `%s` | `%s` | %s | %s | %s |' % (n, tgt, nul, act, role))
