@@ -1,9 +1,10 @@
 # Waste Management & Recycling System
 
-**Course:** Database Systems (`CNC314`) — Mini-Project (Fall 2026)  
-**Assigned Project:** #6 — Waste Management & Recycling System  
-**Deadline:** **Tuesday, December 22, 2026** — Lab Discussion Day (Week 14)  
-**Status:**Initial Analysis
+**Course:** Database Systems (`CNC314`), ~~Mini~~-Project (Fall 2026)
+**Assigned Project:** #6 — Waste Management & Recycling System
+**Tech Stack:** Microsoft SQL Server | Python (`FastAPI` + `pyodbc`) | React + Vite
+**Deadline:** **Tuesday, December 22, 2026** (Lab Discussion Day, Week 14)
+**Status:** Pending DDL & Beginning of Database Implementation
 
 ---
 
@@ -15,13 +16,13 @@ A relational database platform for managing municipal waste collection, recyclin
 
 ## Team Roster
 
-| Role | Student Name | Student ID | Section / Lab |
-| :--- | :--- | :--- | :--- |
-| **Team Leader** | _TBD_ | _TBD_ | _TBD_ |
-| Member 2 | _TBD_ | _TBD_ | _TBD_ |
-| Member 3 | _TBD_ | _TBD_ | _TBD_ |
-| Member 4 | _TBD_ | _TBD_ | _TBD_ |
-| Member 5 | _TBD_ | _TBD_ | _TBD_ |
+| Role | Name | Primary Deliverables |
+| :--- | :--- | :--- |
+| **Backend & Team Lead** | Abdulrahman Salem (@EgizianoEG) | `SRS.md`, `ARCHITECTURE.md`, `CODE_STYLE.md`, FastAPI + `pyodbc` backend, repo coordination |
+| **ERD & Data Dictionary Lead** | Mohammed AbdElhakim (@Mohammed14906) | Initial & 3NF A3 ERD (`R#2`), Relational Schema Mapping, 1NF–3NF Normalization, Data Dictionary (`R#3`) |
+| **SQL Server DBA & Security Lead** | Mohamad Boshra (@Muhammad0015) | SQL Server DDL (`01_ddl`), constraints, 8 Views, 4 Synonyms, DB User Control (`#Bonus`), Seed Data |
+| **Frontend Web GUI Lead** | Mohammed Ahmed (@El-Som3aa159) | React + Vite Web GUI (`#Bonus` CRUD forms, OTP login, KPI dashboard) |
+| **Queries, RA & Optimization Lead** | Omar Ayman (@omaraymanelsayed1-lgtm) | `RPT-01..10` Relational Algebra, DQL `SELECT` queries & outputs (`R#4`), Elmasri Ch. 18–19 indexes & plans |
 
 ---
 
@@ -39,7 +40,7 @@ A relational database platform for managing municipal waste collection, recyclin
 
 ### Core Requirements
 
-- [ ] **R#1:** Business & System Requirements Specification + Stakeholders
+- [x] **R#1:** Business & System Requirements Specification + Stakeholders (`SRS.md`)
 - [ ] **R#2:** Entity-Relationship Diagram (ERD) — A3 hard copy
 - [ ] **R#3:** Relational Database Schema + Full Data Dictionary
 - [ ] **R#4:** DQL Analytical Reports (`SELECT` queries, output screenshots, Relational Algebra; covering Aggregates, Set Operators, Conditions, Joins)
