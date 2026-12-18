@@ -1,9 +1,9 @@
 # ER → Relational Mapping: 28-Entity Schema
 
-**Project:** Waste Management & Recycling System (E-JUST CNC 314 · Fall 2026)
-**Source:** `../erd/svg/08_erd_full_poster.svg` (the AFTER / 3NF ERD) + `12_entity_catalog_28.md`
-**Rationale for every decision below:** `DESIGN_RATIONALE.md`
-**Algorithm:** Elmasri & Navathe *Fundamentals of Database Systems* Ch. 9 (7-step ER→Relational mapping, as presented in Lecture 5)
+**Project:** Waste Management & Recycling System (E-JUST CNC 314 · Fall 2026)  
+**Source:** `../erd/svg/08_erd_full_poster.svg` (the AFTER / 3NF ERD) + `12_entity_catalog_28.md`  
+**Rationale for every decision below:** `DESIGN_RATIONALE.md`  
+**Algorithm:** Elmasri & Navathe *Fundamentals of Database Systems* Ch. 9 (7-step ER→Relational mapping, as presented in Lecture 5)  
 **Target normal form:** 3NF (proof in `10_normalization_proof_28.md`)
 
 ---

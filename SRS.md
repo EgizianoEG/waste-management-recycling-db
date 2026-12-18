@@ -1,10 +1,10 @@
 # Software Requirements Specification (SRS)
 
-**Project:** Waste Management & Recycling System
-**Course:** Database Systems (`CNC314`), Fall 2026 Mini-Project
-**Deliverable:** R#1 (Business & System Requirements Specification)
-**Target Entity Count:** 28 Entities (24 Domain, 4 System; 25 entity boxes + 3 M:N relationship diamonds in Chen notation)
-**Target Stack:** Microsoft SQL Server, Python (FastAPI + `pyodbc`), React + Vite
+**Project:** Waste Management & Recycling System  
+**Course:** Database Systems (`CNC314`), Fall 2026 Mini-Project  
+**Deliverable:** R#1 (Business & System Requirements Specification)  
+**Target Entity Count:** 28 Entities (24 Domain, 4 System; 25 entity boxes + 3 M:N relationship diamonds in Chen notation)  
+**Target Stack:** Microsoft SQL Server, Python (FastAPI + `pyodbc`), React + Vite  
 **Deadline:** Tuesday, December 22, 2026 (Lab Discussion Day, Week 14)
 
 ---

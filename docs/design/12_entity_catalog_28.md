@@ -1,7 +1,7 @@
 # 12: Entity Catalog (28 Entities, Industry-Standard Attributes)
 
-**Design-lifecycle step 2 → 4 bridge:** the frozen entity and attribute contract for R#2 (ERD) and R#3 (schema + dictionary).
-**Target DBMS:** Microsoft SQL Server (per team decision, 2026-12-16).
+**Design-lifecycle step 2 → 4 bridge:** the frozen entity and attribute contract for R#2 (ERD) and R#3 (schema + dictionary).  
+**Target DBMS:** Microsoft SQL Server (per team decision, 2026-12-16).  
 **Scope:** 28 entities = the audited 25-entity baseline (`SRS.md` §8) + 3 additions.
 
 **Why only 3 additions, and why these 3:** every entity must trace to the project spec or to the reference SRS:
@@ -12,7 +12,7 @@
 | `fuel_log` | Spec #6 *"collection efficiency"* reporting (fuel per route/tonne is the standard efficiency denominator) |
 | `vehicle_maintenance_order` | SRS FR-06 already blocks a truck moving to `MAINTENANCE` while on an `IN_PROGRESS` trip; that rule presupposes maintenance records |
 
-**Deliberately NOT added:** `fee_payment` and `notification` were dropped on 2026-12-17. `SRS.md` §1.3 lists *"Billing and payment processing"* and *"External SMS or email gateways"* as **explicit out-of-scope boundaries**, and neither appears in the spec's project-#6 description. Adding them contradicted the reference.
+**Deliberately NOT added:** `fee_payment` and `notification` were dropped on 2026-12-17. `SRS.md` §1.3 lists *"Billing and payment processing"* and *"External SMS or email gateways"* as **explicit out-of-scope boundaries**, and neither appears in the spec's project-#6 description. Adding them contradicted the reference.  
 **Conventions:** `snake_case` tables, singular names, `<entity>_id` surrogate PKs, explicit constraint prefixes (`pk_`, `fk_`, `uq_`, `ck_`), per `CODE_STYLE.md`.
 
 ---

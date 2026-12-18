@@ -1,8 +1,8 @@
 # Business & System Requirements Specification (Initial Draft)
 
-> **Status:** Baseline Complete (R#1 & R#2 Complete; R#3 DDL Pending)
-> **Project:** #6: Waste Management & Recycling System
-> **Course:** CNC314 Database Systems Course; Mini-Project (Fall 2026)
+> **Status:** Baseline Complete (R#1 & R#2 Complete; R#3 DDL Pending)  
+> **Project:** #6: Waste Management & Recycling System  
+> **Course:** CNC314 Database Systems Course; Mini-Project (Fall 2026)  
 > **Source Specification:** [Mini- Project Specs 2026.pdf](./Mini-%20Project%20Specs%202026.pdf)
 
 ---

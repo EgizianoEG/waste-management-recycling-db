@@ -1,8 +1,8 @@
 # Scope Comparison: 25-Entity vs. 72-Entity Research Models
 
-> **Project:** Waste Management & Recycling System
-> **Course:** CNC314 Database Systems, Mini-Project (Fall 2026)
-> **Purpose:** Document the scope boundary chosen for the database design, the risks avoided, and the limitations of the 25-entity model compared to the 72-entity model.
+> **Project:** Waste Management & Recycling System  
+> **Course:** CNC314 Database Systems, Mini-Project (Fall 2026)  
+> **Purpose:** Document the scope boundary chosen for the database design, the risks avoided, and the limitations of the 25-entity model compared to the 72-entity model.  
 > **Reference Documents:**
 > - [Mini- Project Specs 2026.pdf](./Mini-%20Project%20Specs%202026.pdf)
 > - [SRS.md](../SRS.md)

@@ -1,9 +1,9 @@
 # Normalization Proof: 28-Entity Schema (1NF · 2NF · 3NF)
 
-**Project:** Waste Management & Recycling System (E-JUST CNC 314 · Fall 2026)
-**Scope:** All 28 entities in `12_entity_catalog_28.md`
-**Target normal form:** 3NF (per Lecture 6; BCNF and higher explicitly out of scope)
-**Rationale for every decision below:** `DESIGN_RATIONALE.md`
+**Project:** Waste Management & Recycling System (E-JUST CNC 314 · Fall 2026)  
+**Scope:** All 28 entities in `12_entity_catalog_28.md`  
+**Target normal form:** 3NF (per Lecture 6; BCNF and higher explicitly out of scope)  
+**Rationale for every decision below:** `DESIGN_RATIONALE.md`  
 **Companion visualizations:** `../erd/svg/10_normalization_fixes_1to7.svg` & `11_normalization_fixes_8to14.svg` (the 14 BEFORE→AFTER strips of §7.1, also combined in `../erd/png/3_normalization_all_14_fixes.png`) and `../erd/svg/12_normalization_method.svg` (the UNF→1NF→2NF→3NF walkthrough)
 
 ---

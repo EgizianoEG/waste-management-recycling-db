@@ -1,9 +1,9 @@
 # Waste Management & Recycling System
 
-**Course:** Database Systems (`CNC314`), ~~Mini~~-Project (Fall 2026)
-**Assigned Project:** #6: Waste Management & Recycling System
-**Tech Stack:** Microsoft SQL Server | Python (`FastAPI` + `pyodbc`) | React + Vite
-**Deadline:** **Tuesday, December 22, 2026** (Lab Discussion Day, Week 14)
+**Course:** Database Systems (`CNC314`), ~~Mini~~-Project (Fall 2026)  
+**Assigned Project:** #6: Waste Management & Recycling System  
+**Tech Stack:** Microsoft SQL Server | Python (`FastAPI` + `pyodbc`) | React + Vite  
+**Deadline:** **Tuesday, December 22, 2026** (Lab Discussion Day, Week 14)  
 **Status:** Pending DDL & Beginning of Database Implementation
 
 ---

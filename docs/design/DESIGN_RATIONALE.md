@@ -1,8 +1,8 @@
 # Design Rationale: How Each Step Was Made, and Why
 
-**Project:** Waste Management & Recycling System (E-JUST CNC 314, Fall 2026, project #6)
+**Project:** Waste Management & Recycling System (E-JUST CNC 314, Fall 2026, project #6)  
 **Covers:** the conceptual design (ERD), the ER→Relational mapping, the relational schema, and
-normalization (the four things graded on reasoning rather than output).
+normalization (the four things graded on reasoning rather than output).  
 **Written:** 2026-12-18, against the 28-entity design.
 
 This is the *why* document. The *what* lives elsewhere:
