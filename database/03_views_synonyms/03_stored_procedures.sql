@@ -1,8 +1,16 @@
 -- =============================================================================
 -- 03_stored_procedures.sql
 -- Waste Management & Recycling System (CNC314, Fall 2026)
--- On-demand maintenance stored procedures (SRS.md FR-04 and FR-21).
--- Note: Do NOT include USE <database_name>; statements (Azure SQL portability).
+--
+-- On-demand maintenance stored procedures (sp_*) for SRS.md FR-04 and FR-21.
+--
+-- T-SQL notes (for developers coming from MySQL):
+--   - SET NOCOUNT ON suppresses "(N rows affected)" network messages for pyodbc.
+--   - DECLARE @var TABLE (...): In-memory table variable capturing changed rows.
+--   - OUTPUT deleted/inserted.* INTO @tbl: Atomically captures modified rows from
+--     UPDATE in a single pass (no direct MySQL equivalent).
+--   - BEGIN TRY ... BEGIN CATCH / THROW: Equivalent to MySQL SIGNAL + HANDLER.
+--   - Do NOT include USE <database_name>; statements (Azure SQL portability).
 -- =============================================================================
 
 -- 1. dbo.sp_flag_offline_bins (FR-04)

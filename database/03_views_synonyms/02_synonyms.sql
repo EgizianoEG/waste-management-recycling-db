@@ -1,8 +1,17 @@
 -- =============================================================================
 -- 02_synonyms.sql
 -- Waste Management & Recycling System (CNC314, Fall 2026)
--- Creates 4 governed synonyms in rpt and ops schemas (per SRS.md §3.2).
--- Note: Do NOT include USE <database_name>; statements (Azure SQL portability).
+--
+-- Creates 4 governed synonyms (syn_*) in the rpt (Reporting) and ops (Operations)
+-- schemas per SRS.md §3.2.
+--
+-- T-SQL notes (for developers coming from MySQL):
+--   - A SQL Server SYNONYM is a schema-scoped alias pointing to another object
+--     (no direct MySQL equivalent). It decouples reporting/operational consumers
+--     from internal dbo view names while keeping dbo ownership chaining intact.
+--   - SQL Server does not support CREATE OR ALTER SYNONYM, so each synonym uses
+--     DROP SYNONYM IF EXISTS followed by CREATE SYNONYM.
+--   - Do NOT include USE <database_name>; statements (Azure SQL portability).
 -- =============================================================================
 
 -- Reporting synonyms (rpt schema)

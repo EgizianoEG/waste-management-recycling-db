@@ -1,10 +1,19 @@
 -- =============================================================================
 -- 04_triggers.sql
 -- Waste Management & Recycling System (CNC314, Fall 2026)
--- Set-based AFTER triggers (safe for multi-row inserted/deleted sets).
--- Note: On tables with AFTER triggers (intake_load, service_request), backend
--- pyodbc INSERTs must use SCOPE_IDENTITY() instead of OUTPUT INSERTED.
--- Note: Do NOT include USE <database_name>; statements (Azure SQL portability).
+--
+-- Set-based AFTER triggers (trg_*) enforcing audit logging, snapshot sync, and
+-- cross-table business rules.
+--
+-- T-SQL notes (for developers coming from MySQL):
+--   - Unlike MySQL's FOR EACH ROW triggers (NEW / OLD), SQL Server triggers fire
+--     once per DML statement and expose multi-row virtual tables: inserted (new
+--     rows) and deleted (old rows). All logic below is written set-based.
+--   - FOR JSON PATH, WITHOUT_ARRAY_WRAPPER serializes row snapshots to JSON.
+--   - Backend pyodbc note: on tables with AFTER triggers (intake_load,
+--     service_request), use SELECT CAST(SCOPE_IDENTITY() AS INT) after INSERT
+--     instead of OUTPUT INSERTED.
+--   - Do NOT include USE <database_name>; statements (Azure SQL portability).
 -- =============================================================================
 
 -- 1. dbo.trg_intake_load_audit_sync (AFTER INSERT, UPDATE on dbo.intake_load)

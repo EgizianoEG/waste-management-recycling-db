@@ -1,8 +1,17 @@
 -- =============================================================================
 -- 02_create_users_and_roles.sql
 -- Waste Management & Recycling System (CNC314, Fall 2026)
--- Database-level CREATE USER, 6 custom CREATE ROLE definitions, GRANT, DENY,
--- and UNMASK permissions per SRS.md §3.1, §5 BR-08, and ARCHITECTURE.md §2.3.
+--
+-- Database-level CREATE USER, 6 custom CREATE ROLE definitions (db_role_*),
+-- GRANT, DENY, and UNMASK permissions per SRS.md §3.1, §5 BR-08, and
+-- ARCHITECTURE.md §2.3.
+--
+-- T-SQL notes (for developers coming from MySQL):
+--   - DENY explicitly overrides any GRANT (even via role membership).
+--   - GRANT UNMASK lifts Dynamic Data Masking (MASKED WITH) for privileged roles.
+--   - Schema permissions: SCHEMA::dbo (base tables/views), SCHEMA::rpt (reporting
+--     synonyms), SCHEMA::ops (operational synonyms).
+--
 -- Run inside the target application database after 01_create_logins.sql.
 -- Note: Do NOT include USE <database_name>; statements (Azure SQL portability).
 -- =============================================================================

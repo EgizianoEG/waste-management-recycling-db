@@ -1,10 +1,19 @@
 -- =============================================================================
 -- 01_seed_sample_data.sql
 -- Waste Management & Recycling System (CNC314, Fall 2026)
+--
 -- Realistic, FK-consistent sample data for all 28 tables in Alexandria, Egypt.
--- Includes the reserved sentinel row citizen_id = 0 via IDENTITY_INSERT for
--- anonymous/dispatched citizen reports.
--- Run after 01_ddl and 02_constraints_indexes, before 03_views_synonyms triggers.
+-- Includes the reserved sentinel row citizen_id = 0 via SET IDENTITY_INSERT ON
+-- (SQL Server blocks explicit inserts into IDENTITY columns unless enabled)
+-- for anonymous/dispatched citizen reports (SRS BR-08).
+--
+-- Execution order note:
+--   Recommended: run after 01_ddl and 02_constraints_indexes, and BEFORE
+--   03_views_synonyms/04_triggers.sql so section 28's curated audit_log rows
+--   are not duplicated by AFTER triggers. (Running in strict numerical order
+--   01 -> 05 also succeeds without errors, but triggers will append extra
+--   NULL-actor audit_log rows for seeded intake_load and service_request rows.)
+--
 -- Note: Do NOT include USE <database_name>; statements (Azure SQL portability).
 -- =============================================================================
 

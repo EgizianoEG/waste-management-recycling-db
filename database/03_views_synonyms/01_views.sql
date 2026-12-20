@@ -1,9 +1,17 @@
 -- =============================================================================
 -- 01_views.sql
 -- Waste Management & Recycling System (CNC314, Fall 2026)
--- Creates all 8 governed views in dbo (sharing dbo ownership enables ownership
--- chaining so restricted DB roles read views without base-table SELECT).
--- Note: Do NOT include USE <database_name>; statements (Azure SQL portability).
+--
+-- Creates all 8 governed views (vw_*) in the dbo (Database Owner) schema.
+--
+-- Design & T-SQL notes (for developers coming from MySQL):
+--   - Why dbo instead of rpt/ops? Sharing the dbo owner with the base tables
+--     enables SQL Server ownership chaining: restricted DB roles can SELECT from
+--     a view without holding direct SELECT permissions on underlying base tables.
+--   - CREATE OR ALTER VIEW: SQL Server equivalent of MySQL's CREATE OR REPLACE VIEW.
+--   - STRING_AGG(...) WITHIN GROUP (ORDER BY ...): Equivalent to MySQL GROUP_CONCAT.
+--   - NULLIF(denominator, 0): Guards every KPI ratio against division by zero.
+--   - Do NOT include USE <database_name>; statements (Azure SQL portability).
 -- =============================================================================
 
 -- 1. dbo.vw_active_smart_bins
