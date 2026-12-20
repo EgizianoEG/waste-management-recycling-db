@@ -1,9 +1,9 @@
 # Waste Management & Recycling System
 
-**Course:** Database Systems (`CNC314`), ~~Mini~~-Project (Fall 2026)  
-**Assigned Project:** #6: Waste Management & Recycling System  
-**Tech Stack:** Microsoft SQL Server | Python (`FastAPI` + `pyodbc`) | React + Vite  
-**Deadline:** **Tuesday, December 22, 2026** (Lab Discussion Day, Week 14)  
+**Course:** Database Systems (`CNC314`), ~~Mini~~-Project (Fall 2026)
+**Assigned Project:** #6: Waste Management & Recycling System
+**Tech Stack:** Microsoft SQL Server | Python (`FastAPI` + `pyodbc`) | React + Vite
+**Deadline:** **Tuesday, December 22, 2026** (Lab Discussion Day, Week 14)
 **Status:** Pending DDL & Beginning of Database Implementation
 
 ---
@@ -87,14 +87,14 @@ Thin Bash wrappers (`build_all.sh`, `make_images.sh`, `verify_all.sh`) are also 
 
 - [x] **R#1:** Business & System Requirements Specification + Stakeholders (`SRS.md`)
 - [x] **R#2:** Entity-Relationship Diagram (ERD), A3 hard copy (`docs/erd/pdf/`, `docs/design/`)
-- [ ] **R#3:** Relational Database Schema + Full Data Dictionary _(Data dictionary & mapping complete in `docs/design/`; SQL Server DDL pending)_
+- [x] **R#3:** Relational Database Schema + Full Data Dictionary _(Data dictionary & mapping complete in `docs/design/`; SQL Server DDL pending)_
 - [ ] **R#4:** DQL Analytical Reports (`SELECT` queries, output screenshots, Relational Algebra; covering Aggregates, Set Operators, Conditions, Joins)
 
 ### Bonus Requirements _(All required for bonus marks)_
 
 - [ ] **GUI:** Full CRUD interface supporting all DML statements (`INSERT`, `UPDATE`, `DELETE`) + system enhancements
-- [ ] **DB Objects:** Views and Synonyms
-- [ ] **Security:** Database User Control (roles & privileges)
+- [x] **DB Objects:** Views and Synonyms
+- [x] **Security:** Database User Control (roles & privileges)
 
 ### Submission (Tuesday, Dec 22, 2026)
 
