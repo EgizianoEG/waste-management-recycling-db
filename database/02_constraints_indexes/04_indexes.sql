@@ -1,10 +1,22 @@
 -- =============================================================================
 -- 04_indexes.sql
 -- Waste Management & Recycling System (CNC314, Fall 2026)
--- Creates filtered unique indexes (soft-deleted masters & nullable 1:1 links),
--- the plain non-unique spatial index on smart_bin(location_lat, location_lng),
--- and non-clustered B+-tree covering indexes for operational & reporting paths.
--- Note: Do NOT include USE <database_name>; statements (Azure SQL portability).
+--
+-- Creates:
+--   1. Filtered unique indexes (uq_<table>_<col>) for soft-deleted master tables
+--      and nullable 1:1 foreign keys (SRS BR-04).
+--   2. A plain non-unique spatial index on smart_bin(location_lat, location_lng)
+--      so co-located bins of different waste streams can share GPS coordinates.
+--   3. Non-clustered B+-tree covering indexes (ix_<table>_<cols>) for Elmasri
+--      Ch. 18 operational and reporting access paths.
+--
+-- T-SQL notes (for developers coming from MySQL):
+--   - WHERE deleted_at IS NULL / WHERE col IS NOT NULL: Filtered (partial)
+--     index. Required in SQL Server because plain UNIQUE constraints treat two
+--     NULLs as equal (unlike MySQL) and cannot ignore soft-deleted rows.
+--   - INCLUDE (...): Adds non-key columns to index leaf pages so SELECT queries
+--     are satisfied directly from the index (covering index) without key lookups.
+--   - Do NOT include USE <database_name>; statements (Azure SQL portability).
 -- =============================================================================
 
 -- =============================================================================

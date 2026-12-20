@@ -1,7 +1,18 @@
 -- =============================================================================
 -- 03_check_constraints.sql
 -- Waste Management & Recycling System (CNC314, Fall 2026)
--- Adds all domain, enumeration, numeric range, and date-order CHECK constraints.
+--
+-- Adds all domain, enumeration, numeric range, and date-order CHECK constraints
+-- (per SRS BR-02: simple enumerations use CHECK constraints rather than trivial
+-- lookup tables).
+--
+-- Naming prefix legend (ck_ = CHECK constraint):
+--   Most constraints use ck_<table>_<rule>. A few long table names use short
+--   prefixes: ck_wo_ (vehicle_maintenance_order / work order), ck_sched_
+--   (collection_schedule), ck_pmo_ (processed_material_output), and ck_sr_
+--   (service_request).
+--
+-- T-SQL note: N'...' denotes Unicode NVARCHAR string literals.
 -- Note: Do NOT include USE <database_name>; statements (Azure SQL portability).
 -- =============================================================================
 
@@ -23,6 +34,7 @@ ALTER TABLE dbo.waste_stream
             CHECK (bulk_density_kg_m3 IS NULL OR bulk_density_kg_m3 > 0);
 GO
 
+-- Ultrasonic sensor sits in the lid: >= 3 cm blind zone; empty depth > full depth
 ALTER TABLE dbo.smart_bin
     ADD CONSTRAINT ck_smart_bin_lat
             CHECK (location_lat BETWEEN -90.000000 AND 90.000000),
@@ -73,6 +85,7 @@ ALTER TABLE dbo.employee
             CHECK (salary_egp IS NULL OR salary_egp > 0);
 GO
 
+-- Egyptian commercial driver license tiers: PROF_1 (Class 1) .. PROF_3 (Class 3)
 ALTER TABLE dbo.driver
     ADD CONSTRAINT ck_driver_license_class
             CHECK (license_class IN (N'PROF_1', N'PROF_2', N'PROF_3'));
@@ -114,6 +127,7 @@ ALTER TABLE dbo.collection_route
             CHECK (estimated_duration_min IS NULL OR estimated_duration_min > 0);
 GO
 
+-- arm_side: 'L' (Left) or 'R' (Right) curb side for side-loader collection arms
 ALTER TABLE dbo.route_bin_stop
     ADD CONSTRAINT ck_route_bin_stop_seq_positive
             CHECK (stop_sequence > 0),
@@ -123,6 +137,7 @@ ALTER TABLE dbo.route_bin_stop
             CHECK (arm_side IN ('L', 'R'));
 GO
 
+-- day_of_week: 1..7 (ISO-style day numbering); shift_end must follow shift_start
 ALTER TABLE dbo.collection_schedule
     ADD CONSTRAINT ck_sched_day_of_week
             CHECK (day_of_week BETWEEN 1 AND 7),
@@ -143,6 +158,7 @@ ALTER TABLE dbo.collection_trip
             CHECK (total_collected_kg IS NULL OR total_collected_kg >= 0);
 GO
 
+-- Exception outcomes (BLOCKED, NOT_OUT, MISSED) require non-empty reason + proof photo
 ALTER TABLE dbo.trip_bin_pickup
     ADD CONSTRAINT ck_trip_bin_pickup_seq_positive
             CHECK (pickup_sequence > 0),
@@ -177,6 +193,7 @@ ALTER TABLE dbo.recycling_center
             CHECK (max_contamination_pct BETWEEN 0.00 AND 100.00);
 GO
 
+-- Weighbridge mass-balance guards (SRS FR-15): gross > tare >= 0; 0 <= rejected <= net
 ALTER TABLE dbo.intake_load
     ADD CONSTRAINT ck_intake_gross_positive
             CHECK (gross_weight_kg > 0),
@@ -216,6 +233,7 @@ GO
 -- M5: Citizens & Service Requests
 -- =============================================================================
 
+-- SRS FR-18/FR-19/FR-20: valid categories/priorities/statuses; no self-duplicate link; CSAT 1..5
 ALTER TABLE dbo.service_request
     ADD CONSTRAINT ck_sr_category
             CHECK (category IN (N'MISSED_PICKUP', N'OVERFLOW', N'DAMAGED_BIN', N'ILLEGAL_DUMP', N'BULKY_PICKUP', N'OTHER')),

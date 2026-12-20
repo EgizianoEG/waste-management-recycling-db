@@ -1,14 +1,25 @@
 -- =============================================================================
 -- 02_foreign_keys.sql
 -- Waste Management & Recycling System (CNC314, Fall 2026)
--- Adds all 45 Foreign Key constraints with exact referential actions.
+--
+-- Adds all 45 Foreign Key constraints (fk_<child>_<parent>) with explicit
+-- referential actions per SRS BR-07.
+--
+-- T-SQL notes (for developers coming from MySQL):
+--   - SQL Server has no RESTRICT keyword; ON DELETE NO ACTION is the equivalent
+--     enforcement (blocks parent deletion if dependent rows exist).
+--   - SQL Server strictly rejects multiple or cyclic ON DELETE CASCADE paths
+--     between two tables. Keeping historical/log tables on NO ACTION protects
+--     immutable history and guarantees a cycle-free cascade graph.
+--
 -- Cascade-path audit:
 --   - ON DELETE CASCADE (7 FKs): truck_stream_compatibility (2), driver (1),
 --     facility_inspector (1), route_bin_stop (2), otp_verification (1).
---   - ON DELETE SET NULL (1 FK): service_request.bin_id.
+--   - ON DELETE SET NULL (1 FK): service_request.bin_id (optional bin reference).
 --   - ON DELETE NO ACTION (37 FKs): all history/weak logs, self-ref, & parents.
 --   - ON UPDATE NO ACTION on all 45 FKs.
 --   -> Zero multiple cascade paths and zero cyclic cascade paths in SQL Server.
+--
 -- Note: Do NOT include USE <database_name>; statements (Azure SQL portability).
 -- =============================================================================
 

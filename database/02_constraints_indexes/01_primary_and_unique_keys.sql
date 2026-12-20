@@ -1,9 +1,19 @@
 -- =============================================================================
 -- 01_primary_and_unique_keys.sql
 -- Waste Management & Recycling System (CNC314, Fall 2026)
--- Adds all 28 Primary Keys and plain UNIQUE constraints (for tables without
--- soft-delete deleted_at). Filtered unique indexes live in 04_indexes.sql.
--- Note: Do NOT include USE <database_name>; statements (Azure SQL portability).
+--
+-- Adds all 28 Primary Keys (pk_<table>) and plain UNIQUE constraints
+-- (uq_<table>_<column>) for tables that do NOT use soft deletes (deleted_at).
+--
+-- T-SQL notes (for developers coming from MySQL):
+--   - PRIMARY KEY CLUSTERED defines the physical B+-tree row order of the table
+--     (similar to InnoDB's clustered primary key).
+--   - Why are other unique keys in 04_indexes.sql instead of here?
+--     In MySQL, a plain UNIQUE index allows multiple NULL values. In SQL Server,
+--     a plain UNIQUE constraint treats two NULLs as duplicates and cannot filter
+--     out soft-deleted rows (deleted_at IS NOT NULL). Filtered unique indexes in
+--     04_indexes.sql solve both cases cleanly (SRS BR-04).
+--   - Do NOT include USE <database_name>; statements (Azure SQL portability).
 -- =============================================================================
 
 -- M1: Geography & Smart Bins
