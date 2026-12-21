@@ -3,6 +3,8 @@
 -- Pre-aggregates intake_load and processed_material_output by batch_id before
 -- joining to prevent N x M join fan-out (SRS.md §6.2).
 -- =============================================================================
+
+-- Pre-aggregate intake loads per batch
 WITH batch_intake AS (
     SELECT
         il.batch_id,
@@ -13,6 +15,8 @@ WITH batch_intake AS (
     WHERE il.batch_id IS NOT NULL
     GROUP BY il.batch_id
 ),
+
+-- Pre-aggregate sorted outputs per batch
 batch_output AS (
     SELECT
         pmo.batch_id,
@@ -22,6 +26,8 @@ batch_output AS (
     FROM dbo.processed_material_output AS pmo
     GROUP BY pmo.batch_id
 )
+
+-- Facility scorecard combining both pre-aggregated CTEs
 SELECT
     rc.center_id,
     rc.center_code,

@@ -3,6 +3,8 @@
 -- Pre-aggregates otp_verification and audit_log separately by user_account_id
 -- so zero-audit OTP users are preserved without N x M fan-out (SRS.md §6.2).
 -- =============================================================================
+
+-- Pre-aggregate OTP challenges per user account
 WITH otp_agg AS (
     SELECT
         ov.user_account_id,
@@ -12,6 +14,8 @@ WITH otp_agg AS (
     FROM dbo.otp_verification AS ov
     GROUP BY ov.user_account_id
 ),
+
+-- Pre-aggregate audit events per user account
 audit_agg AS (
     SELECT
         al.user_account_id,
@@ -21,6 +25,8 @@ audit_agg AS (
     WHERE al.user_account_id IS NOT NULL
     GROUP BY al.user_account_id
 )
+
+-- Combine user accounts with independent OTP and audit totals
 SELECT
     ua.user_account_id,
     ua.username,

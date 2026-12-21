@@ -3,6 +3,7 @@
 -- 5-table join (including driver subtype) with nested aggregate subquery
 -- comparing missed/blocked pickup rate against the fleet average (SRS.md §6.2).
 -- =============================================================================
+
 SELECT
     t.truck_id,
     t.plate_number,

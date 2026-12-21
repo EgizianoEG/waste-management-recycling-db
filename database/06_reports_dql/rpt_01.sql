@@ -2,6 +2,7 @@
 -- RPT-01: Zone-Wise Waste Generation & Per-Capita Statistics
 -- 4-table equi-join, GROUP BY, HAVING (SRS.md §6.2)
 -- =============================================================================
+
 SELECT
     z.zone_id,
     z.code                                                              AS zone_code,

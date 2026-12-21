@@ -3,6 +3,8 @@
 -- Pre-aggregates request_status_history by request_id before joining
 -- service_request so request counts are never inflated (SRS.md §6.2).
 -- =============================================================================
+
+-- Pre-aggregate status transitions per service request
 WITH history_agg AS (
     SELECT
         rsh.request_id,
@@ -11,6 +13,8 @@ WITH history_agg AS (
     FROM dbo.request_status_history AS rsh
     GROUP BY rsh.request_id
 )
+
+-- Zone and priority SLA compliance summary
 SELECT
     z.zone_id,
     z.code                                                              AS zone_code,

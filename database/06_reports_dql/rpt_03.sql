@@ -2,6 +2,7 @@
 -- RPT-03: Route Collection Efficiency & Payload Utilization
 -- Excludes SKIPPED_LOW_FILL from completion denominator (SRS.md §6.1, §6.2).
 -- =============================================================================
+
 WITH trip_pickups AS (
     SELECT
         tbp.trip_id,

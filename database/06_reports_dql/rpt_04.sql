@@ -3,6 +3,8 @@
 -- Uses EXCEPT set difference to detect planned route stops missing from
 -- logged trip_bin_pickup outcomes on completed trips (SRS.md §6.2).
 -- =============================================================================
+
+-- Planned stops on completed trips
 SELECT
     ct.trip_id,
     cr.route_code,
@@ -19,6 +21,7 @@ WHERE ct.trip_status = N'COMPLETED'
 
 EXCEPT
 
+-- Actual logged pickups on completed trips
 SELECT
     ct.trip_id,
     cr.route_code,

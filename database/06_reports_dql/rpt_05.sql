@@ -3,6 +3,8 @@
 -- Uses INTERSECT set operator per SRS.md §6.2. May legitimately return 0 rows
 -- on small seed datasets.
 -- =============================================================================
+
+-- Zones with > 20% inbound rejection rate
 SELECT
     z.zone_id,
     z.code  AS zone_code,
@@ -20,6 +22,7 @@ HAVING SUM(il.rejected_weight_kg) * 100.0 / NULLIF(SUM(il.net_weight_kg), 0) > 2
 
 INTERSECT
 
+-- Zones with >= 25 citizen service requests
 SELECT
     z.zone_id,
     z.code  AS zone_code,

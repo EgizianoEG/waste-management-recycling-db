@@ -3,6 +3,7 @@
 -- Uses EXISTS and NOT EXISTS verifying hazmat compatibility, valid certification,
 -- and zero FULL_REJECT loads in the last 90 days (SRS.md §6.2).
 -- =============================================================================
+
 SELECT
     t.truck_id,
     t.plate_number,
@@ -25,12 +26,16 @@ WHERE t.deleted_at IS NULL
   AND ws.is_hazmat_required = 1
   AND d.is_hazmat_certified = 1
   AND d.license_expiry_date >= CAST(SYSUTCDATETIME() AS DATE)
+
+  -- Stream maps to a hazardous regulatory waste code
   AND EXISTS (
       SELECT 1
       FROM dbo.waste_code AS wc
       WHERE wc.waste_code_id = ws.waste_code_id
         AND wc.is_hazardous = 1
   )
+
+  -- Truck has no FULL_REJECT loads in the last 90 days
   AND NOT EXISTS (
       SELECT 1
       FROM dbo.collection_trip AS ct

@@ -3,6 +3,8 @@
 -- Uses UNION + correlated MAX subquery combining overflowing/tilted bins with
 -- P1_URGENT or escalated open service requests (SRS.md §6.2).
 -- =============================================================================
+
+-- Overflowing or currently tilted smart bins
 SELECT
     N'SMART_BIN'                                AS exception_source,
     CAST(sb.bin_id AS NVARCHAR(20))             AS entity_ref,
@@ -31,6 +33,7 @@ WHERE sb.deleted_at IS NULL
 
 UNION
 
+-- Open P1_URGENT or escalated citizen service requests
 SELECT
     N'SERVICE_REQUEST'                          AS exception_source,
     sr.request_code                             AS entity_ref,
