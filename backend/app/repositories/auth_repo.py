@@ -15,7 +15,6 @@ from app.repositories.base import (
 
 
 # --- User accounts & login ---
-
 def get_role_id_by_code(cursor: pyodbc.Cursor, role_code: str) -> int | None:
     cursor.execute("SELECT role_id FROM dbo.role WHERE role_code = ?", (role_code,))
     row = cursor.fetchone()
@@ -147,7 +146,6 @@ def record_successful_login(cursor: pyodbc.Cursor, user_account_id: int) -> None
 
 
 # --- OTP verification challenges ---
-
 def invalidate_open_otps(cursor: pyodbc.Cursor, user_account_id: int, purpose: str) -> None:
     cursor.execute(
         """

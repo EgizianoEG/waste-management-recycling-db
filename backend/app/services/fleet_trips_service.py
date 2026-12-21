@@ -36,7 +36,6 @@ from app.services import audit_service
 
 
 # --- Dispatch eligibility validation ---
-
 def _validate_dispatch_eligibility(
     cursor: pyodbc.Cursor,
     *,
@@ -89,7 +88,6 @@ def _validate_dispatch_eligibility(
 
 
 # --- Trucks & stream compatibility ---
-
 def create_truck(db: DatabaseSession, payload: TruckCreate, actor_user_id: int) -> TruckOut:
     data = payload.model_dump()
     with db.transaction() as cursor:
@@ -184,7 +182,6 @@ def remove_truck_stream(
 
 
 # --- Collection routes & bin stops ---
-
 def create_route(db: DatabaseSession, payload: RouteCreate, actor_user_id: int) -> RouteOut:
     data = payload.model_dump()
     with db.transaction() as cursor:
@@ -288,7 +285,6 @@ def remove_route_stop(
 
 
 # --- Collection trips & bin pickups ---
-
 def create_trip(db: DatabaseSession, payload: TripCreate, actor_user_id: int) -> TripOut:
     data = payload.model_dump()
     if data.get("started_at") is not None:

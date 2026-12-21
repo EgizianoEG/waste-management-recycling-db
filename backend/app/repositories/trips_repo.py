@@ -17,7 +17,6 @@ from app.repositories.base import (
 
 
 # --- Collection trips ---
-
 def list_trips(
     db: DatabaseSession,
     *,
@@ -208,7 +207,6 @@ def hard_delete_trip(cursor: pyodbc.Cursor, trip_id: int) -> None:
 
 
 # --- Driver assigned stops & bin pickups ---
-
 def list_driver_assigned_stops(
     db: DatabaseSession, *, driver_id: int | None, trip_id: int | None
 ) -> list[dict[str, Any]]:

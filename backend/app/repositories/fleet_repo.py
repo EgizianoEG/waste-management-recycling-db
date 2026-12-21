@@ -16,7 +16,6 @@ from app.repositories.base import (
 
 
 # --- Trucks & stream compatibility ---
-
 def list_active_fleet(
     db: DatabaseSession, *, status: str | None, limit: int, offset: int
 ) -> tuple[list[dict[str, Any]], int]:
@@ -147,7 +146,6 @@ def hard_delete_truck_stream(
 
 
 # --- Collection routes & bin stops ---
-
 def list_routes(
     db: DatabaseSession, *, zone_id: int | None, waste_stream_id: int | None, limit: int, offset: int
 ) -> tuple[list[dict[str, Any]], int]:

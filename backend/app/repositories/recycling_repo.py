@@ -18,7 +18,6 @@ from app.repositories.base import (
 
 
 # --- Incoming trips & scale-house intake loads ---
-
 def list_incoming_trips(db: DatabaseSession) -> list[dict[str, Any]]:
     cursor = db.cursor()
     try:
@@ -148,7 +147,6 @@ def insert_intake_load(
 
 
 # --- Processing batches ---
-
 def list_batches(
     db: DatabaseSession,
     *,
@@ -283,7 +281,6 @@ def update_batch_status(
 
 
 # --- Processed material outputs ---
-
 def list_batch_outputs(db: DatabaseSession, batch_id: int) -> list[dict[str, Any]]:
     cursor = db.cursor()
     try:

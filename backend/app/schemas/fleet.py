@@ -25,7 +25,6 @@ ArmSide = Literal["L", "R"]
 
 
 # --- Trucks & stream compatibility ---
-
 class TruckViewOut(BaseModel):
     truck_id: int
     plate_number: str
@@ -84,7 +83,6 @@ class TruckStreamLinkOut(BaseModel):
 
 
 # --- Collection routes & stops ---
-
 class RouteCreate(BaseModel):
     route_code: str = Field(..., min_length=1, max_length=20)
     route_name: str = Field(..., min_length=1, max_length=100)
@@ -128,7 +126,6 @@ class RouteStopOut(BaseModel):
 
 
 # --- Collection trips & pickups ---
-
 class TripCreate(BaseModel):
     route_id: int = Field(..., ge=1)
     schedule_id: int | None = Field(
