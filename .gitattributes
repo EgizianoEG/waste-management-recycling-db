@@ -29,3 +29,5 @@
 
 # Jupyter notebooks
 *.ipynb  text eol=lf
+
+.agents/skills/modern-web-guidance/** linguist-vendored
