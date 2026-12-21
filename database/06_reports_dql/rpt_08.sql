@@ -38,6 +38,6 @@ WHERE t.deleted_at IS NULL
           ON il.trip_id = ct.trip_id
       WHERE ct.truck_id = t.truck_id
         AND il.inspection_decision = N'FULL_REJECT'
-        AND il.weighed_at >= DATEADD(DAY, -90, SYSUTCDATETIME())
+        AND DATEDIFF(DAY, il.weighed_at, SYSUTCDATETIME()) <= 90
   )
 ORDER BY t.truck_id ASC, d.employee_id ASC;

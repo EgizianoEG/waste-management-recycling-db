@@ -27,7 +27,7 @@ INNER JOIN dbo.collection_trip AS ct
     ON ct.route_id = cr.route_id
 INNER JOIN dbo.intake_load AS il
     ON il.trip_id = ct.trip_id
-WHERE z.deleted_at IS NULL
-GROUP BY z.zone_id, z.code, z.name, z.population
-HAVING SUM(il.net_weight_kg) > 0
+GROUP BY z.zone_id, z.code, z.name, z.population, z.deleted_at
+HAVING z.deleted_at IS NULL
+   AND SUM(il.net_weight_kg) > 0
 ORDER BY total_collected_kg DESC;
