@@ -119,6 +119,23 @@ def soft_delete_truck(cursor: pyodbc.Cursor, truck_id: int) -> None:
     )
 
 
+def list_truck_streams(db: DatabaseSession, truck_id: int) -> list[dict[str, Any]]:
+    cursor = db.cursor()
+    try:
+        cursor.execute(
+            """
+            SELECT truck_id, waste_stream_id, created_at
+            FROM dbo.truck_stream_compatibility
+            WHERE truck_id = ?
+            ORDER BY waste_stream_id ASC
+            """,
+            (truck_id,),
+        )
+        return fetch_all_dicts(cursor)
+    finally:
+        cursor.close()
+
+
 def add_truck_stream(
     cursor: pyodbc.Cursor, truck_id: int, waste_stream_id: int
 ) -> dict[str, Any]:

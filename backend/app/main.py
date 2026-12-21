@@ -6,12 +6,12 @@ import logging
 import time
 import uuid
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
-from app.core.database import DatabaseSession, get_db
-from app.core.errors import register_exception_handlers
+from app.core.database import open_connection
+from app.core.errors import AppError, register_exception_handlers
 from app.core.logging import configure_logging
 from app.routers import auth, bins, fleet, recycling, reference, reports, requests, trips
 from app.schemas.common import ErrorEnvelope, HealthResponse
@@ -72,13 +72,23 @@ register_exception_handlers(app)
 
 
 @app.get("/health", response_model=HealthResponse, tags=["System"])
-def health_check(db: DatabaseSession = Depends(get_db)) -> HealthResponse:
-    cursor = db.cursor()
+def health_check() -> HealthResponse:
     try:
-        cursor.execute("SELECT 1")
-        cursor.fetchone()
-    finally:
-        cursor.close()
+        conn = open_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.execute("SELECT 1")
+            cursor.fetchone()
+            cursor.close()
+        finally:
+            conn.close()
+    except Exception as exc:
+        raise AppError(
+            "Database connectivity check failed.",
+            code="DATABASE_UNAVAILABLE",
+            status_code=503,
+        ) from exc
+
     return HealthResponse(
         status="ok",
         database="connected",

@@ -81,8 +81,10 @@ def create_request(
                 )
                 row = requests_repo.get_request_by_id(cursor, new_id)
             return ServiceRequestOut(**(row or {}))
-        except pyodbc.IntegrityError:
-            if attempt == 0:
+        except pyodbc.IntegrityError as exc:
+            err_text = str(exc)
+            is_duplicate_code = ("2627" in err_text or "2601" in err_text) and "request_code" in err_text
+            if attempt == 0 and is_duplicate_code:
                 continue
             raise
     raise BusinessRuleError("Could not generate a unique request code.")

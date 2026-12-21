@@ -65,6 +65,10 @@ class DatabaseSession:
         self._conn.rollback()
 
     def close(self) -> None:
+        try:
+            self._conn.rollback()
+        except pyodbc.Error:
+            pass
         self._conn.close()
 
     @contextmanager

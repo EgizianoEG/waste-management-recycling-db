@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query, status
 
 from app.core.database import DatabaseSession, get_db
+from app.core.errors import NotFoundError
 from app.core.security import ROLES_INSPECTOR_ADMIN, CurrentUser, require_roles
 from app.repositories import recycling_repo
 from app.schemas.common import PaginatedResponse
@@ -72,6 +73,25 @@ def list_batches(
     return PaginatedResponse(
         items=[BatchOut(**r) for r in items], total=total, limit=limit, offset=offset
     )
+
+
+@router.get("/batches/{batch_id}", response_model=BatchOut)
+def get_batch(
+    batch_id: int,
+    _user: CurrentUser = Depends(require_roles(*ROLES_INSPECTOR_ADMIN)),
+    db: DatabaseSession = Depends(get_db),
+) -> BatchOut:
+    cursor = db.cursor()
+    try:
+        row = recycling_repo.get_batch_by_id(cursor, batch_id)
+        if row is None:
+            raise NotFoundError(f"Processing batch {batch_id} not found.")
+        total_accepted, total_output = recycling_repo.get_batch_mass_balance_locked(
+            cursor, batch_id, lock_for_update=False
+        )
+    finally:
+        cursor.close()
+    return BatchOut(**row, total_accepted_kg=total_accepted, total_output_kg=total_output)
 
 
 @router.post("/batches", response_model=BatchOut, status_code=status.HTTP_201_CREATED)

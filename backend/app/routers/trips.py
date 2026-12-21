@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.core.database import DatabaseSession, get_db
+from app.core.errors import ForbiddenError, NotFoundError
 from app.core.security import (
     ROLES_ADMIN_DISPATCH,
     ROLES_STAFF,
@@ -65,6 +66,25 @@ def list_driver_assigned_stops(
             db, driver_id=effective_driver, trip_id=trip_id
         )
     ]
+
+
+@router.get("/trips/{trip_id}", response_model=TripOut)
+def get_trip(
+    trip_id: int,
+    current_user: CurrentUser = Depends(require_roles(*ROLES_STAFF)),
+    db: DatabaseSession = Depends(get_db),
+) -> TripOut:
+    cursor = db.cursor()
+    try:
+        row = trips_repo.get_trip_by_id(cursor, trip_id)
+    finally:
+        cursor.close()
+    if row is None:
+        raise NotFoundError(f"Collection trip {trip_id} not found.")
+    if current_user.role_code == "APP_DRIVER":
+        if current_user.employee_id is None or int(row["driver_id"]) != current_user.employee_id:
+            raise ForbiddenError("Drivers may only view their own assigned trips.")
+    return TripOut(**row)
 
 
 @router.post("/trips", response_model=TripOut, status_code=status.HTTP_201_CREATED)

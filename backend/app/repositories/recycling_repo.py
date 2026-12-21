@@ -225,21 +225,22 @@ def get_batch_by_id(
 
 
 def get_batch_mass_balance_locked(
-    cursor: pyodbc.Cursor, batch_id: int
+    cursor: pyodbc.Cursor, batch_id: int, *, lock_for_update: bool = True
 ) -> tuple[Decimal, Decimal]:
+    hint = "WITH (UPDLOCK, HOLDLOCK)" if lock_for_update else ""
     cursor.execute(
-        """
+        f"""
         SELECT COALESCE(SUM(accepted_weight_kg), 0.00)
-        FROM dbo.intake_load WITH (UPDLOCK, HOLDLOCK)
+        FROM dbo.intake_load {hint}
         WHERE batch_id = ?
         """,
         (batch_id,),
     )
     total_accepted = Decimal(str(cursor.fetchone()[0]))
     cursor.execute(
-        """
+        f"""
         SELECT COALESCE(SUM(output_weight_kg), 0.00)
-        FROM dbo.processed_material_output WITH (UPDLOCK, HOLDLOCK)
+        FROM dbo.processed_material_output {hint}
         WHERE batch_id = ?
         """,
         (batch_id,),

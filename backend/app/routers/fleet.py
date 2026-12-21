@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.core.database import DatabaseSession, get_db
+from app.core.errors import NotFoundError
 from app.core.security import ROLES_ADMIN_DISPATCH, ROLES_STAFF, CurrentUser, require_roles
 from app.repositories import fleet_repo
 from app.schemas.common import PaginatedResponse
@@ -40,6 +41,22 @@ def list_trucks(
     )
 
 
+@router.get("/trucks/{truck_id}", response_model=TruckOut)
+def get_truck(
+    truck_id: int,
+    _user: CurrentUser = Depends(require_roles(*ROLES_STAFF)),
+    db: DatabaseSession = Depends(get_db),
+) -> TruckOut:
+    cursor = db.cursor()
+    try:
+        row = fleet_repo.get_truck_by_id(cursor, truck_id)
+    finally:
+        cursor.close()
+    if row is None:
+        raise NotFoundError(f"Truck {truck_id} not found.")
+    return TruckOut(**row)
+
+
 @router.post("/trucks", response_model=TruckOut, status_code=status.HTTP_201_CREATED)
 def create_truck(
     payload: TruckCreate,
@@ -67,6 +84,15 @@ def delete_truck(
 ) -> Response:
     fleet_trips_service.delete_truck(db, truck_id, actor.user_account_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/trucks/{truck_id}/streams", response_model=list[TruckStreamLinkOut])
+def list_truck_streams(
+    truck_id: int,
+    _user: CurrentUser = Depends(require_roles(*ROLES_STAFF)),
+    db: DatabaseSession = Depends(get_db),
+) -> list[TruckStreamLinkOut]:
+    return [TruckStreamLinkOut(**r) for r in fleet_repo.list_truck_streams(db, truck_id)]
 
 
 @router.post(
@@ -117,6 +143,22 @@ def list_routes(
     return PaginatedResponse(
         items=[RouteOut(**r) for r in items], total=total, limit=limit, offset=offset
     )
+
+
+@router.get("/routes/{route_id}", response_model=RouteOut)
+def get_route(
+    route_id: int,
+    _user: CurrentUser = Depends(require_roles(*ROLES_STAFF)),
+    db: DatabaseSession = Depends(get_db),
+) -> RouteOut:
+    cursor = db.cursor()
+    try:
+        row = fleet_repo.get_route_by_id(cursor, route_id)
+    finally:
+        cursor.close()
+    if row is None:
+        raise NotFoundError(f"Collection route {route_id} not found.")
+    return RouteOut(**row)
 
 
 @router.post("/routes", response_model=RouteOut, status_code=status.HTTP_201_CREATED)
