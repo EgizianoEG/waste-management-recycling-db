@@ -30,7 +30,7 @@ A relational database platform for managing municipal waste collection, recyclin
 
 Start with the [screen and role matrix](docs/design/FRONTEND_DECISIONS.md) and [design system](DESIGN.md). Build with React + Vite using JavaScript and JSX only. Follow the [backend setup](backend/README.md) and inspect FastAPI at `/docs` before wiring screens.
 
-The [agent guide](AGENTS.md) links the tracked design, review and Google Modern Web Guidance skills. For a first workflow, use `$frontend-design` to build citizen registration, then `$ui-ux-review` to check validation and keyboard access.
+The [agent guide](AGENTS.md) links the tracked design, review and Google Modern Web Guidance skills. For a first workflow, use the `frontend-design` skill to build citizen registration, then `ui-ux-review` to check validation and keyboard access.
 
 ## Repository Documentation
 
