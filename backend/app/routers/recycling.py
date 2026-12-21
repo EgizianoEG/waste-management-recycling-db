@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query, status
 
 from app.core.database import DatabaseSession, get_db
-from app.core.security import CurrentUser, require_roles
+from app.core.security import ROLES_INSPECTOR_ADMIN, CurrentUser, require_roles
 from app.repositories import recycling_repo
 from app.schemas.common import PaginatedResponse
 from app.schemas.recycling import (
@@ -22,12 +22,10 @@ from app.services import recycling_service
 
 router = APIRouter(tags=["Recycling Operations (M4)"])
 
-INSPECTOR_ADMIN = ("APP_ADMIN", "APP_INSPECTOR")
-
 
 @router.get("/recycling/incoming-trips", response_model=list[IncomingTripOut])
 def list_incoming_trips(
-    _user: CurrentUser = Depends(require_roles(*INSPECTOR_ADMIN)),
+    _user: CurrentUser = Depends(require_roles(*ROLES_INSPECTOR_ADMIN)),
     db: DatabaseSession = Depends(get_db),
 ) -> list[IncomingTripOut]:
     return [IncomingTripOut(**r) for r in recycling_repo.list_incoming_trips(db)]
@@ -39,7 +37,7 @@ def list_intake_loads(
     batch_id: int | None = Query(default=None, ge=1),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
-    _user: CurrentUser = Depends(require_roles(*INSPECTOR_ADMIN)),
+    _user: CurrentUser = Depends(require_roles(*ROLES_INSPECTOR_ADMIN)),
     db: DatabaseSession = Depends(get_db),
 ) -> PaginatedResponse[IntakeLoadOut]:
     items, total = recycling_repo.list_intake_loads(
@@ -53,7 +51,7 @@ def list_intake_loads(
 @router.post("/intake-loads", response_model=IntakeLoadOut, status_code=status.HTTP_201_CREATED)
 def create_intake_load(
     payload: IntakeLoadCreate,
-    _actor: CurrentUser = Depends(require_roles(*INSPECTOR_ADMIN)),
+    _actor: CurrentUser = Depends(require_roles(*ROLES_INSPECTOR_ADMIN)),
     db: DatabaseSession = Depends(get_db),
 ) -> IntakeLoadOut:
     return recycling_service.create_intake_load(db, payload)
@@ -65,7 +63,7 @@ def list_batches(
     batch_status: str | None = Query(default=None, alias="status"),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
-    _user: CurrentUser = Depends(require_roles(*INSPECTOR_ADMIN)),
+    _user: CurrentUser = Depends(require_roles(*ROLES_INSPECTOR_ADMIN)),
     db: DatabaseSession = Depends(get_db),
 ) -> PaginatedResponse[BatchOut]:
     items, total = recycling_repo.list_batches(
@@ -79,7 +77,7 @@ def list_batches(
 @router.post("/batches", response_model=BatchOut, status_code=status.HTTP_201_CREATED)
 def create_batch(
     payload: BatchCreate,
-    actor: CurrentUser = Depends(require_roles(*INSPECTOR_ADMIN)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_INSPECTOR_ADMIN)),
     db: DatabaseSession = Depends(get_db),
 ) -> BatchOut:
     return recycling_service.create_batch(db, payload, actor.user_account_id)
@@ -89,7 +87,7 @@ def create_batch(
 def update_batch(
     batch_id: int,
     payload: BatchUpdate,
-    actor: CurrentUser = Depends(require_roles(*INSPECTOR_ADMIN)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_INSPECTOR_ADMIN)),
     db: DatabaseSession = Depends(get_db),
 ) -> BatchOut:
     return recycling_service.update_batch(db, batch_id, payload, actor.user_account_id)
@@ -98,7 +96,7 @@ def update_batch(
 @router.get("/batches/{batch_id}/outputs", response_model=list[MaterialOutputOut])
 def list_batch_outputs(
     batch_id: int,
-    _user: CurrentUser = Depends(require_roles(*INSPECTOR_ADMIN)),
+    _user: CurrentUser = Depends(require_roles(*ROLES_INSPECTOR_ADMIN)),
     db: DatabaseSession = Depends(get_db),
 ) -> list[MaterialOutputOut]:
     return [MaterialOutputOut(**r) for r in recycling_repo.list_batch_outputs(db, batch_id)]
@@ -112,7 +110,7 @@ def list_batch_outputs(
 def add_batch_output(
     batch_id: int,
     payload: MaterialOutputCreate,
-    actor: CurrentUser = Depends(require_roles(*INSPECTOR_ADMIN)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_INSPECTOR_ADMIN)),
     db: DatabaseSession = Depends(get_db),
 ) -> MaterialOutputOut:
     return recycling_service.add_batch_output(db, batch_id, payload, actor.user_account_id)

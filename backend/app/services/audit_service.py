@@ -9,8 +9,7 @@ import pyodbc
 
 from app.repositories import audit_repo
 
-# Per D-6, database/03_views_synonyms/04_triggers.sql already inserts audit_log
-# rows for INSERT and UPDATE on intake_load and service_request.
+# Skip manual audit inserts here; DB AFTER triggers in 04_triggers.sql already log them.
 TRIGGER_AUDITED_TABLES: frozenset[str] = frozenset({"intake_load", "service_request"})
 
 

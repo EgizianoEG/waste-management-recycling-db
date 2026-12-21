@@ -7,8 +7,15 @@ from typing import Any
 import pyodbc
 
 from app.core.database import DatabaseSession
-from app.repositories.base import execute_scalar_identity, fetch_all_dicts, fetch_one_dict
+from app.repositories.base import (
+    execute_scalar_identity,
+    fetch_all_dicts,
+    fetch_one_dict,
+    fetch_scalar_result_set,
+)
 
+
+# --- Trucks & stream compatibility ---
 
 def list_active_fleet(
     db: DatabaseSession, *, status: str | None, limit: int, offset: int
@@ -126,10 +133,7 @@ def add_truck_stream(
         """,
         (truck_id, waste_stream_id, truck_id, waste_stream_id),
     )
-    while cursor.description is None:
-        if not cursor.nextset():
-            break
-    return fetch_one_dict(cursor) or {}
+    return fetch_scalar_result_set(cursor) or {}
 
 
 def hard_delete_truck_stream(
@@ -141,6 +145,8 @@ def hard_delete_truck_stream(
     )
     return int(cursor.rowcount)
 
+
+# --- Collection routes & bin stops ---
 
 def list_routes(
     db: DatabaseSession, *, zone_id: int | None, waste_stream_id: int | None, limit: int, offset: int
@@ -279,10 +285,7 @@ def insert_route_stop(cursor: pyodbc.Cursor, route_id: int, data: dict[str, Any]
             data["bin_id"],
         ),
     )
-    while cursor.description is None:
-        if not cursor.nextset():
-            break
-    return fetch_one_dict(cursor) or {}
+    return fetch_scalar_result_set(cursor) or {}
 
 
 def hard_delete_route_stop(cursor: pyodbc.Cursor, route_id: int, bin_id: int) -> int:

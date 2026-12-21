@@ -51,6 +51,8 @@ _REF_TABLES: dict[str, tuple[str, str, list[str]]] = {
 }
 
 
+# --- Generic reference-table CRUD ---
+
 def list_ref(db: DatabaseSession, key: str, limit: int, offset: int) -> tuple[list[dict[str, Any]], int]:
     table, pk_col, cols = _REF_TABLES[key]
     col_sql = ", ".join(cols)
@@ -176,6 +178,8 @@ def soft_delete_ref(db: DatabaseSession, key: str, record_id: int, actor_user_id
         )
         return True
 
+
+# --- Staff dropdowns & public schedules ---
 
 def list_employees(db: DatabaseSession, include_salary: bool) -> list[dict[str, Any]]:
     salary_col = "salary_egp" if include_salary else "CAST(NULL AS DECIMAL(10, 2)) AS salary_egp"

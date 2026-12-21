@@ -7,8 +7,14 @@ from typing import Any
 import pyodbc
 
 from app.core.database import DatabaseSession
-from app.repositories.base import execute_scalar_identity, fetch_one_dict
+from app.repositories.base import (
+    execute_scalar_identity,
+    fetch_one_dict,
+    fetch_scalar_result_set,
+)
 
+
+# --- User accounts & login ---
 
 def get_role_id_by_code(cursor: pyodbc.Cursor, role_code: str) -> int | None:
     cursor.execute("SELECT role_id FROM dbo.role WHERE role_code = ?", (role_code,))
@@ -140,6 +146,8 @@ def record_successful_login(cursor: pyodbc.Cursor, user_account_id: int) -> None
     )
 
 
+# --- OTP verification challenges ---
+
 def invalidate_open_otps(cursor: pyodbc.Cursor, user_account_id: int, purpose: str) -> None:
     cursor.execute(
         """
@@ -185,10 +193,10 @@ def insert_otp(
         """,
         (user_account_id, otp_seq_no, purpose, code_hash),
     )
-    while cursor.description is None:
-        if not cursor.nextset():
-            raise RuntimeError("OTP insert did not return expires_at.")
-    return fetch_one_dict(cursor) or {}
+    row = fetch_scalar_result_set(cursor)
+    if row is None:
+        raise RuntimeError("OTP insert did not return expires_at.")
+    return row
 
 
 def get_latest_open_otp_for_update(
@@ -243,7 +251,7 @@ def mark_otp_consumed(
         """,
         (user_account_id, otp_seq_no, user_account_id, otp_seq_no),
     )
-    while cursor.description is None:
-        if not cursor.nextset():
-            raise RuntimeError("OTP consume did not return consumed_at.")
-    return fetch_one_dict(cursor) or {}
+    row = fetch_scalar_result_set(cursor)
+    if row is None:
+        raise RuntimeError("OTP consume did not return consumed_at.")
+    return row

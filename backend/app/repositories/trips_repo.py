@@ -8,8 +8,15 @@ from typing import Any
 import pyodbc
 
 from app.core.database import DatabaseSession
-from app.repositories.base import execute_scalar_identity, fetch_all_dicts, fetch_one_dict
+from app.repositories.base import (
+    execute_scalar_identity,
+    fetch_all_dicts,
+    fetch_one_dict,
+    fetch_scalar_result_set,
+)
 
+
+# --- Collection trips ---
 
 def list_trips(
     db: DatabaseSession,
@@ -200,6 +207,8 @@ def hard_delete_trip(cursor: pyodbc.Cursor, trip_id: int) -> None:
     cursor.execute("DELETE FROM dbo.collection_trip WHERE trip_id = ?", (trip_id,))
 
 
+# --- Driver assigned stops & bin pickups ---
+
 def list_driver_assigned_stops(
     db: DatabaseSession, *, driver_id: int | None, trip_id: int | None
 ) -> list[dict[str, Any]]:
@@ -281,10 +290,7 @@ def insert_pickup(
             data["bin_id"],
         ),
     )
-    while cursor.description is None:
-        if not cursor.nextset():
-            break
-    return fetch_one_dict(cursor) or {}
+    return fetch_scalar_result_set(cursor) or {}
 
 
 def reset_bin_after_collection(cursor: pyodbc.Cursor, bin_id: int) -> None:

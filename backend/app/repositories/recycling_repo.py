@@ -9,8 +9,15 @@ from typing import Any
 import pyodbc
 
 from app.core.database import DatabaseSession
-from app.repositories.base import execute_scalar_identity, fetch_all_dicts, fetch_one_dict
+from app.repositories.base import (
+    execute_scalar_identity,
+    fetch_all_dicts,
+    fetch_one_dict,
+    fetch_scalar_result_set,
+)
 
+
+# --- Incoming trips & scale-house intake loads ---
 
 def list_incoming_trips(db: DatabaseSession) -> list[dict[str, Any]]:
     cursor = db.cursor()
@@ -139,6 +146,8 @@ def insert_intake_load(
         ),
     )
 
+
+# --- Processing batches ---
 
 def list_batches(
     db: DatabaseSession,
@@ -273,6 +282,8 @@ def update_batch_status(
         )
 
 
+# --- Processed material outputs ---
+
 def list_batch_outputs(db: DatabaseSession, batch_id: int) -> list[dict[str, Any]]:
     cursor = db.cursor()
     try:
@@ -331,7 +342,4 @@ def insert_batch_output(
             line_no,
         ),
     )
-    while cursor.description is None:
-        if not cursor.nextset():
-            break
-    return fetch_one_dict(cursor) or {}
+    return fetch_scalar_result_set(cursor) or {}

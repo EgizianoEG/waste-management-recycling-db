@@ -32,6 +32,7 @@ router = APIRouter(tags=["Reference Data & Public Schedules"])
 
 
 # --- Zones (GET is public so citizen registration can load zone options) ---
+
 @router.get("/zones", response_model=PaginatedResponse[ZoneOut])
 def list_zones(
     limit: int = Query(default=50, ge=1, le=200),
@@ -78,6 +79,7 @@ def delete_zone(
 
 
 # --- Waste Codes ---
+
 @router.get("/waste-codes", response_model=PaginatedResponse[WasteCodeOut])
 def list_waste_codes(
     limit: int = Query(default=50, ge=1, le=200),
@@ -129,6 +131,7 @@ def delete_waste_code(
 
 
 # --- Waste Streams ---
+
 @router.get("/waste-streams", response_model=PaginatedResponse[WasteStreamOut])
 def list_waste_streams(
     limit: int = Query(default=50, ge=1, le=200),
@@ -180,6 +183,7 @@ def delete_waste_stream(
 
 
 # --- Recycling Centers ---
+
 @router.get("/recycling-centers", response_model=PaginatedResponse[RecyclingCenterOut])
 def list_recycling_centers(
     limit: int = Query(default=50, ge=1, le=200),
@@ -235,6 +239,7 @@ def delete_recycling_center(
 
 
 # --- Staff Dropdowns (Read-only in MVP; salary_egp strictly APP_ADMIN only) ---
+
 @router.get("/employees", response_model=list[EmployeeOut])
 def list_employees(
     current_user: CurrentUser = Depends(
@@ -263,6 +268,7 @@ def list_inspectors(
 
 
 # --- Public Zone Schedules ---
+
 @router.get("/schedules/public", response_model=list[PublicScheduleOut])
 def list_public_schedules(
     zone_code: str | None = Query(default=None),

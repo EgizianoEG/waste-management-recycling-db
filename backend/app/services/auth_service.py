@@ -113,7 +113,7 @@ def login_user(db: DatabaseSession, payload: LoginRequest) -> TokenResponse:
     if not verify_password(payload.password, str(user["password_salt"]), str(user["password_hash"])):
         new_count = int(user["failed_login_count"]) + 1
         should_lock = new_count >= MAX_FAILED_LOGINS
-        # Commit failed login counter BEFORE raising HTTP 401/423 (Phase 5 fix).
+        # Commit failed login counter before raising so the rollback handler does not undo it.
         with db.transaction() as cursor:
             auth_repo.record_failed_login(cursor, user_account_id, new_count, should_lock)
         if should_lock:

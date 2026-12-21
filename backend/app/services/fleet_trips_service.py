@@ -35,6 +35,8 @@ from app.schemas.fleet import (
 from app.services import audit_service
 
 
+# --- Dispatch eligibility validation ---
+
 def _validate_dispatch_eligibility(
     cursor: pyodbc.Cursor,
     *,
@@ -85,6 +87,8 @@ def _validate_dispatch_eligibility(
             code="TRIP_OVERLAP",
         )
 
+
+# --- Trucks & stream compatibility ---
 
 def create_truck(db: DatabaseSession, payload: TruckCreate, actor_user_id: int) -> TruckOut:
     data = payload.model_dump()
@@ -178,6 +182,8 @@ def remove_truck_stream(
             before={"truck_id": truck_id, "waste_stream_id": waste_stream_id},
         )
 
+
+# --- Collection routes & bin stops ---
 
 def create_route(db: DatabaseSession, payload: RouteCreate, actor_user_id: int) -> RouteOut:
     data = payload.model_dump()
@@ -280,6 +286,8 @@ def remove_route_stop(
             before={"route_id": route_id, "bin_id": bin_id},
         )
 
+
+# --- Collection trips & bin pickups ---
 
 def create_trip(db: DatabaseSession, payload: TripCreate, actor_user_id: int) -> TripOut:
     data = payload.model_dump()

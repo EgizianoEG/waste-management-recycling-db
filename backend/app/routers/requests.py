@@ -6,7 +6,12 @@ from fastapi import APIRouter, Depends, Query, status
 
 from app.core.database import DatabaseSession, get_db
 from app.core.errors import BusinessRuleError
-from app.core.security import CurrentUser, require_roles
+from app.core.security import (
+    ROLES_ADMIN_DISPATCH,
+    ROLES_REQUEST_VIEWERS,
+    CurrentUser,
+    require_roles,
+)
 from app.repositories import requests_repo
 from app.schemas.common import PaginatedResponse
 from app.schemas.requests import (
@@ -20,9 +25,6 @@ from app.services import requests_service
 
 router = APIRouter(tags=["Service Requests (M5)"])
 
-REQUEST_VIEWERS = ("APP_ADMIN", "APP_DISPATCHER", "APP_CITIZEN")
-ADMIN_DISPATCH = ("APP_ADMIN", "APP_DISPATCHER")
-
 
 @router.get("/requests", response_model=PaginatedResponse[ServiceRequestOut])
 def list_requests(
@@ -32,7 +34,7 @@ def list_requests(
     is_escalated: bool | None = Query(default=None),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
-    actor: CurrentUser = Depends(require_roles(*REQUEST_VIEWERS)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_REQUEST_VIEWERS)),
     db: DatabaseSession = Depends(get_db),
 ) -> PaginatedResponse[ServiceRequestOut]:
     citizen_filter: int | None = None
@@ -59,7 +61,7 @@ def list_requests(
 @router.get("/requests/{request_id}", response_model=ServiceRequestOut)
 def get_request(
     request_id: int,
-    actor: CurrentUser = Depends(require_roles(*REQUEST_VIEWERS)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_REQUEST_VIEWERS)),
     db: DatabaseSession = Depends(get_db),
 ) -> ServiceRequestOut:
     return requests_service.get_request_with_access_check(db, request_id, actor)
@@ -68,7 +70,7 @@ def get_request(
 @router.post("/requests", response_model=ServiceRequestOut, status_code=status.HTTP_201_CREATED)
 def create_request(
     payload: ServiceRequestCreate,
-    actor: CurrentUser = Depends(require_roles(*REQUEST_VIEWERS)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_REQUEST_VIEWERS)),
     db: DatabaseSession = Depends(get_db),
 ) -> ServiceRequestOut:
     return requests_service.create_request(db, payload, actor)
@@ -78,7 +80,7 @@ def create_request(
 def update_request(
     request_id: int,
     payload: ServiceRequestUpdate,
-    actor: CurrentUser = Depends(require_roles(*ADMIN_DISPATCH)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_ADMIN_DISPATCH)),
     db: DatabaseSession = Depends(get_db),
 ) -> ServiceRequestOut:
     return requests_service.update_request(db, request_id, payload, actor)
@@ -87,7 +89,7 @@ def update_request(
 @router.get("/requests/{request_id}/history", response_model=list[StatusHistoryItem])
 def get_request_history(
     request_id: int,
-    actor: CurrentUser = Depends(require_roles(*REQUEST_VIEWERS)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_REQUEST_VIEWERS)),
     db: DatabaseSession = Depends(get_db),
 ) -> list[StatusHistoryItem]:
     # Enforce citizen ownership check before reading history
@@ -97,7 +99,7 @@ def get_request_history(
 
 @router.post("/maintenance/escalate-overdue-requests", response_model=EscalateResult)
 def escalate_overdue_requests(
-    actor: CurrentUser = Depends(require_roles(*ADMIN_DISPATCH)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_ADMIN_DISPATCH)),
     db: DatabaseSession = Depends(get_db),
 ) -> EscalateResult:
     count = requests_repo.exec_escalate_overdue(db, actor.user_account_id)

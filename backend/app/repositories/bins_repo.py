@@ -17,6 +17,8 @@ from app.repositories.base import (
 )
 
 
+# --- Smart bins ---
+
 def list_live_bins(
     db: DatabaseSession,
     *,
@@ -144,6 +146,8 @@ def soft_delete_bin(cursor: pyodbc.Cursor, bin_id: int) -> None:
         (bin_id,),
     )
 
+
+# --- Sensor telemetry & offline-bin procedure ---
 
 def list_readings(
     db: DatabaseSession, bin_id: int, limit: int, offset: int

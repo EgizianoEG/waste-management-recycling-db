@@ -5,7 +5,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.core.database import DatabaseSession, get_db
-from app.core.security import CurrentUser, require_roles
+from app.core.security import ROLES_ADMIN_DISPATCH, ROLES_STAFF, CurrentUser, require_roles
 from app.repositories import fleet_repo
 from app.schemas.common import PaginatedResponse
 from app.schemas.fleet import (
@@ -25,16 +25,13 @@ from app.services import fleet_trips_service
 
 router = APIRouter(tags=["Fleet & Routes (M2-M3)"])
 
-STAFF_ROLES = ("APP_ADMIN", "APP_DISPATCHER", "APP_DRIVER", "APP_INSPECTOR")
-ADMIN_DISPATCH = ("APP_ADMIN", "APP_DISPATCHER")
-
 
 @router.get("/trucks", response_model=PaginatedResponse[TruckViewOut])
 def list_trucks(
     truck_status: str | None = Query(default=None, alias="status"),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
-    _user: CurrentUser = Depends(require_roles(*STAFF_ROLES)),
+    _user: CurrentUser = Depends(require_roles(*ROLES_STAFF)),
     db: DatabaseSession = Depends(get_db),
 ) -> PaginatedResponse[TruckViewOut]:
     items, total = fleet_repo.list_active_fleet(db, status=truck_status, limit=limit, offset=offset)
@@ -46,7 +43,7 @@ def list_trucks(
 @router.post("/trucks", response_model=TruckOut, status_code=status.HTTP_201_CREATED)
 def create_truck(
     payload: TruckCreate,
-    actor: CurrentUser = Depends(require_roles(*ADMIN_DISPATCH)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_ADMIN_DISPATCH)),
     db: DatabaseSession = Depends(get_db),
 ) -> TruckOut:
     return fleet_trips_service.create_truck(db, payload, actor.user_account_id)
@@ -56,7 +53,7 @@ def create_truck(
 def update_truck(
     truck_id: int,
     payload: TruckUpdate,
-    actor: CurrentUser = Depends(require_roles(*ADMIN_DISPATCH)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_ADMIN_DISPATCH)),
     db: DatabaseSession = Depends(get_db),
 ) -> TruckOut:
     return fleet_trips_service.update_truck(db, truck_id, payload, actor.user_account_id)
@@ -65,7 +62,7 @@ def update_truck(
 @router.delete("/trucks/{truck_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_truck(
     truck_id: int,
-    actor: CurrentUser = Depends(require_roles(*ADMIN_DISPATCH)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_ADMIN_DISPATCH)),
     db: DatabaseSession = Depends(get_db),
 ) -> Response:
     fleet_trips_service.delete_truck(db, truck_id, actor.user_account_id)
@@ -80,7 +77,7 @@ def delete_truck(
 def add_truck_stream(
     truck_id: int,
     payload: TruckStreamLinkCreate,
-    actor: CurrentUser = Depends(require_roles(*ADMIN_DISPATCH)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_ADMIN_DISPATCH)),
     db: DatabaseSession = Depends(get_db),
 ) -> TruckStreamLinkOut:
     return fleet_trips_service.add_truck_stream(
@@ -96,7 +93,7 @@ def add_truck_stream(
 def remove_truck_stream(
     truck_id: int,
     waste_stream_id: int,
-    actor: CurrentUser = Depends(require_roles(*ADMIN_DISPATCH)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_ADMIN_DISPATCH)),
     db: DatabaseSession = Depends(get_db),
 ) -> Response:
     fleet_trips_service.remove_truck_stream(
@@ -111,7 +108,7 @@ def list_routes(
     waste_stream_id: int | None = Query(default=None, ge=1),
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
-    _user: CurrentUser = Depends(require_roles(*STAFF_ROLES)),
+    _user: CurrentUser = Depends(require_roles(*ROLES_STAFF)),
     db: DatabaseSession = Depends(get_db),
 ) -> PaginatedResponse[RouteOut]:
     items, total = fleet_repo.list_routes(
@@ -125,7 +122,7 @@ def list_routes(
 @router.post("/routes", response_model=RouteOut, status_code=status.HTTP_201_CREATED)
 def create_route(
     payload: RouteCreate,
-    actor: CurrentUser = Depends(require_roles(*ADMIN_DISPATCH)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_ADMIN_DISPATCH)),
     db: DatabaseSession = Depends(get_db),
 ) -> RouteOut:
     return fleet_trips_service.create_route(db, payload, actor.user_account_id)
@@ -135,7 +132,7 @@ def create_route(
 def update_route(
     route_id: int,
     payload: RouteUpdate,
-    actor: CurrentUser = Depends(require_roles(*ADMIN_DISPATCH)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_ADMIN_DISPATCH)),
     db: DatabaseSession = Depends(get_db),
 ) -> RouteOut:
     return fleet_trips_service.update_route(db, route_id, payload, actor.user_account_id)
@@ -144,7 +141,7 @@ def update_route(
 @router.delete("/routes/{route_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_route(
     route_id: int,
-    actor: CurrentUser = Depends(require_roles(*ADMIN_DISPATCH)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_ADMIN_DISPATCH)),
     db: DatabaseSession = Depends(get_db),
 ) -> Response:
     fleet_trips_service.delete_route(db, route_id, actor.user_account_id)
@@ -154,7 +151,7 @@ def delete_route(
 @router.get("/routes/{route_id}/stops", response_model=list[RouteStopOut])
 def list_route_stops(
     route_id: int,
-    _user: CurrentUser = Depends(require_roles(*STAFF_ROLES)),
+    _user: CurrentUser = Depends(require_roles(*ROLES_STAFF)),
     db: DatabaseSession = Depends(get_db),
 ) -> list[RouteStopOut]:
     return [RouteStopOut(**r) for r in fleet_repo.list_route_stops(db, route_id)]
@@ -168,7 +165,7 @@ def list_route_stops(
 def add_route_stop(
     route_id: int,
     payload: RouteStopCreate,
-    actor: CurrentUser = Depends(require_roles(*ADMIN_DISPATCH)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_ADMIN_DISPATCH)),
     db: DatabaseSession = Depends(get_db),
 ) -> RouteStopOut:
     return fleet_trips_service.add_route_stop(db, route_id, payload, actor.user_account_id)
@@ -182,7 +179,7 @@ def add_route_stop(
 def remove_route_stop(
     route_id: int,
     bin_id: int,
-    actor: CurrentUser = Depends(require_roles(*ADMIN_DISPATCH)),
+    actor: CurrentUser = Depends(require_roles(*ROLES_ADMIN_DISPATCH)),
     db: DatabaseSession = Depends(get_db),
 ) -> Response:
     fleet_trips_service.remove_route_stop(db, route_id, bin_id, actor.user_account_id)

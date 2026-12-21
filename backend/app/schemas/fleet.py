@@ -24,6 +24,8 @@ PickupOutcome = Literal["COLLECTED", "SKIPPED_LOW_FILL", "BLOCKED", "NOT_OUT", "
 ArmSide = Literal["L", "R"]
 
 
+# --- Trucks & stream compatibility ---
+
 class TruckViewOut(BaseModel):
     truck_id: int
     plate_number: str
@@ -81,6 +83,8 @@ class TruckStreamLinkOut(BaseModel):
     created_at: datetime
 
 
+# --- Collection routes & stops ---
+
 class RouteCreate(BaseModel):
     route_code: str = Field(..., min_length=1, max_length=20)
     route_name: str = Field(..., min_length=1, max_length=100)
@@ -122,6 +126,8 @@ class RouteStopOut(BaseModel):
     estimated_service_min: int | None = None
     arm_side: str
 
+
+# --- Collection trips & pickups ---
 
 class TripCreate(BaseModel):
     route_id: int = Field(..., ge=1)

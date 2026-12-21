@@ -9,7 +9,7 @@ import pyodbc
 
 from app.core.config import Settings, get_settings
 
-# Enable native ODBC Driver Manager connection pooling (D-2).
+# Enable native ODBC Driver Manager connection pooling for sync FastAPI threads.
 pyodbc.pooling = True
 
 PREFERRED_DRIVERS = (
