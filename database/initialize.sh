@@ -44,7 +44,7 @@ run_file() {
     local rel_path="$2"
     local file_path="$SCRIPT_DIR/$rel_path"
     echo "[$db] $rel_path"
-    sqlcmd -S "$SERVER" -d "$db" "${AUTH_ARGS[@]}" -b -I -i "$file_path"
+    sqlcmd -S "$SERVER" -d "$db" "${AUTH_ARGS[@]}" -b -I -f 65001 -i "$file_path"
 }
 
 generate_password() {
