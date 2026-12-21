@@ -4,7 +4,7 @@
 **Assigned Project:** #6: Waste Management & Recycling System
 **Tech Stack:** Microsoft SQL Server | Python (`FastAPI` + `pyodbc`) | React + Vite
 **Deadline:** **Tuesday, December 22, 2026** (Lab Discussion Day, Week 14)
-**Status:** Pending DDL & Beginning of Database Implementation
+**Status:** SQL Server scripts, FastAPI MVP and ten report queries merged. Frontend implementation pending.
 
 ---
 
@@ -25,6 +25,12 @@ A relational database platform for managing municipal waste collection, recyclin
 | **Queries, RA & Optimization Lead** | Omar Ayman ([@omaraymanelsayed1-lgtm](https://github.com/omaraymanelsayed1-lgtm)) | `RPT-01..10` Relational Algebra, DQL `SELECT` queries & outputs (`R#4`), Elmasri Ch. 18–19 indexes & plans |
 
 ---
+
+## Frontend handoff
+
+Start with the [screen and role matrix](docs/design/FRONTEND_DECISIONS.md) and [design system](DESIGN.md). Build with React + Vite using JavaScript and JSX only. Follow the [backend setup](backend/README.md) and inspect FastAPI at `/docs` before wiring screens.
+
+The [agent guide](AGENTS.md) links the tracked design, review and Google Modern Web Guidance skills. For a first workflow, use the `frontend-design` skill to build citizen registration, then `ui-ux-review` to check validation and keyboard access.
 
 ## Repository Documentation
 
@@ -87,7 +93,7 @@ Thin Bash wrappers (`build_all.sh`, `make_images.sh`, `verify_all.sh`) are also 
 
 - [x] **R#1:** Business & System Requirements Specification + Stakeholders (`SRS.md`)
 - [x] **R#2:** Entity-Relationship Diagram (ERD), A3 hard copy (`docs/erd/pdf/`, `docs/design/`)
-- [x] **R#3:** Relational Database Schema + Full Data Dictionary _(Data dictionary & mapping complete in `docs/design/`; SQL Server DDL pending)_
+- [x] **R#3:** Relational Database Schema + Full Data Dictionary (mapping in `docs/design/`, SQL Server DDL in `database/01_ddl/`)
 - [ ] **R#4:** DQL Analytical Reports (`SELECT` queries, output screenshots, Relational Algebra; covering Aggregates, Set Operators, Conditions, Joins)
 
 ### Bonus Requirements _(All required for bonus marks)_

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frontend Design"
+  short_description: "Build JavaScript workflows for the municipal waste system"
+  default_prompt: "Use $frontend-design to implement a role-specific screen from the MVP matrix."

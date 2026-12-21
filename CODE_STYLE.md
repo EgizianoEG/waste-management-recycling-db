@@ -1,6 +1,6 @@
 # Coding, Database & Documentation Standards
 
-This file defines the naming, formatting, and collaboration rules for the **Waste Management & Recycling System**. All files follow `.editorconfig` (UTF-8 encoding, LF line endings, 4-space indentation for SQL and Python, 2-space indentation for JavaScript/TypeScript/JSON/Markdown).
+This file defines the naming, formatting, and collaboration rules for the **Waste Management & Recycling System**. All files follow `.editorconfig` (UTF-8 encoding, LF line endings, 4-space indentation for SQL and Python, 2-space indentation for JavaScript/JSON/Markdown).
 
 ---
 
@@ -72,7 +72,7 @@ Always name constraints explicitly so error messages and schema diffs stay reada
 
 ## 3. React + Vite Frontend Conventions
 
-- **Formatting:** 2-space indentation, `PascalCase` for React component files (`SmartBinList.tsx` / `.jsx`), and `camelCase` for hooks, utilities, and variables.
+- **Language and formatting:** JavaScript only with 2-space indentation. Use `PascalCase` for React components (`SmartBinList.jsx`) and `camelCase` for hooks, utilities and variables (`useSmartBins.js`). Generate UI components in JSX.
 - **Structure:** Organize code by feature under `src/features/` matching the six SRS modules (`bins`, `fleet`, `trips`, `recycling`, `requests`, `auth`, `reports`).
 - **API Layer:** Keep all HTTP calls centralized in `src/api/` rather than calling `fetch` directly inside UI components.
 - **UX Baseline:** Every form and table view should show clear loading indicators, inline validation errors, and confirmation prompts before destructive or status-changing actions.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI and UX Review"
+  short_description: "Check role workflows, accessibility and API feedback"
+  default_prompt: "Use $ui-ux-review to check the changed frontend workflow before handoff."
