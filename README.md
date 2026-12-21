@@ -26,11 +26,17 @@ A relational database platform for managing municipal waste collection, recyclin
 
 ---
 
-## Frontend handoff
+## Frontend
 
-Start with the [screen and role matrix](docs/design/FRONTEND_DECISIONS.md) and [design system](DESIGN.md). Build with React + Vite using JavaScript and JSX only. Follow the [backend setup](backend/README.md) and inspect FastAPI at `/docs` before wiring screens.
+The React + Vite UI is in `frontend/`. It follows the [screen and role matrix](docs/design/FRONTEND_DECISIONS.md), [design system](DESIGN.md), and backend API contract. Configure `VITE_API_BASE_URL` in `frontend/.env` if the API is not running at `http://127.0.0.1:8000`, then run:
 
-The [agent guide](AGENTS.md) links the tracked design, review and Google Modern Web Guidance skills. For a first workflow, use the `frontend-design` skill to build citizen registration, then `ui-ux-review` to check validation and keyboard access.
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Run `npm run build` from `frontend/` to verify a production build. Start the API using the [backend setup](backend/README.md); the UI does not provide mock operational data. See the [agent guide](AGENTS.md) for the tracked design, implementation, and review skills.
 
 ## Repository Documentation
 
