@@ -101,7 +101,7 @@ function InputField({ field, register, errors, controlId }) {
 export default function FormDialog({
   open,
   title,
-  fields,
+  fields = [],
   initialValues,
   submitLabel,
   isPending,
@@ -111,12 +111,12 @@ export default function FormDialog({
 }) {
   const [submitError, setSubmitError] = useState(null);
   const schema = useMemo(() => buildSchema(fields), [fields]);
-  const defaults = useMemo(() => Object.fromEntries(fields.map((field) => [
-    field.name,
-    field.type === 'number' && initialValues?.[field.name] !== null && initialValues?.[field.name] !== undefined
-      ? Number(initialValues[field.name])
-      : initialValues?.[field.name] ?? (field.type === 'checkbox' ? false : ''),
-  ])), [fields, initialValues]);
+  const defaults = useMemo(() => Object.fromEntries(fields.map((field) => {
+    const raw = initialValues?.[field.name];
+    if (field.type === 'checkbox') return [field.name, Boolean(raw)];
+    if (field.type === 'number') return [field.name, raw !== null && raw !== undefined && raw !== '' ? Number(raw) : ''];
+    return [field.name, raw !== null && raw !== undefined ? String(raw) : ''];
+  })), [fields, initialValues]);
   const {
     register,
     handleSubmit,

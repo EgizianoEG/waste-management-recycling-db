@@ -57,6 +57,7 @@ export function RecyclingPage() {
   const queryClient = useQueryClient();
   const [active, setActive] = useState('incoming');
   const [intakeOpen, setIntakeOpen] = useState(false);
+  const [intakeInitial, setIntakeInitial] = useState({});
   const [batchOpen, setBatchOpen] = useState(false);
   const [lastIntake, setLastIntake] = useState(null);
   const incoming = useQuery({
@@ -104,7 +105,7 @@ export function RecyclingPage() {
       <header className="page-header">
         <div><p className="eyebrow">Facility operations</p><h1>Recycling operations</h1><p className="page-intro">Record intake and processing; display the inspection decisions and mass-balance results returned by the API.</p></div>
         <div className="action-row">
-          <button className="button button-secondary" type="button" onClick={() => { intake.reset(); setIntakeOpen(true); }}>Record intake</button>
+          <button className="button button-secondary" type="button" onClick={() => { intake.reset(); setIntakeInitial({}); setIntakeOpen(true); }}>Record intake</button>
           <button className="button button-primary" type="button" onClick={() => { batch.reset(); setBatchOpen(true); }}>Create batch</button>
         </div>
       </header>
@@ -125,7 +126,7 @@ export function RecyclingPage() {
               { key: 'total_collected_kg', label: 'Collected (kg)' },
               { key: 'trip_status', label: 'Status' },
             ]}
-            actions={(row) => <button className="button button-quiet" type="button" onClick={() => { setActive('incoming'); intake.reset(); setIntakeOpen(true); }}>Record intake</button>}
+            actions={(row) => <button className="button button-quiet" type="button" onClick={() => { setActive('incoming'); intake.reset(); setIntakeInitial({ trip_id: row.trip_id }); setIntakeOpen(true); }}>Record intake</button>}
           />
         ) : active === 'loads' ? (
           <DataTable
@@ -168,10 +169,11 @@ export function RecyclingPage() {
         open={intakeOpen}
         title="Record intake load"
         fields={INTAKE_FIELDS}
+        initialValues={intakeInitial}
         submitLabel="Save intake"
         isPending={intake.isPending}
         error={intake.error}
-        onClose={() => setIntakeOpen(false)}
+        onClose={() => { setIntakeOpen(false); setIntakeInitial({}); }}
         onSubmit={(values) => intake.mutateAsync(values)}
       />
       <FormDialog

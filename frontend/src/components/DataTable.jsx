@@ -13,8 +13,11 @@ function formatCell(value, key) {
     const date = new Date(value);
     if (!Number.isNaN(date.getTime())) {
       return new Intl.DateTimeFormat(undefined, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
         timeZoneName: 'short',
       }).format(date);
     }

@@ -1,4 +1,44 @@
+import { Component } from 'react';
 import { AlertCircle, RefreshCw } from 'lucide-react';
+
+export class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <main className="standalone-page">
+          <section className="panel state-panel error-panel" role="alert">
+            <AlertCircle aria-hidden="true" />
+            <div>
+              <h1>Something went wrong</h1>
+              <p>{this.state.error.message || 'An unexpected rendering error occurred.'}</p>
+              <button
+                className="button button-secondary"
+                type="button"
+                onClick={() => {
+                  this.setState({ error: null });
+                  window.location.reload();
+                }}
+              >
+                <RefreshCw size={16} aria-hidden="true" />
+                Reload page
+              </button>
+            </div>
+          </section>
+        </main>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 export function LoadingState({ label = 'Loading…' }) {
   return <p className="state-message" role="status">{label}</p>;

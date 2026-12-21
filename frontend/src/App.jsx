@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppShell from './components/AppShell.jsx';
-import { ErrorState, LoadingState } from './components/States.jsx';
+import { ErrorBoundary, ErrorState, LoadingState } from './components/States.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { useAuth } from './features/auth/AuthProvider.jsx';
 import { ROLE_HOME } from './navigation.js';
@@ -56,7 +56,8 @@ export default function App() {
   if (bootstrapError) return <SessionProblem />;
 
   return (
-    <Suspense fallback={<LoadingState label="Loading workspace…" />}>
+    <ErrorBoundary>
+      <Suspense fallback={<LoadingState label="Loading workspace…" />}>
       <Routes>
         <Route path="/" element={<RootRedirect />} />
         <Route path="/login" element={<LoginPage />} />
@@ -113,6 +114,7 @@ export default function App() {
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </Suspense>
+      </Suspense>
+    </ErrorBoundary>
   );
 }

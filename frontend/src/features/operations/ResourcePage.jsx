@@ -192,11 +192,11 @@ export default function ResourcePage({ definition, inline = false }) {
         )}
       </section>
 
-      {canWrite && definition.createFields && (
+      {canWrite && (definition.createFields || definition.editFields) && (
         <FormDialog
           open={formOpen}
           title={editing ? `Edit ${definition.title.toLowerCase()}` : definition.createLabel || `Add ${definition.title.toLowerCase()}`}
-          fields={editing ? definition.editFields || definition.createFields : definition.createFields}
+          fields={editing ? (definition.editFields || definition.createFields || []) : (definition.createFields || definition.editFields || [])}
           initialValues={pendingStatusChange?.values || editing || {}}
           submitLabel={editing ? 'Save changes' : definition.createLabel || 'Create record'}
           isPending={saveMutation.isPending}

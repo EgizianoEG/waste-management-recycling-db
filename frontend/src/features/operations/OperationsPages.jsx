@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { get, post, remove } from '../../api/client.js';
+import { useAuth } from '../auth/AuthProvider.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import FormDialog from '../../components/FormDialog.jsx';
 import ModalDialog from '../../components/ModalDialog.jsx';
@@ -83,9 +84,11 @@ function BinTools() {
 }
 
 export function BinsPage() {
+  const { user } = useAuth();
+  const canWriteBins = ['APP_ADMIN', 'APP_DISPATCHER'].includes(user?.role_code);
   return (
     <>
-      <BinTools />
+      {canWriteBins && <BinTools />}
       <ResourcePage definition={RESOURCE_DEFINITIONS.bins} />
     </>
   );
