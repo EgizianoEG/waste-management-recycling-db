@@ -127,3 +127,19 @@ Before handoff, verify the following against the running API and seeded accounts
 - Tables and forms remain usable on desktop and mobile with keyboard navigation, zoom and touch.
 - Dialogs, status badges and charts meet the accessibility conventions above.
 - The page headings, units, important results and relevant record identifiers are legible in screenshots for the academic report.
+
+## 8. Prototype references
+
+These mockups use sample data to illustrate how three roles interact with bin B-104. Use the [screen and role matrix](docs/design/FRONTEND_DECISIONS.md) for API permissions.
+
+### Dispatcher overview
+
+![Desktop dashboard showing bin alerts and open requests by priority](docs/design/prototypes/dispatcher.png)
+
+### Mobile workflows
+
+The citizen role cannot list bins. Replace the illustrated dropdown with an optional numeric bin ID field or omit it.
+
+| Driver records a pickup | Citizen reports an overflowing bin |
+| --- | --- |
+| <img src="docs/design/prototypes/driver.png" width="320" alt="Record pickup with outcome, fill percentage and weight"> | <img src="docs/design/prototypes/citizen.png" width="320" alt="New service request with category, zone and optional details"> |
