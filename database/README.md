@@ -4,6 +4,32 @@ This directory contains all versioned T-SQL scripts for the **Waste Management &
 
 ---
 
+## Fresh local setup (Git Bash)
+
+Start SQL Server and open **Git Bash** (or bash on macOS/Linux) in the repository root as a user with SQL Server sysadmin rights. Run this once on a fresh instance:
+
+```bash
+./database/initialize.sh
+```
+
+For SQL Express, run:
+
+```bash
+./database/initialize.sh '.\SQLEXPRESS'
+```
+
+For SQL Authentication instead of Windows Authentication, pass `DB_USER` and `DB_PASSWORD`:
+
+```bash
+DB_USER=sa DB_PASSWORD='<password>' ./database/initialize.sh localhost
+```
+
+The script creates `WasteManagementDB`, runs the files below in order, and prints the role checks from `verify_rbac.sql` (look for eight `PASS` messages and no `FAIL` messages). Connect in SSMS with Windows Authentication and refresh Databases.
+
+The script replaces the six placeholder passwords in a temporary copy and saves the generated passwords to a `chmod 600` file under `$LOCALAPPDATA` (or `~/.local/share` on macOS/Linux) as `WasteManagementDB-logins-<timestamp>.env`. SQL logins require Mixed Mode to sign in. For an optional SQL Auth service login used by the FastAPI backend, see `04_security_roles/03_create_app_service_login.sql`.
+
+Existing project logins or an existing database stop fresh setup without modifying anything. If a later step fails, inspect the last printed script before resuming manually.
+
 ## 1. Execution Order
 
 Create or select your target database (for example, `WasteManagementDB`), then execute the scripts in order:
