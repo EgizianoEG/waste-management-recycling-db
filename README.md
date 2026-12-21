@@ -72,7 +72,7 @@ The [agent guide](AGENTS.md) links the tracked design, review and Google Modern 
 
 All ERD, normalization, mapping, and relational-schema diagrams are generated from [`docs/design/12_entity_catalog_28.md`](./docs/design/12_entity_catalog_28.md) so the diagrams, data dictionary, and proofs stay synchronized.
 
-**Prerequisites:** Python 3.11+ (standard library only) and [Graphviz](https://graphviz.org/download/) (`dot` and `neato`).
+**Prerequisites:** Python 3.11+ for verification. For rendering, install Graphviz, Node.js, Playwright and pdfplumber following the [setup guide](tools/diagram-build/README.md#setup-for-rendering).
 
 Run from the repository root (works on Windows, macOS, and Linux):
 

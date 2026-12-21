@@ -25,9 +25,10 @@ Generating everything from the catalog makes that class of error structurally im
 | `erdgen.py` | Chen ERD: `full` (one sheet), `map` (inter-module), `modules` (six per-module sheets) |
 | `schemagen.py` | relational-schema diagram; `compact` for the keys-only overview |
 | `normgen.py` | the 14 BEFORE→AFTER normalization strips; `1` / `2` split them across two A3 sheets |
-| `beforegen.py` | the pre-normalization ERD; `full` keeps every attribute, default trims to keys + violations for A3 |
-| `ertormgen.py` | splits the Lecture-5 7-step walkthrough across two A3 sheets |
+| `beforegen.py` | the pre-normalization ERD; `full` keeps every attribute, default trims to keys + violations for A2 |
+| `ertormgen.py` | splits the seven-step walkthrough across two A3 sheets |
 | `rationalegen.py` | `ENTITY_REFERENCE.md`: per-entity, per-relationship, per-FK rationale |
+| `print_layout.cjs` | shared key strokes, caption masks, ISO page sizing and PNG export |
 | `readmegen.py` | the measured print-size table in `docs/erd/README.md` |
 | `fixglyphs.py` | wraps glyphs Helvetica lacks (`◇ ∪ ⟷ ⊙ ⊂`) in a symbol font |
 | `build_all.sh` | regenerates and renders everything as SVG + PDF |
@@ -78,4 +79,21 @@ python tools/diagram-build/build.py png       # render the 6 complete 150 dpi PN
 python tools/diagram-build/build.py verify    # run the 4 consistency checks without re-rendering
 ```
 
-Requires **Python 3.11+** (standard library only) and **Graphviz** (tested on 16.1.3). On macOS/Linux, use `python3` if `python` is not mapped.
+### Setup for rendering
+
+The four semantic checks use Python 3.11+ alone. Rebuilding the artwork also needs Graphviz (tested with 16.1.3), Node.js 22+ and Playwright. The PDF print guide uses pdfplumber. Install the rendering dependencies from the repository root in your Python environment.
+
+```bash
+python -m pip install pdfplumber==0.11.9
+npm install --prefix tools/diagram-build --no-save --package-lock=false playwright@1.62.1
+# Install Chromium on macOS or Linux. Windows defaults to installed Edge.
+node tools/diagram-build/node_modules/playwright/cli.js install chromium
+```
+
+Set `DIAGRAM_BROWSER=chromium` to use Playwright Chromium on Windows or `DIAGRAM_BROWSER=chrome` for installed Chrome. The headless browser processes local SVG offline. Layout can vary with system fonts, browser and Graphviz versions.
+
+### Print checks
+
+Graphviz produces the base vectors. The shared renderer measures each key in the browser, draws separate strokes below underscores and exports the corrected artwork to SVG, PDF or PNG. Sheets 08, 15 and 16 use A1, sheet 09 uses A2 and the rest use A3. Print at actual size. The guide checks page count, ISO dimensions, missing replacement glyphs and text bounds and reports the smallest printed text per sheet.
+
+Review the printed pages in color and grayscale, especially the recursive roles on sheets 06 and 08, specialization on 03, cardinalities on 09 and multiline keys on 10 to 14. Structural checks cannot detect connector or label collisions.

@@ -11,11 +11,16 @@
 graph ERD_Chen_30_Before {
     graph [ layout=neato, overlap=false, splines=true, sep="+12",
             fontname="Helvetica", labelloc="t",
-            label=<<B>BEFORE normalization — denormalized Chen ERD (21 entities)</B><BR/>
-                   <FONT POINT-SIZE="10" COLOR="#B00020">RED = 1NF/UNF violation (non-atomic, repeating group)</FONT><BR/>
-                   <FONT POINT-SIZE="10" COLOR="#E65100">ORANGE = 3NF violation (transitive FD) or anomaly-prone NULL inheritance</FONT>> ];
-    node [ fontname="Helvetica", fontsize=9 ];
-    edge [ fontname="Helvetica", fontsize=8, color="#555555", len=0.9 ];
+            label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+                <TR><TD ALIGN="LEFT" COLSPAN="2"><FONT POINT-SIZE="20"><B>ERD Before Normalization</B></FONT><BR ALIGN="LEFT"/><FONT POINT-SIZE="13">Denormalized Chen model (21 entities)</FONT></TD></TR>
+                <TR><TD ALIGN="LEFT" COLSPAN="2"><FONT POINT-SIZE="11">Repeating groups prevent atomic storage. Redundant dependent values can diverge.<BR ALIGN="LEFT"/>Merged roles create sparse fields, and single history values overwrite past events.<BR ALIGN="LEFT"/>ATTRIBUTE_SCOPE See sheets 10 and 11 for the 14 corrections.</FONT></TD></TR>
+                <TR><TD BGCOLOR="#FFCDD2" ALIGN="LEFT"><B><FONT COLOR="#B00020" POINT-SIZE="11">UNF / 1NF defect</FONT></B></TD><TD ALIGN="LEFT"><FONT POINT-SIZE="11">Repeating groups or non-atomic values</FONT></TD></TR>
+                <TR><TD BGCOLOR="#FFE0B2" ALIGN="LEFT"><B><FONT COLOR="#A63C00" POINT-SIZE="11">Anomaly risk</FONT></B></TD><TD ALIGN="LEFT"><FONT POINT-SIZE="11">Transitive dependency, sparse role data or history loss</FONT></TD></TR>
+                <TR><TD BGCOLOR="#F4F6FA" ALIGN="LEFT"><B><FONT POINT-SIZE="11" COLOR="#1F4E79">Entity / <U>key</U></FONT></B></TD><TD ALIGN="LEFT"><FONT POINT-SIZE="11">Box / underlined attribute</FONT></TD></TR>
+                <TR><TD BGCOLOR="#FFF2CC" ALIGN="LEFT"><B><FONT POINT-SIZE="11" COLOR="#805500">Relationship</FONT></B></TD><TD ALIGN="LEFT"><FONT POINT-SIZE="11">Diamond. 1, N and 0..1 indicate cardinality. Double lines mean total participation.</FONT></TD></TR>
+            </TABLE>> ];
+    node [ fontname="Helvetica", fontsize=11 ];
+    edge [ fontname="Helvetica", fontsize=11, color="#555555", len=0.9 ];
 
     // ========== ENTITY RECTANGLES ==========
     node [ shape=box, style="filled", fillcolor="#F4F6FA", color="#1F4E79", penwidth=1.5, fontsize=11, width=1.2, height=0.5 ];
@@ -28,7 +33,7 @@ graph ERD_Chen_30_Before {
     ROLE_E [label="ROLE"]; USER_ACCOUNT; AUDIT_LOG; NOTIFICATION;
 
     // ========== ATTRIBUTE OVALS ==========
-    node [ shape=ellipse, style="", fillcolor="white", color="#444444", penwidth=1.0, peripheries=1, fontsize=8, width=0.55, height=0.3 ];
+    node [ shape=ellipse, style="", fillcolor="white", color="#444444", penwidth=1.0, peripheries=1, fontsize=11, width=0.55, height=0.3 ];
 
     // ---------- WASTE_CODE (clean — same as AFTER) ----------
     wc_id [label=<<U>waste_code_id</U>>]; wc_cd [label=<<U>code</U>>]; wc_hz [label="is_hazardous"];
@@ -165,7 +170,7 @@ graph ERD_Chen_30_Before {
 
     // ========== RELATIONSHIPS (diamonds) ==========
     node [ shape=diamond, style="filled", fillcolor="#FFF2CC", color="#A66F00",
-           penwidth=1.2, peripheries=1, fontsize=9, width=0.9, height=0.5 ];
+           penwidth=1.2, peripheries=1, fontsize=11, width=0.9, height=0.5 ];
 
     R_classifies [label="classifies"];      R_houses [label="houses"];
     R_contains_bin [label="contains"];      R_served_by_rt [label="served_by"];
