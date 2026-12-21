@@ -34,7 +34,7 @@ From the official course specification, the platform manages municipal waste col
 | **Frontend Web GUI Lead** | `#Bonus` React + Vite CRUD & Reporting Interface |
 | **Backend & Team Lead** | FastAPI + `pyodbc` API, Repo Organization, Standards |
 
-### 1.3 Explicit Out-of-Scope Boundaries
+### 1.3 Explicit Out-of-Scope Boundaries & MVP API Split
 
 To deliver a complete, well-tested system by December 22, the following items are intentionally excluded:
 
@@ -42,6 +42,7 @@ To deliver a complete, well-tested system by December 22, the following items ar
 - **External SMS or email gateways:** One-Time Passwords (OTP) are hashed and validated in the database, but displayed in a development demo banner or backend log instead of calling paid third-party messaging providers.
 - **Billing and payment processing:** Citizens do not pay invoices or earn financial reward points in this scope.
 - **Always-on background worker daemons:** Periodic checks (such as flagging offline sensors or escalating overdue tickets) are implemented as SQL Server stored procedures triggered on demand from the Admin or Dispatcher interface.
+- **MVP API/GUI Deferred Endpoints:** While all 28 tables exist and are seeded in SQL Server, write CRUD for `fuel_log`, `vehicle_maintenance_order`, `employee`/`driver`/`facility_inspector` onboarding, and `collection_schedule` is deferred past the Dec 22 MVP. Read-only staff dropdowns, `dbo.vw_public_zone_schedules`, and truck `IN_PROGRESS` status guards remain in MVP. True SQL `DELETE` is exposed on `truck_stream_compatibility`, `route_bin_stop`, and unreferenced `SCHEDULED` `collection_trip` rows (`409 Conflict` when dependent rows exist), while master tables use soft deletes (`deleted_at`). See [docs/design/BACKEND_DECISIONS.md](./docs/design/BACKEND_DECISIONS.md).
 
 ---
 
@@ -100,8 +101,8 @@ All 8 views live in `dbo` with ownership chaining (`dbo` owns both tables and vi
 
 - **FR-01:** Manage regulatory `waste_code` entries (List-of-Waste code, description, `is_hazardous`), geographic `zone` records (code, name, area in km², population), and `waste_stream` categories (`GEN`, `REC`, `ORG`, `BULKY`, `HAZ`) linked to `waste_code` with `is_divertible` and `is_hazmat_required` flags. Note that `waste_code.is_hazardous` captures regulatory classification, while `waste_stream.is_hazmat_required` governs whether hauling that stream requires a hazmat-certified driver.
 - **FR-02:** Register and update `smart_bin` assets linked to one zone and one waste stream, including calibration depths (`empty_depth_cm > full_depth_cm >= 3.0`) and an alert threshold (default 80%).
-- **FR-03:** Ingest `bin_sensor_reading` records, compute clamped fill percentage `0..100`, update `smart_bin.current_fill_pct` and `last_reading_at`, and automatically set bin status to `ALERT_FULL` (>= threshold) or `OVERFLOWING` (>= 95%).
-- **FR-04:** Flag bins as `MAINTENANCE` when temperature >= 60 °C, battery < 15%, or tilt is detected, and flag `SENSOR_OFFLINE` via a health-check stored procedure when no reading arrives for more than 24 hours.
+- **FR-03:** Ingest `bin_sensor_reading` records, compute clamped fill percentage rounded to 2 decimal places (`DECIMAL(5,2)`) using `round(clamp(((empty_depth_cm - measured_distance_cm) / (empty_depth_cm - full_depth_cm)) * 100, 0, 100), 2)`, update `smart_bin.current_fill_pct` and `last_reading_at`, and automatically set bin status to `ALERT_FULL` (>= threshold) or `OVERFLOWING` (>= 95.00%).
+- **FR-04:** Flag bins as `MAINTENANCE` when temperature >= 60 °C, battery < 15%, or tilt is detected, and flag `SENSOR_OFFLINE` via a health-check stored procedure when no reading arrives for more than 24 hours. On reading ingestion, enforce status precedence `MAINTENANCE > OVERFLOWING > ALERT_FULL > ACTIVE`; a valid reading clears `SENSOR_OFFLINE`, and `RETIRED` bins are never auto-reactivated.
 
 ### M2: Fleet & Workforce
 
@@ -115,7 +116,7 @@ All 8 views live in `dbo` with ownership chaining (`dbo` owns both tables and vi
 - **FR-09:** Create `collection_route` templates scoped to one zone and one waste stream, with ordered `route_bin_stop` entries. All stops on a route must belong to that route's zone and waste stream.
 - **FR-10:** Define recurring `collection_schedule` entries (day of week, shift start/end, effective date range) for each route.
 - **FR-11:** Dispatch a `collection_trip` after verifying truck availability, truck-to-stream compatibility, driver eligibility, and no overlapping active trips for that truck or driver.
-- **FR-12:** Allow drivers to log `trip_bin_pickup` outcomes (`COLLECTED`, `SKIPPED_LOW_FILL`, `BLOCKED`, `NOT_OUT`, `MISSED`). Logging `COLLECTED` resets `smart_bin.current_fill_pct` to `0`; logging `BLOCKED`, `NOT_OUT`, or `MISSED` requires both an `exception_reason` and `proof_photo_url`.
+- **FR-12:** Allow drivers to log `trip_bin_pickup` outcomes (`COLLECTED`, `SKIPPED_LOW_FILL`, `BLOCKED`, `NOT_OUT`, `MISSED`). Logging `COLLECTED` resets `smart_bin.current_fill_pct` to `0.00` and transitions `ALERT_FULL`/`OVERFLOWING` back to `ACTIVE` (preserving `MAINTENANCE`, `SENSOR_OFFLINE`, and `RETIRED`); logging `BLOCKED`, `NOT_OUT`, or `MISSED` requires both an `exception_reason` and `proof_photo_url`.
 - **FR-13:** Support ad-hoc recovery trips (`schedule_id IS NULL`) to clear missed pickups or overflowing bins outside the regular timetable.
 
 ### M4: Recycling Center Operations
@@ -127,15 +128,15 @@ All 8 views live in `dbo` with ownership chaining (`dbo` owns both tables and vi
 
 ### M5: Citizen Reports & Service Requests
 
-- **FR-18:** Allow citizens to submit `service_request` tickets (missed pickup, overflowing bin, damaged bin, illegal dumping, bulky pickup). Automatically assign priority (`P1_URGENT` = 4h, `P2_HIGH` = 24h, `P3_STANDARD` = 48h, `P4_LOW` = 120h) and compute `sla_due_at`.
+- **FR-18:** Allow citizens to submit `service_request` tickets (missed pickup, overflowing bin, damaged bin, illegal dumping, bulky pickup). Automatically assign default priority by category (`OVERFLOW` -> `P1_URGENT` = 4h, `MISSED_PICKUP` / `DAMAGED_BIN` -> `P2_HIGH` = 24h, `ILLEGAL_DUMP` -> `P3_STANDARD` = 48h, `BULKY_PICKUP` / `OTHER` -> `P4_LOW` = 120h), allow dispatcher priority override, and compute persisted `sla_due_at`.
 - **FR-19:** Support linking duplicate reports to an existing parent ticket via `duplicate_of_request_id` so field work is not duplicated.
 - **FR-20:** Allow dispatchers to assign tickets to employees, update status (`OPEN`, `ASSIGNED`, `IN_PROGRESS`, `ON_HOLD`, `RESOLVED`, `CLOSED`, `CANCELLED`), and require non-empty `resolution_notes` upon resolution or closure. SLA clock pausing is intentionally omitted so `sla_due_at` and `is_sla_met` remain deterministic `PERSISTED` computed columns (see `BR-05`).
 - **FR-21:** Append every status change to `request_status_history` and flag overdue open tickets (`is_escalated = 1`) via an on-demand SLA check stored procedure.
 
 ### M6: Accounts, OTP, Audit & Security
 
-- **FR-22:** Support user registration and login using salted password hashes (minimum 8 characters, lockout for 15 minutes after 10 consecutive failed login attempts).
-- **FR-23:** Generate single-use, 6-digit hashed `otp_verification` challenges with a 5-minute expiry and a maximum of 5 verification attempts. Creating a new OTP invalidates prior unused OTPs for the same user and purpose.
+- **FR-22:** Support atomic citizen self-registration (`POST /auth/register`, creating `user_account` + `citizen` with `APP_CITIZEN`; staff accounts remain admin-managed) and login using PBKDF2-HMAC-SHA256 salted password hashes (minimum 8 characters, lockout for 15 minutes after 10 consecutive failed login attempts) issuing HS256 JWT tokens.
+- **FR-23:** Generate single-use, 6-digit salted SHA-256 hashed `otp_verification` challenges with a 5-minute expiry and a maximum of 5 verification attempts via standalone `/auth/otp/request` and `/auth/otp/verify` endpoints (`demo_otp` returned and logged when `APP_ENV=development`). Creating a new OTP invalidates prior unused OTPs for the same user and purpose.
 - **FR-24:** Record `audit_log` entries for privileged mutations (`INSERT`, `UPDATE`, `DELETE`) across core domain and account tables, capturing actor ID, table name, record key, timestamp, and before/after JSON payloads.
 
 ---
