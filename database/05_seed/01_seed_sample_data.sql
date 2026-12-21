@@ -34,20 +34,20 @@ VALUES
 GO
 
 -- =============================================================================
--- 2. dbo.user_account (demo salted SHA-256 placeholder hashes)
+-- 2. dbo.user_account (PBKDF2-HMAC-SHA256, 200k iters; demo password: DemoPass#2026)
 -- =============================================================================
 INSERT INTO dbo.user_account (username, email, password_hash, password_salt, role_id, is_active, failed_login_count, last_login_at)
 VALUES
-    (N'admin_kareem',   N'kareem.admin@alxwaste.gov.eg',     N'HASH_DEMO_ADMIN_9F86D081884C7D659A2FEAA0C55AD015',   N'salt_adm_01', 1, 1, 0, '2026-12-19 08:15:00'),
-    (N'disp_salma',     N'salma.dispatch@alxwaste.gov.eg',   N'HASH_DEMO_DISP_8C6976E5B5410415BDE908BD4DEE15DF',    N'salt_dsp_01', 2, 1, 0, '2026-12-19 07:45:00'),
-    (N'drv_hassan',     N'hassan.driver@alxwaste.gov.eg',    N'HASH_DEMO_DRV1_4B227777D4DD1FC61C6F884F48641D02',    N'salt_drv_01', 3, 1, 0, '2026-12-19 06:00:00'),
-    (N'drv_tarek',      N'tarek.driver@alxwaste.gov.eg',     N'HASH_DEMO_DRV2_EF2D127DE37B942BAAD06145E54B0C61',    N'salt_drv_02', 3, 1, 0, '2026-12-19 06:10:00'),
-    (N'drv_mahmoud',    N'mahmoud.driver@alxwaste.gov.eg',   N'HASH_DEMO_DRV3_E7F6C011776E8DB7CD330B54174FD76F',    N'salt_drv_03', 3, 1, 0, '2026-12-18 14:20:00'),
-    (N'insp_nadia',     N'nadia.inspector@alxwaste.gov.eg',  N'HASH_DEMO_INS1_7902699BE42C8A8E46FBBB4501726517',    N'salt_ins_01', 4, 1, 0, '2026-12-19 09:00:00'),
-    (N'insp_omar',      N'omar.inspector@alxwaste.gov.eg',   N'HASH_DEMO_INS2_2C624232CDD221771294DFBB310ACA00',    N'salt_ins_02', 4, 1, 0, '2026-12-19 09:05:00'),
-    (N'anly_dina',      N'dina.analyst@alxwaste.gov.eg',     N'HASH_DEMO_ANL1_19581E27DE7CED00FF1CE50B2047E7A5',    N'salt_anl_01', 5, 1, 0, '2026-12-19 10:00:00'),
-    (N'cit_youssef',    N'youssef.ali@example.com',          N'HASH_DEMO_CIT1_4A44DC15364204A80FE80E9039455CC1',    N'salt_cit_01', 6, 1, 0, '2026-12-18 19:30:00'),
-    (N'cit_mona',       N'mona.farid@example.com',           N'HASH_DEMO_CIT2_4FC82B26AECB47D2868C4EFBE3581732',    N'salt_cit_02', 6, 1, 1, '2026-12-19 11:15:00');
+    (N'admin_kareem',   N'kareem.admin@alxwaste.gov.eg',     N'9f8430e6bc2b039911c9327084a3df4201f6b8eddacf03f624a980396f1fb244',   N'salt_adm_01', 1, 1, 0, '2026-12-19 08:15:00'),
+    (N'disp_salma',     N'salma.dispatch@alxwaste.gov.eg',   N'1b39265842ab6f5fd9c3379a443dbb176e707a3e1a5c6d9e79dd86f79baf85b6',   N'salt_dsp_01', 2, 1, 0, '2026-12-19 07:45:00'),
+    (N'drv_hassan',     N'hassan.driver@alxwaste.gov.eg',    N'b627049264422eb0e5bc179638169f5476114666904073e068738628c55a1c3e',   N'salt_drv_01', 3, 1, 0, '2026-12-19 06:00:00'),
+    (N'drv_tarek',      N'tarek.driver@alxwaste.gov.eg',     N'41e39a9960eabe9404632976b798c0096cc01a1393963c3ea08fabbde15e8254',   N'salt_drv_02', 3, 1, 0, '2026-12-19 06:10:00'),
+    (N'drv_mahmoud',    N'mahmoud.driver@alxwaste.gov.eg',   N'a4142440c3662108de6c5e8aa5a5d04d4f0112f9945f0f3c1c4114512c65c2f4',   N'salt_drv_03', 3, 1, 0, '2026-12-18 14:20:00'),
+    (N'insp_nadia',     N'nadia.inspector@alxwaste.gov.eg',  N'f05bd135085107e5e7f0935918cb84dff5f0b5b0fea8b2c04bb60733579b4c73',   N'salt_ins_01', 4, 1, 0, '2026-12-19 09:00:00'),
+    (N'insp_omar',      N'omar.inspector@alxwaste.gov.eg',   N'c9d158fda188e8f561ee4e8a9f8607cb9b9824b7175515612bfcd80ddc9baadc',   N'salt_ins_02', 4, 1, 0, '2026-12-19 09:05:00'),
+    (N'anly_dina',      N'dina.analyst@alxwaste.gov.eg',     N'bc48e426cbfb8438a17e6c8159b64a2fd2ea6d2d3bbad6650f7e624a6d39c948',   N'salt_anl_01', 5, 1, 0, '2026-12-19 10:00:00'),
+    (N'cit_youssef',    N'youssef.ali@example.com',          N'9daa1325663545c072e2454ca6ede79b7cf4db93f0a1241a5ec4fc620e24acc2',   N'salt_cit_01', 6, 1, 0, '2026-12-18 19:30:00'),
+    (N'cit_mona',       N'mona.farid@example.com',           N'f3cee7a2b50e04372193bda0021fd28999e78861aeace0aa6752aee4dd85a7b1',   N'salt_cit_02', 6, 1, 1, '2026-12-19 11:15:00');
 GO
 
 -- =============================================================================
@@ -134,11 +134,11 @@ GO
 INSERT INTO dbo.truck
     (plate_number, vin, truck_type, max_payload_kg, tare_weight_kg, compaction_ratio, has_sealed_body, status, last_tare_verified_at)
 VALUES
-    (N'ALX-101-AA', '1HTMMAAM94H654321', N'COMPACTOR',       12000.00, 7800.00, 3.50, 1, N'ACTIVE',      '2026-11-15 09:00:00'),
-    (N'ALX-102-BB', '1HTMMAAM94H654322', N'REAR_LOADER',     10000.00, 6900.00, 2.80, 0, N'ACTIVE',      '2026-11-20 09:00:00'),
-    (N'ALX-103-CC', '1HTMMAAM94H654323', N'SPLIT_BODY',      11000.00, 7400.00, 2.50, 1, N'ACTIVE',      '2026-11-25 09:00:00'),
-    (N'ALX-104-DD', '1HTMMAAM94H654324', N'ENCLOSED_HAZMAT',  6000.00, 5200.00, 1.00, 1, N'ACTIVE',      '2026-12-01 09:00:00'),
-    (N'ALX-105-EE', NULL,                N'FLATBED',          8500.00, 5800.00, 1.00, 0, N'MAINTENANCE', '2026-10-10 09:00:00');
+    (N'س ر ف | 1482', '1HTMMAAM94H654321', N'COMPACTOR',       12000.00, 7800.00, 3.50, 1, N'ACTIVE',      '2026-11-15 09:00:00'),
+    (N'س م ن | 5239', '1HTMMAAM94H654322', N'REAR_LOADER',     10000.00, 6900.00, 2.80, 0, N'ACTIVE',      '2026-11-20 09:00:00'),
+    (N'أ ق ص | 3076', '1HTMMAAM94H654323', N'SPLIT_BODY',      11000.00, 7400.00, 2.50, 1, N'ACTIVE',      '2026-11-25 09:00:00'),
+    (N'ج د ع | 8415', '1HTMMAAM94H654324', N'ENCLOSED_HAZMAT',  6000.00, 5200.00, 1.00, 1, N'ACTIVE',      '2026-12-01 09:00:00'),
+    (N'ب و ل | 6923', NULL,                N'FLATBED',          8500.00, 5800.00, 1.00, 0, N'MAINTENANCE', '2026-10-10 09:00:00');
 GO
 
 -- =============================================================================

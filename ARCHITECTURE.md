@@ -8,16 +8,91 @@
 
 ## 1. High-Level System Architecture
 
-The application uses a clean three-tier architecture centered around Microsoft SQL Server. The backend executes **raw parameterized SQL** via `pyodbc` rather than hiding database behavior behind a heavy ORM. This ensures that every query, view, synonym, and optimization plan in the codebase matches our documented SQL and Relational Algebra deliverables directly.
+The application uses a clean three-tier architecture centered around Microsoft SQL Server. The backend is a **lean FastAPI** service (`routers/` → `services/` for rules and multi-step transactions → `repositories/`) executing **raw parameterized T-SQL** via `pyodbc` rather than hiding database behavior behind an ORM. Every query, view, synonym, and optimization plan matches our documented SQL and Relational Algebra deliverables directly. For the full decision log and rationale, see [docs/design/BACKEND_DECISIONS.md](./docs/design/BACKEND_DECISIONS.md).
 
 ```mermaid
 flowchart LR
-    UI["React + Vite Frontend\n(CRUD Forms, Dashboards, KPI Views)"]
-    API["FastAPI Backend\n(Routers, Pydantic Schemas, Auth & OTP, pyodbc)"]
-    DB["Microsoft SQL Server\n(28 Tables in dbo, 8 Views, 4 Synonyms, 6 DB Roles)"]
+    subgraph M1["M1: Geography & Smart Bins"]
+        SB["smart_bin\n(ops.syn_live_bin_status)"]
+        SRD["bin_sensor_reading\n(Fill % + Fault Precedence)"]
+        SP1["dbo.sp_flag_offline_bins\n(>24h -> SENSOR_OFFLINE)"]
+        SRD -->|"Updates fill_pct & status"| SB
+        SP1 -->|"Flags stale bins"| SB
+    end
 
-    UI -->|"JSON over HTTP (REST)"| API
-    API -->|"Parameterized T-SQL (pyodbc)"| DB
+    subgraph M2M3["M2-M3: Fleet, Routes & Collection"]
+        TRK["truck & compatibility\n(ops.syn_active_fleet)"]
+        RT["collection_route &\nroute_bin_stop (FR-09 trg)"]
+        TRIP["collection_trip\n(Eligibility + UPDLOCK Overlap)"]
+        PKP["trip_bin_pickup\n(COLLECTED resets bin fill)"]
+        TRK --> TRIP
+        RT --> TRIP
+        TRIP --> PKP
+        PKP -->|"Reset fill=0 & alert->ACTIVE"| SB
+    end
+
+    subgraph M4["M4: Recycling Operations"]
+        INC["vw_incoming_recycling_trips"]
+        LOAD["intake_load\n(Auto FULL_REJECT + Audit/Sync trg)"]
+        BATCH["processing_batch\n(Mass-Balance Check on COMPLETED)"]
+        OUT["processed_material_output\n(RECYCLED_SALE / COMPOST / RESIDUE)"]
+        TRIP --> INC --> LOAD --> BATCH --> OUT
+    end
+
+    subgraph M5["M5: Citizen Service Requests"]
+        REQ["service_request\n(Auto-Priority + SLA + Audit trg)"]
+        HIST["request_status_history"]
+        SP2["dbo.sp_escalate_overdue_requests"]
+        REQ --> HIST
+        SP2 -->|"is_escalated = 1"| REQ
+    end
+
+    subgraph M6R["M6 & R#4: Auth, Audit & Analytics"]
+        AUTH["user_account / role / otp_verification\n(PBKDF2 + HS256 JWT + Dev OTP)"]
+        AUD["audit_log\n(vw_audit_trail_expanded)"]
+        RPT["rpt.syn_* & rpt_01..10.sql\n(Environmental Planning KPIs)"]
+    end
+
+    LOAD -.->|"total_collected_kg & KPIs"| RPT
+    OUT -.-> RPT
+    REQ -.-> RPT
+    AUTH -.->|"Actor JWT & RBAC"| AUD
+```
+
+### 1.1 Backend Component & Request-Lifecycle Architecture
+
+```mermaid
+flowchart TB
+    UI["React + Vite Frontend\n(Consumes /openapi.json & /docs)"]
+
+    subgraph FastAPI["FastAPI Backend (backend/app/) — Unversioned REST"]
+        MW["Middleware\n(CORS_ORIGINS, X-Request-ID, Structured Log)"]
+        ERR["Centralized Error Handlers (core/errors.py)\nUnified JSON Envelope + SQL Server Error Translator"]
+        RTR["routers/\n(HTTP, Pydantic v2, JWT & require_roles)"]
+        SVC["services/\n(Domain Rules, ACID Transactions, Audit, Auth/OTP)"]
+        REPO["repositories/\n(Raw Parameterized '?' T-SQL)"]
+        CORE["core/\n(pydantic-settings, pyodbc Pool + 18->17 Fallback,\nWindows/SQL Auth, PBKDF2/JWT)"]
+    end
+
+    SQLFILES["database/06_reports_dql/\nrpt_01.sql .. rpt_10.sql\n(Resolved via parents[3] / REPORTS_SQL_DIR)"]
+
+    subgraph SQLServer["Microsoft SQL Server (WasteManagementDB)"]
+        T["28 Tables (dbo) + 3 AFTER Triggers"]
+        VS["8 Views (dbo.vw_*) + 4 Synonyms (rpt/ops.syn_*)"]
+        SP["2 Stored Procedures (dbo.sp_*)"]
+    end
+
+    UI -->|"JSON / HTTP + Bearer JWT"| MW
+    MW --> RTR
+    RTR -.->|"Exceptions"| ERR
+    RTR -->|"Workflows & Multi-Step Rules"| SVC
+    RTR -->|"Simple Reads & Ref-Data"| REPO
+    SVC --> REPO
+    REPO --> CORE
+    REPO -->|"Load & Cache at Startup"| SQLFILES
+    CORE -->|"pyodbc (autocommit=False, READ COMMITTED)"| T
+    CORE --> VS
+    CORE --> SP
 ```
 
 ---
@@ -43,15 +118,16 @@ To keep one script set portable across both environments:
 
 1. **No cross-database `USE` statements:** Do not place `USE WasteManagementDB;` inside DDL, view, or seed scripts, because Azure SQL Database does not support `USE` across databases. Execute scripts directly against the selected target database context.
 2. **Separate Logins from Database Users:** Keep server-level `CREATE LOGIN` scripts separate from database-level `CREATE USER`, `CREATE ROLE`, `GRANT`, and `DENY` scripts inside `database/04_security_roles/` (on Azure SQL, logins live in `master` while users and roles live in the target database).
-3. **Environment-Driven `pyodbc` Connection:** Configure `ODBC Driver 18 for SQL Server` via `.env` (`DB_SERVER`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_ENCRYPT`, `DB_TRUST_SERVER_CERT`), using `DB_TRUST_SERVER_CERT=yes` locally and `DB_ENCRYPT=yes` with `DB_TRUST_SERVER_CERT=no` on Azure SQL.
+3. **Environment-Driven `pyodbc` Connection:** Configured via `pydantic-settings` from `backend/.env` (`DB_SERVER`, `DB_NAME`, `DB_TRUSTED_CONNECTION`, `DB_USER`, `DB_PASSWORD`, optional `DB_DRIVER`, `DB_ENCRYPT`, `DB_TRUST_SERVER_CERT`). If `DB_DRIVER` is omitted, the backend auto-detects `ODBC Driver 18 for SQL Server` and falls back to `ODBC Driver 17 for SQL Server`. Local installs support both Windows Auth (`DB_TRUSTED_CONNECTION=yes` on `localhost` or `localhost\SQLEXPRESS`) and SQL Auth; Azure SQL uses `DB_TRUSTED_CONNECTION=no`, `DB_ENCRYPT=yes`, and `DB_TRUST_SERVER_CERT=no`. Native ODBC pooling (`pyodbc.pooling = True`) runs with sync `def` FastAPI routes.
 
 ### 2.3 Pragmatic Dual-Layer Security (App + DB Engine)
 
 To satisfy both real web application security and the `#Bonus` database user-control requirement within our 6-day timeline:
 
 1. **Application Layer (FastAPI + React):**
-   - Users sign in via `user_account` + `role` and receive a signed JWT token.
-   - OTP verification (`otp_verification`) uses salted SHA-256 hashes, a 5-minute expiry, and a 5-attempt cap. Generated OTP codes are printed to the backend console and shown in a development demo banner so the TA can test the full flow live without external email or SMS gateways.
+   - Users sign in via `user_account` + `role` using **PBKDF2-HMAC-SHA256** (200,000 iterations, stdlib) and receive a signed **HS256 JWT** (`PyJWT`). Failed login counts commit before returning `401`/`423`.
+   - Citizens self-register atomically via `POST /auth/register` (`user_account` + `citizen` with `APP_CITIZEN`).
+   - Standalone OTP verification endpoints (`/auth/otp/request`, `/auth/otp/verify`) use salted SHA-256 hashes, a 5-minute expiry, and a 5-attempt cap. Generated OTP codes are printed to stdout and returned as `demo_otp` when `APP_ENV=development`.
 2. **Database Engine Layer (SQL Server):**
    - The SQL Server DBA & Security Lead provisions all 6 SQL Server Logins, Database Users, and Custom Database Roles (`db_role_sys_admin`, `db_role_dispatcher`, `db_role_field_driver`, `db_role_facility_inspector`, `db_role_env_analyst`, `db_role_citizen_portal`) with explicit `GRANT` and `DENY` statements.
    - FastAPI connects through a dedicated application service login for standard CRUD and auth routes, while analytical report endpoints query through the `rpt` synonyms and `dbo` views. Because FastAPI uses a single service login, that login holds `UNMASK` so authenticated endpoints do not receive masked strings, while FastAPI Pydantic response schemas enforce role-scoped field visibility.
@@ -60,8 +136,10 @@ To satisfy both real web application security and the `#Bonus` database user-con
 
 ### 2.4 Pragmatic Audit Logging & Scheduled Checks
 
-- **Audit Logging:** Every `POST`, `PUT`, `PATCH`, and `DELETE` endpoint in FastAPI writes an entry to `audit_log` inside the same database transaction. In addition, we place 1 to 2 T-SQL `AFTER INSERT, UPDATE` triggers on high-value tables (`intake_load`, `service_request`) to demonstrate database-level auditing. *(Note: Because SQL Server `OUTPUT INSERTED` fails on tables that have `AFTER` triggers, `pyodbc` inserts on those tables should use `SCOPE_IDENTITY()` rather than `OUTPUT`.)*
+- **Audit Logging & Deduplication:** Non-triggered mutating endpoints in FastAPI write an entry to `audit_log` inside the same database transaction (`autocommit=False`, `READ COMMITTED`, targeted `WITH (UPDLOCK, HOLDLOCK)` on invariant checks). Because `dbo.intake_load` and `dbo.service_request` already have `AFTER INSERT, UPDATE` triggers in `database/03_views_synonyms/04_triggers.sql`, FastAPI skips manual `audit_log` inserts for those two tables on `INSERT`/`UPDATE` to prevent duplicate audit rows. *(Note: On tables with `AFTER` triggers, `pyodbc` inserts use `SELECT CAST(SCOPE_IDENTITY() AS INT)` instead of `OUTPUT INSERTED`.)*
+- **Error Handling & Observability:** Centralized FastAPI exception handlers return a unified `{"error": {"code", "message", "details"}}` JSON envelope translating Pydantic `422` and SQL Server error codes (`2627`, `2601`, `547`, `50004`, `50009`, `50020`, `229`). Stdlib structured middleware logs `request_id`, `method`, `path`, `status`, and `duration_ms` without logging secrets/PII, and `GET /health` runs a live `SELECT 1` probe.
 - **On-Demand Maintenance Procedures:** Offline sensor detection (`FR-04`) and SLA breach escalation (`FR-21`) are implemented as T-SQL stored procedures (`dbo.sp_flag_offline_bins`, `dbo.sp_escalate_overdue_requests`) and exposed via Admin/Dispatcher buttons in the UI instead of running background cron daemons.
+- **Verification Baseline:** Baseline verification uses manual Swagger UI (`/docs`), smoke requests, and SSMS checks on local `WasteManagementDB`; automated `pytest` suites are deferred post-course baseline.
 
 ---
 
