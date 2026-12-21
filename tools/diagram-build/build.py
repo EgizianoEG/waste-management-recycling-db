@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Cross-platform CLI to generate, render, and verify all ERD & schema diagrams.
 
-Works natively on Windows (PowerShell/CMD/Git Bash), macOS, and Linux using only
-the Python 3 standard library plus Graphviz (dot/neato).
+Works natively on Windows (PowerShell/CMD/Git Bash), macOS, and Linux with Graphviz. See README.md for print dependencies.
 
 Usage:
     python tools/diagram-build/build.py [all | svg-pdf | png | verify]
@@ -11,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import json
 import os
 import platform
 import re
@@ -120,24 +120,9 @@ def run_fixglyphs(stage: Path) -> None:
     run_py("build/fixglyphs.py", dots, stage, quiet=True)
 
 
-def measure_svg(svg_path: Path) -> str:
-    """Compute effective printed font size (pt) when fitting an SVG onto A3 paper.
-
-    A3 paper at 72 pt/inch (420 x 297 mm) is 1191 x 842 pt. We pick whichever orientation
-    (landscape or portrait) yields the larger scale factor, then multiply by Graphviz's
-    internal SVG transform scale and the smallest font-size used in the file.
-    Anything below 6 pt is flagged as POSTER (print at A2 or tile across A3 sheets).
-    """
-    s = svg_path.read_text(encoding="utf-8")
-    m = re.search(r'width="([0-9.]+)pt" height="([0-9.]+)pt"', s)
-    sc = re.search(r"scale\(([0-9.]+)", s)
-    fonts = [float(x) for x in re.findall(r'font-size="([0-9.]+)', s)]
-    w, h = float(m.group(1)), float(m.group(2))
-    k = float(sc.group(1)) if sc else 1.0
-    fit = max(min(1191 / w, 842 / h), min(842 / w, 1191 / h))
-    eff = min(fonts) * k * fit
-    tag = "OK" if eff >= 6 else "POSTER"
-    return f"{int(w)}x{int(h)}pt  A3 {fit * 100:5.1f}%  text {eff:4.1f}pt  {tag}"
+def render(jobs: list[dict]) -> None:
+    subprocess.run(["node", str(TOOL_DIR / "print_layout.cjs")],
+                   input=json.dumps(jobs).encode(), check=True)
 
 
 def build_svg_pdf(stage: Path) -> None:
@@ -159,23 +144,21 @@ def build_svg_pdf(stage: Path) -> None:
 
     print("== rendering 16 SVG + PDF sheets ==")
     out = stage / "final_diagrams"
+    jobs = []
     for stem, src, eng in SHEETS:
         svg_out = out / f"{stem}.svg"
         pdf_out = out / f"{stem}.pdf"
-        subprocess.run([engines[eng], "-Tsvg", src, "-o", str(svg_out)], cwd=str(stage), stderr=subprocess.DEVNULL, check=True)
-        subprocess.run([engines[eng], "-Tpdf", src, "-o", str(pdf_out)], cwd=str(stage), stderr=subprocess.DEVNULL, check=True)
-        print(f"  {stem:44} {measure_svg(svg_out)}")
+        subprocess.run([engines[eng], "-Tsvg", src, "-o", str(svg_out)], cwd=str(stage), check=True)
+        jobs.append(dict(svg=str(svg_out), output=str(pdf_out)))
+        print(f"  {stem}")
 
+    render(jobs)
     run_py("build/rationalegen.py", [], stage)
     run_py("build/readmegen.py", [], stage)
 
     svg_dir, pdf_dir = ERD_DIR / "svg", ERD_DIR / "pdf"
     svg_dir.mkdir(parents=True, exist_ok=True)
     pdf_dir.mkdir(parents=True, exist_ok=True)
-    for old in svg_dir.glob("*.svg"):
-        old.unlink()
-    for old in pdf_dir.glob("*.pdf"):
-        old.unlink()
     for f in out.glob("*.svg"):
         shutil.copy2(f, svg_dir / f.name)
     for f in out.glob("*.pdf"):
@@ -198,16 +181,16 @@ def build_png(stage: Path, dpi: int = 150) -> None:
 
     png_dir = ERD_DIR / "png"
     png_dir.mkdir(parents=True, exist_ok=True)
-    for old in png_dir.glob("*.png"):
-        old.unlink()
+    jobs = []
     for stem, src, eng in PNG_SHEETS:
         out_path = png_dir / f"{stem}.png"
-        subprocess.run(
-            [engines[eng], "-Tpng", f"-Gdpi={dpi}", "-Gbgcolor=white", src, "-o", str(out_path)],
-            cwd=str(stage),
-            stderr=subprocess.DEVNULL,
-            check=True,
-        )
+        svg = stage / f"{stem}.svg"
+        subprocess.run([engines[eng], "-Tsvg", "-Gbgcolor=white", src, "-o", str(svg)],
+                       cwd=str(stage), check=True)
+        jobs.append(dict(svg=str(svg), output=str(out_path), dpi=dpi))
+    render(jobs)
+    for job in jobs:
+        out_path = Path(job["output"])
         size_mb = out_path.stat().st_size / 1_048_576
         print(f"  {out_path.name:44} {size_mb:5.2f} MB")
 
@@ -240,14 +223,13 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="cnc314_diagrams_") as tmp:
         stage = Path(tmp)
         prepare_stage(stage)
-        rc = 0
+        if args.target == "verify":
+            return run_verify(stage)
         if args.target in ("all", "svg-pdf"):
             build_svg_pdf(stage)
         if args.target in ("all", "png"):
             build_png(stage, dpi=args.dpi)
-        if args.target in ("all", "svg-pdf", "verify"):
-            rc = run_verify(stage)
-        return rc
+        return run_verify(stage) if args.target != "png" else 0
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 """Rebuild the BEFORE-normalization ERD from src_erd_before_normalization.dot.
 
 Drops out-of-scope entities (fee_payment, notification per SRS.md §1.3).
-Default mode keeps only key and violating attribute ovals so sheet 09 reads at A3;
+Default mode keeps only key and violating attribute ovals so sheet 09 reads at A2;
 pass `full` to retain every attribute for the single-image PNG (image 2).
 """
 import io
@@ -23,19 +23,13 @@ head = head.replace('CITIZEN; SERVICE_REQUEST [label="SERVICE_\\nREQUEST"]; FEE_
                     'CITIZEN; SERVICE_REQUEST [label="SERVICE_\\nREQUEST"];')
 head = head.replace('ROLE_E [label="ROLE"]; USER_ACCOUNT; AUDIT_LOG; NOTIFICATION;',
                     'ROLE_E [label="ROLE"]; USER_ACCOUNT; AUDIT_LOG;')
-head = head.replace('BEFORE normalization — denormalized Chen ERD (21 entities)',
-                    'BEFORE normalization — denormalized Chen ERD (19 entities)')
+head = head.replace('21 entities', '19 entities')
 head = head.replace('// Entity count: 21 (vs 30 in AFTER)', '// Entity count: 19 (vs 28 in AFTER)')
-_note = ('<FONT POINT-SIZE="10" COLOR="#555555">All attributes shown. This is the denormalized schema '
-         'the design started from;<BR/>the 14 fixes that turn it into the 28-entity 3NF schema are in '
-         '3_normalization_all_14_fixes.<BR/>'
-         'Foreign keys are not drawn as ovals here either &#8212; same convention as the AFTER ERD.</FONT>>') if FULL else (
-        '<FONT POINT-SIZE="10" COLOR="#555555">Key attributes and violating attributes only, so the '
-        'defects stay<BR/>readable at A3. Full BEFORE&#8594;AFTER detail for all 14 fixes: sheets 10 and 11.</FONT>>')
 head = head.replace(
-  '<FONT POINT-SIZE="10" COLOR="#E65100">ORANGE = 3NF violation (transitive FD) or anomaly-prone NULL inheritance</FONT>>',
-  '<FONT POINT-SIZE="10" COLOR="#E65100">ORANGE = 3NF violation (transitive FD) / anomaly-prone NULL inheritance</FONT><BR/>'
-  + _note)
+    'ATTRIBUTE_SCOPE',
+    'All modeled attributes shown.' if FULL else
+    'Problematic attributes and keys shown. Clean entities appear without ovals.',
+)
 
 # --- attribute blocks, parsed properly ---
 blocks = re.split(r'\n(?=    // ---------- )', attr_part)
@@ -80,12 +74,29 @@ rel_part = re.sub(r'R_notified\s*\[label="notified"\];\s*', '', rel_part)
 rel_part = re.sub(r'(?<![A-Za-z_])R_pays(?![A-Za-z_])\s*', '', rel_part)
 rel_part = re.sub(r'(?<![A-Za-z_])R_notified(?![A-Za-z_])\s*', '', rel_part)
 
+# Put cardinalities on the two branches adjoining each diamond, where they
+# avoid the more congested entity and attribute clusters. White cell fills
+# protect the figures where another edge crosses nearby.
+_label = (
+    r'<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" '
+    r'CELLPADDING="1" BGCOLOR="white"><TR><TD>\2</TD></TR></TABLE>>'
+)
+rel_part = re.sub(
+    r'(\b[A-Z][A-Z_0-9]* -- R_\w+\s*\[)label="(1|N|0\.\.1)"',
+    r'\1labeldistance=2.0, labelangle=30, headlabel=' + _label,
+    rel_part,
+)
+rel_part = re.sub(
+    r'(\bR_\w+ -- [A-Z][A-Z_0-9]*\s*\[)label="(1|N|0\.\.1)"',
+    r'\1labeldistance=2.0, labelangle=-30, taillabel=' + _label,
+    rel_part,
+)
+
 out = head + '// ========== ATTRIBUTE OVALS ==========\n' + attr_part + '\n' + rel_part
-# tighten layout and lift the smallest font so the sheet reads at A3 (measured 6.1pt)
+# Keep the print sheet compact and give the complete view more breathing room.
 out = (out.replace('sep="+12"', 'sep="+14"').replace('len=0.9', 'len=1.15') if FULL
-       else out.replace('sep="+12"', 'sep="+4"').replace('len=0.9', 'len=0.65'))
-out = re.sub(r'(peripheries=1, )fontsize=8', r'\g<1>fontsize=9', out)
-out = out.replace('edge [ fontname="Helvetica", fontsize=8', 'edge [ fontname="Helvetica", fontsize=9')
+       else out.replace('sep="+12"', 'sep="+10"').replace('len=0.9', 'len=0.65')
+       .replace('layout=neato,', 'layout=neato, start=305,'))
 open('build/out_before_full.dot' if FULL else 'build/out_before.dot', 'w', encoding='utf-8').write(out)
 
 # Integrity check: ensure every node referenced in an edge was actually declared above

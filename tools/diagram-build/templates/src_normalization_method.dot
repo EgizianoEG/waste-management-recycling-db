@@ -1,163 +1,63 @@
-// Normalization decomposition visualization — UNF → 1NF → 2NF → 3NF
-// Case study: a hypothetical fat "trip_fat" table being decomposed into our actual 3NF schema
-// Rendered as a 4-column diagram showing each normalization step
-
+// Worked example of normalization from a hypothetical trip table.
 digraph Normalization {
-    rankdir=TB;
-    graph [ fontname="Helvetica", labelloc="t", fontsize=14,
-            label=<<B>Normalization decomposition — UNF → 1NF → 2NF → 3NF</B><BR/>
-                   <FONT POINT-SIZE="10">worked example on a hypothetical fat trip table</FONT>>,
-            nodesep=0.5, ranksep=1.0, splines=polyline ];
-    node  [ fontname="Helvetica", fontsize=10 ];
-    edge  [ fontname="Helvetica", fontsize=9, color="#555555" ];
+    graph [fontname="Helvetica", pad=0.18, margin=0];
+    node [shape=plain, fontname="Helvetica", fontsize=11];
 
-    // ================== STAGE 0 : UNF ==================
-    subgraph cluster_unf {
-        label=<<B>Stage 0 — UNF (unnormalized)</B><BR/>
-               <FONT POINT-SIZE="9" COLOR="#B00020">multivalued column, repeating groups</FONT>>;
-        style="rounded,filled"; fillcolor="#FFEBEE"; color="#B00020"; fontsize=12;
-
-        unf [ shape=plaintext, label=<
-          <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#B00020"><FONT COLOR="white"><B>trip_fat</B></FONT></TD></TR>
-            <TR><TD ALIGN="LEFT"><U>trip_id</U> (PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">trip_date</TD></TR>
-            <TR><TD ALIGN="LEFT">truck_id</TD></TR>
-            <TR><TD ALIGN="LEFT">truck_plate</TD></TR>
-            <TR><TD ALIGN="LEFT">truck_max_payload_kg</TD></TR>
-            <TR><TD ALIGN="LEFT" BGCOLOR="#FFCDD2"><FONT COLOR="#B00020"><B>bin_ids = [12,17,23,41]</B></FONT></TD></TR>
-            <TR><TD ALIGN="LEFT" BGCOLOR="#FFCDD2"><FONT COLOR="#B00020">pickup_times = […]</FONT></TD></TR>
-            <TR><TD ALIGN="LEFT" BGCOLOR="#FFCDD2"><FONT COLOR="#B00020">weights = […]</FONT></TD></TR>
-            <TR><TD ALIGN="LEFT" BGCOLOR="#FFCDD2"><FONT COLOR="#B00020">bin_locations = […]</FONT></TD></TR>
-            <TR><TD ALIGN="LEFT" BGCOLOR="#FFCDD2"><FONT COLOR="#B00020">bin_capacities = […]</FONT></TD></TR>
-          </TABLE>>];
-
-        unf_note [ shape=note, fillcolor="#FFF9C4", style=filled, color="#F57F17",
-                   label=<<B>Problem:</B> one row holds many pickups.<BR/>
-                          Cannot query "all bins on route" cleanly.<BR/>
-                          Violates <B>1NF atomicity</B>.> ];
-    }
-
-    // ================== STAGE 1 : 1NF ==================
-    subgraph cluster_1nf {
-        label=<<B>Stage 1 — 1NF</B><BR/>
-               <FONT POINT-SIZE="9" COLOR="#E65100">atomic cells · but partial dependencies remain</FONT>>;
-        style="rounded,filled"; fillcolor="#FFF3E0"; color="#E65100"; fontsize=12;
-
-        nf1 [ shape=plaintext, label=<
-          <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#E65100"><FONT COLOR="white"><B>trip_pickup_fat</B></FONT></TD></TR>
-            <TR><TD ALIGN="LEFT"><U>trip_id</U>, <U>bin_id</U> (composite PK)</TD></TR>
-            <TR><TD ALIGN="LEFT">trip_date</TD></TR>
-            <TR><TD ALIGN="LEFT">truck_id</TD></TR>
-            <TR><TD ALIGN="LEFT">truck_plate</TD></TR>
-            <TR><TD ALIGN="LEFT">truck_max_payload_kg</TD></TR>
-            <TR><TD ALIGN="LEFT">picked_at</TD></TR>
-            <TR><TD ALIGN="LEFT">lifted_weight_kg</TD></TR>
-            <TR><TD ALIGN="LEFT" BGCOLOR="#FFE0B2">bin_location</TD></TR>
-            <TR><TD ALIGN="LEFT" BGCOLOR="#FFE0B2">bin_capacity_liters</TD></TR>
-          </TABLE>>];
-
-        nf1_note [ shape=note, fillcolor="#FFF9C4", style=filled, color="#F57F17",
-                   label=<<B>Fixed:</B> every cell atomic.<BR/>
-                          <B>Still broken:</B> bin_location depends on<BR/>
-                          <B>bin_id alone</B>, not on {trip_id, bin_id}.<BR/>
-                          Violates <B>2NF</B> (partial dependency).> ];
-    }
-
-    // ================== STAGE 2 : 2NF ==================
-    subgraph cluster_2nf {
-        label=<<B>Stage 2 — 2NF</B><BR/>
-               <FONT POINT-SIZE="9" COLOR="#1565C0">partial deps removed · transitive dep remains</FONT>>;
-        style="rounded,filled"; fillcolor="#E3F2FD"; color="#1565C0"; fontsize=12;
-
-        nf2a [ shape=plaintext, label=<
-          <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>trip_bin_pickup</B></FONT></TD></TR>
-            <TR><TD ALIGN="LEFT"><U>trip_id</U>, <U>bin_id</U></TD></TR>
-            <TR><TD ALIGN="LEFT">picked_at</TD></TR>
-            <TR><TD ALIGN="LEFT">lifted_weight_kg</TD></TR>
-          </TABLE>>];
-
-        nf2b [ shape=plaintext, label=<
-          <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>smart_bin</B></FONT></TD></TR>
-            <TR><TD ALIGN="LEFT"><U>bin_id</U></TD></TR>
-            <TR><TD ALIGN="LEFT">location</TD></TR>
-            <TR><TD ALIGN="LEFT">capacity_liters</TD></TR>
-          </TABLE>>];
-
-        nf2c [ shape=plaintext, label=<
-          <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#1565C0"><FONT COLOR="white"><B>trip</B></FONT></TD></TR>
-            <TR><TD ALIGN="LEFT"><U>trip_id</U></TD></TR>
-            <TR><TD ALIGN="LEFT">trip_date</TD></TR>
-            <TR><TD ALIGN="LEFT">truck_id</TD></TR>
-            <TR><TD ALIGN="LEFT" BGCOLOR="#BBDEFB">truck_plate</TD></TR>
-            <TR><TD ALIGN="LEFT" BGCOLOR="#BBDEFB">truck_max_payload_kg</TD></TR>
-          </TABLE>>];
-
-        nf2_note [ shape=note, fillcolor="#FFF9C4", style=filled, color="#F57F17",
-                   label=<<B>Fixed:</B> non-prime cols depend on full PK.<BR/>
-                          <B>Still broken:</B> truck_plate depends on<BR/>
-                          truck_id, truck_id depends on trip_id<BR/>
-                          → <B>transitive dep</B>. Violates <B>3NF</B>.> ];
-    }
-
-    // ================== STAGE 3 : 3NF ==================
-    subgraph cluster_3nf {
-        label=<<B>Stage 3 — 3NF</B><BR/>
-               <FONT POINT-SIZE="9" COLOR="#2E7D32">transitive deps removed · final schema</FONT>>;
-        style="rounded,filled"; fillcolor="#E8F5E9"; color="#2E7D32"; fontsize=12;
-
-        nf3a [ shape=plaintext, label=<
-          <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#2E7D32"><FONT COLOR="white"><B>trip_bin_pickup</B></FONT></TD></TR>
-            <TR><TD ALIGN="LEFT"><U>trip_id</U>, <U>bin_id</U></TD></TR>
-            <TR><TD ALIGN="LEFT">picked_at</TD></TR>
-            <TR><TD ALIGN="LEFT">lifted_weight_kg</TD></TR>
-          </TABLE>>];
-
-        nf3b [ shape=plaintext, label=<
-          <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#2E7D32"><FONT COLOR="white"><B>smart_bin</B></FONT></TD></TR>
-            <TR><TD ALIGN="LEFT"><U>bin_id</U></TD></TR>
-            <TR><TD ALIGN="LEFT">location</TD></TR>
-            <TR><TD ALIGN="LEFT">capacity_liters</TD></TR>
-          </TABLE>>];
-
-        nf3c [ shape=plaintext, label=<
-          <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#2E7D32"><FONT COLOR="white"><B>collection_trip</B></FONT></TD></TR>
-            <TR><TD ALIGN="LEFT"><U>trip_id</U></TD></TR>
-            <TR><TD ALIGN="LEFT">trip_date</TD></TR>
-            <TR><TD ALIGN="LEFT">truck_id (FK)</TD></TR>
-          </TABLE>>];
-
-        nf3d [ shape=plaintext, label=<
-          <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
-            <TR><TD BGCOLOR="#2E7D32"><FONT COLOR="white"><B>truck</B></FONT></TD></TR>
-            <TR><TD ALIGN="LEFT"><U>truck_id</U></TD></TR>
-            <TR><TD ALIGN="LEFT">plate_number</TD></TR>
-            <TR><TD ALIGN="LEFT">max_payload_kg</TD></TR>
-          </TABLE>>];
-
-        nf3_note [ shape=note, fillcolor="#C8E6C9", style=filled, color="#2E7D32",
-                   label=<<B>Result:</B> every non-prime attribute<BR/>
-                          depends on a key, the whole key,<BR/>
-                          and nothing but the key.<BR/>
-                          <B>3NF <FONT FACE="Segoe UI Symbol">✅</FONT> — matches our 28-entity schema.</B>> ];
-    }
-
-    // ================== TRANSITION ARROWS ==================
-    unf  -> nf1  [ label=<<B>Step 1</B><BR/>flatten<BR/>multivalued<BR/>→ 1NF>,
-                   penwidth=2, color="#E65100", fontcolor="#E65100" ];
-    nf1  -> nf2a [ label=<<B>Step 2</B><BR/>extract bin<BR/>attributes<BR/>→ 2NF>,
-                   penwidth=2, color="#1565C0", fontcolor="#1565C0" ];
-    nf2c -> nf3c [ label=<<B>Step 3</B><BR/>extract truck<BR/>attributes<BR/>→ 3NF>,
-                   penwidth=2, color="#2E7D32", fontcolor="#2E7D32" ];
-
-    nf3c -> nf3d [ style=dashed, label="FK", color="#2E7D32" ];
-    nf3a -> nf3b [ style=dashed, label="FK", color="#2E7D32" ];
-    nf3a -> nf3c [ style=dashed, label="FK", color="#2E7D32" ];
+    stages [label=<
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="6" CELLPADDING="2">
+        <TR><TD COLSPAN="3" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="18"><B>Normalization decomposition</B></FONT><BR ALIGN="LEFT"/><FONT POINT-SIZE="12">Worked example: trip and pickup data (selected attributes)</FONT></TD></TR>
+        <TR>
+          <TD BALIGN="LEFT" ALIGN="LEFT" VALIGN="TOP">
+            <TABLE BORDER="1" COLOR="#B00020" BGCOLOR="#FFF5F5" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" WIDTH="355">
+              <TR><TD WIDTH="355" BALIGN="LEFT" ALIGN="LEFT" BGCOLOR="#B00020"><FONT COLOR="white" POINT-SIZE="14"><B>0 | UNF</B></FONT></TD></TR>
+              <TR><TD BALIGN="LEFT" ALIGN="LEFT"><B>trip_fat</B><BR ALIGN="LEFT"/><U>trip_id</U>, trip_date, truck_id,<BR ALIGN="LEFT"/>truck_plate, truck_max_payload_kg</TD></TR>
+              <TR><TD BALIGN="LEFT" ALIGN="LEFT" BGCOLOR="#FFCDD2"><B>Repeating groups</B><BR ALIGN="LEFT"/>bin_ids = [12,17,23,41]<BR ALIGN="LEFT"/>pickup_times = [...]<BR ALIGN="LEFT"/>weights = [...]<BR ALIGN="LEFT"/>bin_locations = [...]<BR ALIGN="LEFT"/>bin_capacities = [...]</TD></TR>
+              <TR><TD BALIGN="LEFT" ALIGN="LEFT"><B>Rationale.</B> One row contains several pickups.<BR ALIGN="LEFT"/>The lists violate 1NF atomicity and are difficult to query.</TD></TR>
+            </TABLE>
+          </TD>
+          <TD><FONT COLOR="#B00020" POINT-SIZE="12"><B>Flatten<BR/>lists<BR/>&#8594;</B></FONT></TD>
+          <TD BALIGN="LEFT" ALIGN="LEFT" VALIGN="TOP">
+            <TABLE BORDER="1" COLOR="#E65100" BGCOLOR="#FFF7ED" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" WIDTH="355">
+              <TR><TD WIDTH="355" BALIGN="LEFT" ALIGN="LEFT" BGCOLOR="#E65100"><FONT COLOR="white" POINT-SIZE="14"><B>1 | First normal form</B></FONT></TD></TR>
+              <TR><TD BALIGN="LEFT" ALIGN="LEFT"><B>trip_pickup_fat</B><BR ALIGN="LEFT"/><U>trip_id</U>, <U>bin_id</U> (composite PK)<BR ALIGN="LEFT"/>trip_date, truck_id, truck_plate,<BR ALIGN="LEFT"/>truck_max_payload_kg, picked_at,<BR ALIGN="LEFT"/>lifted_weight_kg, bin_location,<BR ALIGN="LEFT"/>bin_capacity_liters</TD></TR>
+              <TR><TD BALIGN="LEFT" ALIGN="LEFT" BGCOLOR="#FFE0B2"><B>Partial dependencies</B><BR ALIGN="LEFT"/>trip_id &#8594; trip_date, truck_id<BR ALIGN="LEFT"/>bin_id &#8594; bin_location, bin_capacity_liters</TD></TR>
+              <TR><TD BALIGN="LEFT" ALIGN="LEFT"><B>Rationale.</B> One row per trip/bin pair makes all<BR ALIGN="LEFT"/>cells atomic. Some attributes still depend on just<BR ALIGN="LEFT"/>one part of the composite key, violating 2NF.</TD></TR>
+            </TABLE>
+          </TD>
+        </TR>
+        <TR><TD></TD><TD></TD><TD ALIGN="CENTER"><FONT COLOR="#1565C0" POINT-SIZE="12"><B>Extract trip and bin attributes<BR/>&#8595;</B></FONT></TD></TR>
+        <TR>
+          <TD BALIGN="LEFT" ALIGN="LEFT" VALIGN="TOP">
+            <TABLE BORDER="1" COLOR="#2E7D32" BGCOLOR="#F0F8F1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" WIDTH="355">
+              <TR><TD WIDTH="355" BALIGN="LEFT" ALIGN="LEFT" BGCOLOR="#2E7D32"><FONT COLOR="white" POINT-SIZE="14"><B>3 | Third normal form</B></FONT></TD></TR>
+              <TR><TD BALIGN="LEFT" ALIGN="LEFT"><B>trip_bin_pickup</B><BR ALIGN="LEFT"/><U>trip_id</U>, <U>bin_id</U> (PK and FKs)<BR ALIGN="LEFT"/>picked_at, lifted_weight_kg</TD></TR>
+              <TR><TD BALIGN="LEFT" ALIGN="LEFT" BGCOLOR="#E8F5E9"><B>smart_bin</B><BR ALIGN="LEFT"/><U>bin_id</U>, location, capacity_liters</TD></TR>
+              <TR><TD BALIGN="LEFT" ALIGN="LEFT"><B>collection_trip</B><BR ALIGN="LEFT"/><U>trip_id</U>, trip_date, <I>truck_id</I> (FK)</TD></TR>
+              <TR><TD BALIGN="LEFT" ALIGN="LEFT" BGCOLOR="#E8F5E9"><B>truck</B><BR ALIGN="LEFT"/><U>truck_id</U>, plate_number, max_payload_kg</TD></TR>
+              <TR><TD BALIGN="LEFT" ALIGN="LEFT"><B>Rationale.</B> Every non-key attribute in this example<BR ALIGN="LEFT"/>depends on its relation's key. Truck details are<BR ALIGN="LEFT"/>stored once and reached through truck_id.</TD></TR>
+            </TABLE>
+          </TD>
+          <TD><FONT COLOR="#2E7D32" POINT-SIZE="12"><B>Extract<BR/>truck<BR/>details<BR/>&#8592;</B></FONT></TD>
+          <TD BALIGN="LEFT" ALIGN="LEFT" VALIGN="TOP">
+            <TABLE BORDER="1" COLOR="#1565C0" BGCOLOR="#F0F7FD" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" WIDTH="355">
+              <TR><TD WIDTH="355" BALIGN="LEFT" ALIGN="LEFT" BGCOLOR="#1565C0"><FONT COLOR="white" POINT-SIZE="14"><B>2 | Second normal form</B></FONT></TD></TR>
+              <TR><TD BALIGN="LEFT" ALIGN="LEFT"><B>trip_bin_pickup</B><BR ALIGN="LEFT"/><U>trip_id</U>, <U>bin_id</U> (PK)<BR ALIGN="LEFT"/>picked_at, lifted_weight_kg</TD></TR>
+              <TR><TD BALIGN="LEFT" ALIGN="LEFT" BGCOLOR="#E3F2FD"><B>smart_bin</B><BR ALIGN="LEFT"/><U>bin_id</U>, location, capacity_liters</TD></TR>
+              <TR><TD BALIGN="LEFT" ALIGN="LEFT"><B>trip</B><BR ALIGN="LEFT"/><U>trip_id</U>, trip_date, truck_id,<BR ALIGN="LEFT"/>truck_plate, truck_max_payload_kg</TD></TR>
+              <TR><TD BALIGN="LEFT" ALIGN="LEFT" BGCOLOR="#BBDEFB"><B>Transitive dependency</B><BR ALIGN="LEFT"/>trip_id &#8594; truck_id &#8594; truck_plate, truck_max_payload_kg</TD></TR>
+              <TR><TD BALIGN="LEFT" ALIGN="LEFT"><B>Rationale.</B> Pickup attributes now depend on the<BR ALIGN="LEFT"/>whole composite key. Truck details depend on a<BR ALIGN="LEFT"/>non-key attribute, truck_id, violating 3NF.</TD></TR>
+            </TABLE>
+          </TD>
+        </TR>
+        <TR><TD COLSPAN="3" ALIGN="LEFT">
+          <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="4" CELLPADDING="5">
+            <TR><TD BGCOLOR="#FFCDD2">UNF: repeating groups</TD>
+                <TD BGCOLOR="#FFE0B2">1NF: atomic cells</TD>
+                <TD BGCOLOR="#BBDEFB">2NF: full key dependency</TD>
+                <TD BGCOLOR="#E8F5E9">3NF: transitive dependencies removed</TD></TR>
+            <TR><TD COLSPAN="4" ALIGN="LEFT">Underlining denotes a primary key. FK denotes a foreign key. Arrows in dependency expressions show determination.</TD></TR>
+          </TABLE>
+        </TD></TR>
+      </TABLE>
+    >];
 }

@@ -240,24 +240,16 @@ the entity. They are fully specified in the data dictionary and will be in the D
 
 ### 3.11 Why the ERD is split across A3 sheets
 
-R#2 requires an A3 hard copy. A3 is 1191 × 842 pt. A Chen ERD of 28 relations needs 25 boxes, 42 diamonds
-and 169 ovals; on one sheet it measures **2846 × 2140 pt**, so fitting A3 means **39% scale and ~3.5 pt
-type**, which is far below the ~6 pt print-legibility floor. (A tighter layout gets it to roughly 2067 × 1581 pt
-and 4.8 pt, still unreadable, and at the cost of labels colliding.)
+R#2 requires an A3 hard copy. The full Chen diagram has 25 entity boxes, 168 attribute ovals and
+42 relationships. Reducing the A1 overview to A3 halves its text size. Use sheets 01 to 07 for
+the A3 submission so the reader can follow individual relationships without magnification.
 
-**This cannot be fixed by layout.** We measured five layout engines and every `size=` strategy: scaling
-the drawing scales the type with it, so effective point size is invariant. The content has to be divided.
+The six module sheets cover 23 internal relationships. The module map covers the other 19.
+The coverage check verifies that each relationship appears once across those seven sheets.
 
-**The split is by the six SRS modules**, because that is how `SRS.md` §2 and §4 already organise the
-system, so the sheets align with the functional requirements. The relationships divide cleanly: **23 are
-internal to one module** (on that module's sheet) and **19 cross module boundaries** (on the module map).
-`verify_coverage.py` proves each of the 42 appears exactly once. For measured effective type on the seven ERD
-sheets, the current figures are always in `../erd/README.md`, which is
-regenerated from the rendered files on every build.
-
-**Measurement method, since the earlier assessment was wrong:** effective size is
-`min font-size × internal SVG scale × page fit`. An earlier note recorded the normalization sheet as
-"fits A3" from its declared dimensions alone; its internal scale of 0.713 actually put it at 5.6 pt.
+The [print guide](../erd/README.md) reports the paper size, orientation and minimum text size
+measured in each exported PDF. The 7 pt target assumes actual-size printing with the margins
+already included. Printer scaling changes those sizes.
 
 ---
 

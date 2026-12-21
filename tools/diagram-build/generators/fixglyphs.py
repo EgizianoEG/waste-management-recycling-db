@@ -14,8 +14,8 @@ import sys
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
 # Glyphs missing from Helvetica: diamond, union, long double arrow, circled dot,
-# subset, subset-or-equal, and check mark.
-RISKY = '\u25C7\u222A\u27F7\u2299\u2282\u2286\u2705'
+# subset and subset-or-equal.
+RISKY = '\u25C7\u222A\u27F7\u2299\u2282\u2286'
 _SYS = platform.system()
 FACE = 'Segoe UI Symbol' if _SYS == 'Windows' else ('Apple Symbols' if _SYS == 'Darwin' else 'DejaVu Sans')
 
@@ -51,7 +51,14 @@ if __name__ == '__main__':
             bad = [c for c in q.group(1) if c in RISKY]
             if bad: print('  WARNING %s: risky glyph %r in a quoted label' % (f, bad))
         new, k = fix(s)
-        if k:
+        # Leave room below a key when another line follows in the same cell.
+        # Keep this idempotent because "all" prepares both paper and PNG jobs.
+        new = re.sub(
+            r'(</U>(?:(?!<BR|</TD).)*?<BR[^>]*/>)(?!<FONT POINT-SIZE="4">)',
+            r'\1<FONT POINT-SIZE="4">&#160;</FONT><BR ALIGN="LEFT"/>',
+            new,
+        )
+        if new != s:
             open(f, 'w', encoding='utf-8').write(new)
             print('  %-42s wrapped %d glyph run(s)' % (f, k))
         total += k

@@ -166,8 +166,8 @@ cnc314-waste-management-system/
 ├── docs/
 │   ├── Mini- Project Specs 2026.pdf
 │   ├── erd/
-│   │   ├── README.md               # Print guide & A3 legibility table
-│   │   ├── pdf/                    # 16 printable A3/A2 PDFs (01..16)
+│   │   ├── README.md               # Paper sizes, orientation and measured type
+│   │   ├── pdf/                    # 16 print PDFs (12 A3, 1 A2, 3 A1)
 │   │   ├── svg/                    # 16 raw vector SVGs (01..16)
 │   │   └── png/                    # 6 complete single-image 150 dpi PNGs + README.md
 │   ├── design/                     # 28-entity catalog (R#3), ER->RM mapping, normalization proof, rationale
