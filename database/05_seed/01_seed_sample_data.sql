@@ -134,11 +134,11 @@ GO
 INSERT INTO dbo.truck
     (plate_number, vin, truck_type, max_payload_kg, tare_weight_kg, compaction_ratio, has_sealed_body, status, last_tare_verified_at)
 VALUES
-    (N'ALX-101-AA', '1HTMMAAM94H654321', N'COMPACTOR',       12000.00, 7800.00, 3.50, 1, N'ACTIVE',      '2026-11-15 09:00:00'),
-    (N'ALX-102-BB', '1HTMMAAM94H654322', N'REAR_LOADER',     10000.00, 6900.00, 2.80, 0, N'ACTIVE',      '2026-11-20 09:00:00'),
-    (N'ALX-103-CC', '1HTMMAAM94H654323', N'SPLIT_BODY',      11000.00, 7400.00, 2.50, 1, N'ACTIVE',      '2026-11-25 09:00:00'),
-    (N'ALX-104-DD', '1HTMMAAM94H654324', N'ENCLOSED_HAZMAT',  6000.00, 5200.00, 1.00, 1, N'ACTIVE',      '2026-12-01 09:00:00'),
-    (N'ALX-105-EE', NULL,                N'FLATBED',          8500.00, 5800.00, 1.00, 0, N'MAINTENANCE', '2026-10-10 09:00:00');
+    (N'س ر ف | 1482', '1HTMMAAM94H654321', N'COMPACTOR',       12000.00, 7800.00, 3.50, 1, N'ACTIVE',      '2026-11-15 09:00:00'),
+    (N'س م ن | 5239', '1HTMMAAM94H654322', N'REAR_LOADER',     10000.00, 6900.00, 2.80, 0, N'ACTIVE',      '2026-11-20 09:00:00'),
+    (N'أ ق ص | 3076', '1HTMMAAM94H654323', N'SPLIT_BODY',      11000.00, 7400.00, 2.50, 1, N'ACTIVE',      '2026-11-25 09:00:00'),
+    (N'ج د ع | 8415', '1HTMMAAM94H654324', N'ENCLOSED_HAZMAT',  6000.00, 5200.00, 1.00, 1, N'ACTIVE',      '2026-12-01 09:00:00'),
+    (N'ب و ل | 6923', NULL,                N'FLATBED',          8500.00, 5800.00, 1.00, 0, N'MAINTENANCE', '2026-10-10 09:00:00');
 GO
 
 -- =============================================================================
