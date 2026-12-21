@@ -6,6 +6,17 @@ const path = require('node:path');
 // Draw keys below identifier underscores, allowing for individual glyph advances.
 const finish = () => {
   const svg = document.querySelector('svg');
+  // Graphviz positions each style run with Pango metrics. Browser advances
+  // can be wider, especially before a separately underlined identifier.
+  // Reflow adjacent runs only within the same cell and baseline, before
+  // computing the key strokes. A shape or a new row breaks the sequence.
+  for (const run of svg.querySelectorAll('text + text')) {
+    const prev = run.previousElementSibling;
+    if (run.getAttribute('y') !== prev.getAttribute('y') ||
+        [prev, run].some(t => t.getAttribute('text-anchor') !== 'start')) continue;
+    const end = +prev.getAttribute('x') + prev.getComputedTextLength();
+    if (+run.getAttribute('x') < end) run.setAttribute('x', end);
+  }
   for (const label of svg.querySelectorAll('text[text-decoration="underline"]')) {
     label.removeAttribute('text-decoration');
     const size = +label.getAttribute('font-size');

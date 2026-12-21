@@ -11,12 +11,12 @@
 <polygon fill="none" stroke="#bcc9d4" points="0,-802.75 0,-842.75 725,-842.75 725,-802.75 0,-802.75"/>
 <text xml:space="preserve" text-anchor="start" x="7" y="-826.3" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">Notation</text>
 <text xml:space="preserve" text-anchor="start" x="52" y="-826.3" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<text xml:space="preserve" text-anchor="start" x="58" y="-826.3" font-family="Helvetica,sans-Serif" font-size="11.00">Primary key</text><line x1="98.9220962524414" x2="116.04327964782715" y1="-823" y2="-823" stroke="#172132" stroke-width="0.7150000000000001"/><line x1="58.000003814697266" x2="95.87520217895508" y1="-823" y2="-823" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="115" y="-826.3" font-family="Helvetica,sans-Serif" font-size="11.00">  |  </text>
-<text xml:space="preserve" text-anchor="start" x="130" y="-826.3" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">Alternate key</text>
-<text xml:space="preserve" text-anchor="start" x="199" y="-826.3" font-family="Helvetica,sans-Serif" font-size="11.00">  |  </text>
-<text xml:space="preserve" text-anchor="start" x="214" y="-826.3" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">Foreign key</text>
-<text xml:space="preserve" text-anchor="start" x="270.25" y="-826.3" font-family="Helvetica,sans-Serif" font-size="11.00">  |  Blue: ER construct  |  Teal and green: relation</text>
+<text xml:space="preserve" text-anchor="start" x="58.1172194480896" y="-826.3" font-family="Helvetica,sans-Serif" font-size="11.00">Primary key</text><line x1="99.03931427001953" x2="116.16049766540527" y1="-823" y2="-823" stroke="#172132" stroke-width="0.7150000000000001"/><line x1="58.117218017578125" x2="95.99241638183594" y1="-823" y2="-823" stroke="#172132" stroke-width="0.7150000000000001"/>
+<text xml:space="preserve" text-anchor="start" x="116.16049337387085" y="-826.3" font-family="Helvetica,sans-Serif" font-size="11.00">  |  </text>
+<text xml:space="preserve" text-anchor="start" x="131.2426037788391" y="-826.3" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">Alternate key</text>
+<text xml:space="preserve" text-anchor="start" x="200.30155611038208" y="-826.3" font-family="Helvetica,sans-Serif" font-size="11.00">  |  </text>
+<text xml:space="preserve" text-anchor="start" x="215.38366651535034" y="-826.3" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">Foreign key</text>
+<text xml:space="preserve" text-anchor="start" x="272.8292803764343" y="-826.3" font-family="Helvetica,sans-Serif" font-size="11.00">  |  Blue: ER construct  |  Teal and green: relation</text>
 <text xml:space="preserve" text-anchor="start" x="7" y="-821.95" font-family="Helvetica,sans-Serif" font-size="4.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="7" y="-811.3" font-family="Helvetica,sans-Serif" font-size="11.00">Thick border: weak entity  |  d: disjoint specialization  |  Examples omit unrelated attributes.</text>
 <polygon fill="#f2f7fb" stroke="none" points="0,-775.25 0,-802.75 240,-802.75 240,-775.25 0,-775.25"/>
@@ -32,14 +32,14 @@
 <polygon fill="none" stroke="#bcc9d4" points="0,-746.25 0,-775.25 725,-775.25 725,-746.25 0,-746.25"/>
 <text xml:space="preserve" text-anchor="start" x="7" y="-756.9" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">5. Binary M:N relationship</text>
 <text xml:space="preserve" text-anchor="start" x="172.75" y="-756.9" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<text xml:space="preserve" text-anchor="start" x="178.75" y="-756.9" font-family="Helvetica,sans-Serif" font-size="11.00" fill="white"> |  3 new relations</text>
+<text xml:space="preserve" text-anchor="start" x="178.8672194480896" y="-756.9" font-family="Helvetica,sans-Serif" font-size="11.00" fill="white"> |  3 new relations</text>
 <polygon fill="none" stroke="#bcc9d4" points="0,-615.75 0,-746.25 240,-746.25 240,-615.75 0,-615.75"/>
 <polygon fill="none" stroke="#bcc9d4" points="9,-707.58 9,-737.25 231,-737.25 231,-707.58 9,-707.58"/>
 <polygon fill="#f2f7fb" stroke="none" points="10,-708.58 10,-736.25 230,-736.25 230,-708.58 10,-708.58"/>
 <text xml:space="preserve" text-anchor="start" x="68.25" y="-719.72" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#223a50">COLLECTION_TRIP</text>
 <text xml:space="preserve" text-anchor="start" x="20.25" y="-692.05" font-family="Helvetica,sans-Serif" font-size="11.00">M  </text>
-<text xml:space="preserve" text-anchor="start" x="35.25" y="-692.05" font-family="Segoe UI Symbol" font-size="11.00">◇</text>
-<text xml:space="preserve" text-anchor="start" x="45" y="-692.05" font-family="Helvetica,sans-Serif" font-size="11.00"> pickup  N</text>
+<text xml:space="preserve" text-anchor="start" x="35.51961135864258" y="-692.05" font-family="Segoe UI Symbol" font-size="11.00">◇</text>
+<text xml:space="preserve" text-anchor="start" x="45.00012969970703" y="-692.05" font-family="Helvetica,sans-Serif" font-size="11.00"> pickup  N</text>
 <text xml:space="preserve" text-anchor="start" x="20.25" y="-682" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#46596a">pickup_sequence, picked_at, pre_fill_pct,</text>
 <text xml:space="preserve" text-anchor="start" x="20.25" y="-672" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#46596a">lifted_weight_kg, outcome, exception_reason,</text>
 <text xml:space="preserve" text-anchor="start" x="20.25" y="-662" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#46596a">proof_photo_url</text>
@@ -57,9 +57,9 @@
 <text xml:space="preserve" text-anchor="start" x="492.62" y="-723.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#ffffff">TRIP_BIN_PICKUP</text>
 <polygon fill="#e8f3ea" stroke="none" points="368,-623.75 368,-714.75 717,-714.75 717,-623.75 368,-623.75"/>
 <text xml:space="preserve" text-anchor="start" x="373" y="-700.3" font-family="Helvetica,sans-Serif" font-size="11.00">trip_id</text><line x1="373" x2="402.9532814025879" y1="-697" y2="-697" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="402.25" y="-700.3" font-family="Helvetica,sans-Serif" font-size="11.00">, </text>
-<text xml:space="preserve" text-anchor="start" x="408.25" y="-700.3" font-family="Helvetica,sans-Serif" font-size="11.00">bin_id</text><line x1="408.2500305175781" x2="437.6056537628174" y1="-697" y2="-697" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="436.75" y="-700.3" font-family="Helvetica,sans-Serif" font-size="11.00">,</text>
+<text xml:space="preserve" text-anchor="start" x="402.9532814025879" y="-700.3" font-family="Helvetica,sans-Serif" font-size="11.00">, </text>
+<text xml:space="preserve" text-anchor="start" x="409.0705008506775" y="-700.3" font-family="Helvetica,sans-Serif" font-size="11.00">bin_id</text><line x1="409.0704650878906" x2="438.4260883331299" y1="-697" y2="-697" stroke="#172132" stroke-width="0.7150000000000001"/>
+<text xml:space="preserve" text-anchor="start" x="438.42612409591675" y="-700.3" font-family="Helvetica,sans-Serif" font-size="11.00">,</text>
 <text xml:space="preserve" text-anchor="start" x="373" y="-695.95" font-family="Helvetica,sans-Serif" font-size="4.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="373" y="-685.3" font-family="Helvetica,sans-Serif" font-size="11.00">pickup_sequence, picked_at, pre_fill_pct,</text>
 <text xml:space="preserve" text-anchor="start" x="373" y="-674.3" font-family="Helvetica,sans-Serif" font-size="11.00">lifted_weight_kg, outcome, exception_reason,</text>
@@ -75,7 +75,7 @@
 <polygon fill="none" stroke="#bcc9d4" points="0,-548.75 0,-577.75 725,-577.75 725,-548.75 0,-548.75"/>
 <text xml:space="preserve" text-anchor="start" x="7" y="-559.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">6. Multivalued attribute</text>
 <text xml:space="preserve" text-anchor="start" x="153.25" y="-559.4" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<text xml:space="preserve" text-anchor="start" x="159.25" y="-559.4" font-family="Helvetica,sans-Serif" font-size="11.00" fill="white"> |  0 new relations</text>
+<text xml:space="preserve" text-anchor="start" x="159.3672194480896" y="-559.4" font-family="Helvetica,sans-Serif" font-size="11.00" fill="white"> |  0 new relations</text>
 <polygon fill="none" stroke="#bcc9d4" points="0,-473.25 0,-548.75 240,-548.75 240,-473.25 0,-473.25"/>
 <polygon fill="none" stroke="#bcc9d4" points="9,-482.25 9,-539.75 231,-539.75 231,-482.25 9,-482.25"/>
 <polygon fill="#f2f7fb" stroke="none" points="10,-515.25 10,-538.75 230,-538.75 230,-515.25 10,-515.25"/>
@@ -83,7 +83,7 @@
 <polygon fill="#ffffff" stroke="none" points="10,-483.25 10,-515.25 230,-515.25 230,-483.25 10,-483.25"/>
 <text xml:space="preserve" text-anchor="start" x="15" y="-500.8" font-family="Helvetica,sans-Serif" font-size="11.00">citizen_id, full_name</text>
 <text xml:space="preserve" text-anchor="start" x="15" y="-489.8" font-family="Segoe UI Symbol" font-size="11.00">⊙</text>
-<text xml:space="preserve" text-anchor="start" x="24" y="-489.8" font-family="Helvetica,sans-Serif" font-size="11.00"> phones (hypothetical multivalued)</text>
+<text xml:space="preserve" text-anchor="start" x="24.269579887390137" y="-489.8" font-family="Helvetica,sans-Serif" font-size="11.00"> phones (hypothetical multivalued)</text>
 <polygon fill="none" stroke="#bcc9d4" points="240,-473.25 240,-548.75 360,-548.75 360,-473.25 240,-473.25"/>
 <text xml:space="preserve" text-anchor="start" x="289.88" y="-514" font-family="Helvetica,sans-Serif" font-size="20.00" fill="#235b84">→</text>
 <text xml:space="preserve" text-anchor="start" x="279" y="-502.55" font-family="Helvetica,sans-Serif" font-size="11.00">Create a</text>
@@ -94,8 +94,8 @@
 <text xml:space="preserve" text-anchor="start" x="460.38" y="-526.3" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#ffffff">CITIZEN_PHONE (hypothetical)</text>
 <polygon fill="#e8f3ea" stroke="none" points="368,-481.25 368,-517.25 717,-517.25 717,-481.25 368,-481.25"/>
 <text xml:space="preserve" text-anchor="start" x="373" y="-502.8" font-family="Helvetica,sans-Serif" font-size="11.00">citizen_id</text><line x1="373" x2="418.84399032592773" y1="-499.5" y2="-499.5" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="417.25" y="-502.8" font-family="Helvetica,sans-Serif" font-size="11.00">, </text>
-<text xml:space="preserve" text-anchor="start" x="423.25" y="-502.8" font-family="Helvetica,sans-Serif" font-size="11.00">phone_number</text><line x1="423.25" x2="497.2308578491211" y1="-499.5" y2="-499.5" stroke="#172132" stroke-width="0.7150000000000001"/>
+<text xml:space="preserve" text-anchor="start" x="418.84399032592773" y="-502.8" font-family="Helvetica,sans-Serif" font-size="11.00">, </text>
+<text xml:space="preserve" text-anchor="start" x="424.96120977401733" y="-502.8" font-family="Helvetica,sans-Serif" font-size="11.00">phone_number</text><line x1="424.96124267578125" x2="498.94210052490234" y1="-499.5" y2="-499.5" stroke="#172132" stroke-width="0.7150000000000001"/>
 <text xml:space="preserve" text-anchor="start" x="373" y="-498.45" font-family="Helvetica,sans-Serif" font-size="4.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="373" y="-487.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">FK citizen_id → CITIZEN(citizen_id)</text>
 <polygon fill="#f6f8fa" stroke="none" points="0,-435.25 0,-473.25 725,-473.25 725,-435.25 0,-435.25"/>
@@ -106,7 +106,7 @@
 <polygon fill="none" stroke="#bcc9d4" points="0,-406.25 0,-435.25 725,-435.25 725,-406.25 0,-406.25"/>
 <text xml:space="preserve" text-anchor="start" x="7" y="-416.9" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="13.00" fill="white">7. N-ary relationship (n ≥ 3)</text>
 <text xml:space="preserve" text-anchor="start" x="180.25" y="-416.9" font-family="Helvetica,sans-Serif" font-size="11.00">  </text>
-<text xml:space="preserve" text-anchor="start" x="186.25" y="-416.9" font-family="Helvetica,sans-Serif" font-size="11.00" fill="white"> |  0 new relations</text>
+<text xml:space="preserve" text-anchor="start" x="186.3672194480896" y="-416.9" font-family="Helvetica,sans-Serif" font-size="11.00" fill="white"> |  0 new relations</text>
 <polygon fill="none" stroke="#bcc9d4" points="0,-292.5 0,-406.25 240,-406.25 240,-292.5 0,-292.5"/>
 <polygon fill="#f2f7fb" stroke="none" points="7,-372 7,-399.25 53.95,-399.25 53.95,-372 7,-372"/>
 <polygon fill="none" stroke="#bcc9d4" points="7,-372 7,-399.25 53.95,-399.25 53.95,-372 7,-372"/>
@@ -135,10 +135,10 @@
 <text xml:space="preserve" text-anchor="start" x="454" y="-374.24" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#ffffff">DRIVES_TERNARY (hypothetical)</text>
 <polygon fill="#e8f3ea" stroke="none" points="368,-300.5 368,-355.62 717,-355.62 717,-300.5 368,-300.5"/>
 <text xml:space="preserve" text-anchor="start" x="373" y="-331.61" font-family="Helvetica,sans-Serif" font-size="11.00">truck_id</text><line x1="373" x2="411.5080146789551" y1="-328.31" y2="-328.31" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="410.5" y="-331.61" font-family="Helvetica,sans-Serif" font-size="11.00">, </text>
-<text xml:space="preserve" text-anchor="start" x="416.5" y="-331.61" font-family="Helvetica,sans-Serif" font-size="11.00">employee_id</text><line x1="416.5000305175781" x2="478.85582733154297" y1="-328.31" y2="-328.31" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="477.25" y="-331.61" font-family="Helvetica,sans-Serif" font-size="11.00">, </text>
-<text xml:space="preserve" text-anchor="start" x="483.25" y="-331.61" font-family="Helvetica,sans-Serif" font-size="11.00">route_id</text><line x1="483.25" x2="522.9884910583496" y1="-328.31" y2="-328.31" stroke="#172132" stroke-width="0.7150000000000001"/>
+<text xml:space="preserve" text-anchor="start" x="411.5080146789551" y="-331.61" font-family="Helvetica,sans-Serif" font-size="11.00">, </text>
+<text xml:space="preserve" text-anchor="start" x="417.6252341270447" y="-331.61" font-family="Helvetica,sans-Serif" font-size="11.00">employee_id</text><line x1="417.625244140625" x2="479.98104095458984" y1="-328.31" y2="-328.31" stroke="#172132" stroke-width="0.7150000000000001"/>
+<text xml:space="preserve" text-anchor="start" x="479.9810309410095" y="-331.61" font-family="Helvetica,sans-Serif" font-size="11.00">, </text>
+<text xml:space="preserve" text-anchor="start" x="486.0982503890991" y="-331.61" font-family="Helvetica,sans-Serif" font-size="11.00">route_id</text><line x1="486.0982360839844" x2="525.836727142334" y1="-328.31" y2="-328.31" stroke="#172132" stroke-width="0.7150000000000001"/>
 <text xml:space="preserve" text-anchor="start" x="373" y="-327.26" font-family="Helvetica,sans-Serif" font-size="4.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="373" y="-316.61" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">FKs → TRUCK, EMPLOYEE, COLLECTION_ROUTE</text>
 <polygon fill="#f6f8fa" stroke="none" points="0,-254.5 0,-292.5 725,-292.5 725,-254.5 0,-254.5"/>

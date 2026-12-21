@@ -13,7 +13,7 @@
 <text xml:space="preserve" text-anchor="start" x="17" y="-580.83" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="14.00" fill="white">0 | UNF</text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-549.17" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">trip_fat</text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-538.17" font-family="Helvetica,sans-Serif" font-size="11.00">trip_id</text><line x1="17" x2="46.95347023010254" y1="-534.87" y2="-534.87" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="46.25" y="-538.17" font-family="Helvetica,sans-Serif" font-size="11.00">, trip_date, truck_id,</text>
+<text xml:space="preserve" text-anchor="start" x="46.95347023010254" y="-538.17" font-family="Helvetica,sans-Serif" font-size="11.00">, trip_date, truck_id,</text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-533.82" font-family="Helvetica,sans-Serif" font-size="4.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-523.17" font-family="Helvetica,sans-Serif" font-size="11.00">truck_plate, truck_max_payload_kg</text>
 <polygon fill="#ffcdd2" stroke="none" points="9,-427.5 9,-512.25 364,-512.25 364,-427.5 9,-427.5"/>
@@ -24,7 +24,7 @@
 <text xml:space="preserve" text-anchor="start" x="17" y="-449.43" font-family="Helvetica,sans-Serif" font-size="11.00">bin_locations = [...]</text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-438.43" font-family="Helvetica,sans-Serif" font-size="11.00">bin_capacities = [...]</text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-408.68" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">Rationale.</text>
-<text xml:space="preserve" text-anchor="start" x="69.5" y="-408.68" font-family="Helvetica,sans-Serif" font-size="11.00"> One row contains several pickups.</text>
+<text xml:space="preserve" text-anchor="start" x="69.54747772216797" y="-408.68" font-family="Helvetica,sans-Serif" font-size="11.00"> One row contains several pickups.</text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-397.68" font-family="Helvetica,sans-Serif" font-size="11.00">The lists violate 1NF atomicity and are difficult to query.</text>
 <text xml:space="preserve" text-anchor="start" x="375.75" y="-502.23" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#b00020">Flatten</text>
 <text xml:space="preserve" text-anchor="start" x="383.62" y="-490.23" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#b00020">lists</text>
@@ -35,9 +35,9 @@
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-582.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="14.00" fill="white">1 | First normal form</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-553.3" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">trip_pickup_fat</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-542.3" font-family="Helvetica,sans-Serif" font-size="11.00">trip_id</text><line x1="434.5" x2="464.45347023010254" y1="-539" y2="-539" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="463.75" y="-542.3" font-family="Helvetica,sans-Serif" font-size="11.00">, </text>
-<text xml:space="preserve" text-anchor="start" x="469.75" y="-542.3" font-family="Helvetica,sans-Serif" font-size="11.00">bin_id</text><line x1="469.75" x2="499.105806350708" y1="-539" y2="-539" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="498.25" y="-542.3" font-family="Helvetica,sans-Serif" font-size="11.00"> (composite PK)</text>
+<text xml:space="preserve" text-anchor="start" x="464.45347023010254" y="-542.3" font-family="Helvetica,sans-Serif" font-size="11.00">, </text>
+<text xml:space="preserve" text-anchor="start" x="470.57072830200195" y="-542.3" font-family="Helvetica,sans-Serif" font-size="11.00">bin_id</text><line x1="470.57073974609375" x2="499.92654609680176" y1="-539" y2="-539" stroke="#172132" stroke-width="0.7150000000000001"/>
+<text xml:space="preserve" text-anchor="start" x="499.92653465270996" y="-542.3" font-family="Helvetica,sans-Serif" font-size="11.00"> (composite PK)</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-537.95" font-family="Helvetica,sans-Serif" font-size="4.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-527.3" font-family="Helvetica,sans-Serif" font-size="11.00">trip_date, truck_id, truck_plate,</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-516.3" font-family="Helvetica,sans-Serif" font-size="11.00">truck_max_payload_kg, picked_at,</text>
@@ -48,7 +48,7 @@
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-456.3" font-family="Helvetica,sans-Serif" font-size="11.00">trip_id → trip_date, truck_id</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-445.3" font-family="Helvetica,sans-Serif" font-size="11.00">bin_id → bin_location, bin_capacity_liters</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-418.3" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">Rationale.</text>
-<text xml:space="preserve" text-anchor="start" x="487" y="-418.3" font-family="Helvetica,sans-Serif" font-size="11.00"> One row per trip/bin pair makes all</text>
+<text xml:space="preserve" text-anchor="start" x="487.04747772216797" y="-418.3" font-family="Helvetica,sans-Serif" font-size="11.00"> One row per trip/bin pair makes all</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-407.3" font-family="Helvetica,sans-Serif" font-size="11.00">cells atomic. Some attributes still depend on just</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-396.3" font-family="Helvetica,sans-Serif" font-size="11.00">one part of the composite key, violating 2NF.</text>
 <text xml:space="preserve" text-anchor="start" x="521.5" y="-365.35" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#1565c0">Extract trip and bin attributes</text>
@@ -59,26 +59,26 @@
 <text xml:space="preserve" text-anchor="start" x="17" y="-319.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="14.00" fill="white">3 | Third normal form</text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-287.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">trip_bin_pickup</text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-276.8" font-family="Helvetica,sans-Serif" font-size="11.00">trip_id</text><line x1="17" x2="46.95347023010254" y1="-273.5" y2="-273.5" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="46.25" y="-276.8" font-family="Helvetica,sans-Serif" font-size="11.00">, </text>
-<text xml:space="preserve" text-anchor="start" x="52.25" y="-276.8" font-family="Helvetica,sans-Serif" font-size="11.00">bin_id</text><line x1="52.25" x2="81.60580635070801" y1="-273.5" y2="-273.5" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="80.75" y="-276.8" font-family="Helvetica,sans-Serif" font-size="11.00"> (PK and FKs)</text>
+<text xml:space="preserve" text-anchor="start" x="46.95347023010254" y="-276.8" font-family="Helvetica,sans-Serif" font-size="11.00">, </text>
+<text xml:space="preserve" text-anchor="start" x="53.07072830200195" y="-276.8" font-family="Helvetica,sans-Serif" font-size="11.00">bin_id</text><line x1="53.07072830200195" x2="82.42653465270996" y1="-273.5" y2="-273.5" stroke="#172132" stroke-width="0.7150000000000001"/>
+<text xml:space="preserve" text-anchor="start" x="82.42653465270996" y="-276.8" font-family="Helvetica,sans-Serif" font-size="11.00"> (PK and FKs)</text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-272.45" font-family="Helvetica,sans-Serif" font-size="4.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-261.8" font-family="Helvetica,sans-Serif" font-size="11.00">picked_at, lifted_weight_kg</text>
 <polygon fill="#e8f5e9" stroke="none" points="9,-210.5 9,-251 364,-251 364,-210.5 9,-210.5"/>
 <text xml:space="preserve" text-anchor="start" x="17" y="-232.3" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">smart_bin</text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-221.3" font-family="Helvetica,sans-Serif" font-size="11.00">bin_id</text><line x1="17" x2="46.35580635070801" y1="-218" y2="-218" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="45.5" y="-221.3" font-family="Helvetica,sans-Serif" font-size="11.00">, location, capacity_liters</text>
+<text xml:space="preserve" text-anchor="start" x="46.35580635070801" y="-221.3" font-family="Helvetica,sans-Serif" font-size="11.00">, location, capacity_liters</text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-191.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">collection_trip</text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-180.8" font-family="Helvetica,sans-Serif" font-size="11.00">trip_id</text><line x1="17" x2="46.95347023010254" y1="-177.5" y2="-177.5" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="46.25" y="-180.8" font-family="Helvetica,sans-Serif" font-size="11.00">, trip_date, </text>
-<text xml:space="preserve" text-anchor="start" x="100.25" y="-180.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">truck_id</text>
-<text xml:space="preserve" text-anchor="start" x="137.75" y="-180.8" font-family="Helvetica,sans-Serif" font-size="11.00"> (FK)</text>
+<text xml:space="preserve" text-anchor="start" x="46.95347023010254" y="-180.8" font-family="Helvetica,sans-Serif" font-size="11.00">, trip_date, </text>
+<text xml:space="preserve" text-anchor="start" x="101.96191596984863" y="-180.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">truck_id</text>
+<text xml:space="preserve" text-anchor="start" x="140.47017097473145" y="-180.8" font-family="Helvetica,sans-Serif" font-size="11.00"> (FK)</text>
 <polygon fill="#e8f5e9" stroke="none" points="9,-129.5 9,-170 364,-170 364,-129.5 9,-129.5"/>
 <text xml:space="preserve" text-anchor="start" x="17" y="-151.3" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">truck</text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-140.3" font-family="Helvetica,sans-Serif" font-size="11.00">truck_id</text><line x1="17" x2="55.50825500488281" y1="-137" y2="-137" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="54.5" y="-140.3" font-family="Helvetica,sans-Serif" font-size="11.00">, plate_number, max_payload_kg</text>
+<text xml:space="preserve" text-anchor="start" x="55.50825500488281" y="-140.3" font-family="Helvetica,sans-Serif" font-size="11.00">, plate_number, max_payload_kg</text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-110.8" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">Rationale.</text>
-<text xml:space="preserve" text-anchor="start" x="69.5" y="-110.8" font-family="Helvetica,sans-Serif" font-size="11.00"> Every non-key attribute in this example</text>
+<text xml:space="preserve" text-anchor="start" x="69.54747772216797" y="-110.8" font-family="Helvetica,sans-Serif" font-size="11.00"> Every non-key attribute in this example</text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-99.8" font-family="Helvetica,sans-Serif" font-size="11.00">depends on its relation's key. Truck details are</text>
 <text xml:space="preserve" text-anchor="start" x="17" y="-88.8" font-family="Helvetica,sans-Serif" font-size="11.00">stored once and reached through truck_id.</text>
 <text xml:space="preserve" text-anchor="start" x="375" y="-222.97" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#2e7d32">Extract</text>
@@ -91,25 +91,25 @@
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-320.45" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="14.00" fill="white">2 | Second normal form</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-291.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">trip_bin_pickup</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-280.55" font-family="Helvetica,sans-Serif" font-size="11.00">trip_id</text><line x1="434.5" x2="464.45347023010254" y1="-277.25" y2="-277.25" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="463.75" y="-280.55" font-family="Helvetica,sans-Serif" font-size="11.00">, </text>
-<text xml:space="preserve" text-anchor="start" x="469.75" y="-280.55" font-family="Helvetica,sans-Serif" font-size="11.00">bin_id</text><line x1="469.75" x2="499.105806350708" y1="-277.25" y2="-277.25" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="498.25" y="-280.55" font-family="Helvetica,sans-Serif" font-size="11.00"> (PK)</text>
+<text xml:space="preserve" text-anchor="start" x="464.45347023010254" y="-280.55" font-family="Helvetica,sans-Serif" font-size="11.00">, </text>
+<text xml:space="preserve" text-anchor="start" x="470.57072830200195" y="-280.55" font-family="Helvetica,sans-Serif" font-size="11.00">bin_id</text><line x1="470.57073974609375" x2="499.92654609680176" y1="-277.25" y2="-277.25" stroke="#172132" stroke-width="0.7150000000000001"/>
+<text xml:space="preserve" text-anchor="start" x="499.92653465270996" y="-280.55" font-family="Helvetica,sans-Serif" font-size="11.00"> (PK)</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-276.2" font-family="Helvetica,sans-Serif" font-size="4.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-265.55" font-family="Helvetica,sans-Serif" font-size="11.00">picked_at, lifted_weight_kg</text>
 <polygon fill="#e3f2fd" stroke="none" points="426.5,-218 426.5,-256 781.5,-256 781.5,-218 426.5,-218"/>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-238.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">smart_bin</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-227.55" font-family="Helvetica,sans-Serif" font-size="11.00">bin_id</text><line x1="434.5" x2="463.855806350708" y1="-224.25" y2="-224.25" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="463" y="-227.55" font-family="Helvetica,sans-Serif" font-size="11.00">, location, capacity_liters</text>
+<text xml:space="preserve" text-anchor="start" x="463.855806350708" y="-227.55" font-family="Helvetica,sans-Serif" font-size="11.00">, location, capacity_liters</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-200.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">trip</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-189.55" font-family="Helvetica,sans-Serif" font-size="11.00">trip_id</text><line x1="434.5" x2="464.45347023010254" y1="-186.25" y2="-186.25" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="463.75" y="-189.55" font-family="Helvetica,sans-Serif" font-size="11.00">, trip_date, truck_id,</text>
+<text xml:space="preserve" text-anchor="start" x="464.45347023010254" y="-189.55" font-family="Helvetica,sans-Serif" font-size="11.00">, trip_date, truck_id,</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-185.2" font-family="Helvetica,sans-Serif" font-size="4.00"> </text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-174.55" font-family="Helvetica,sans-Serif" font-size="11.00">truck_plate, truck_max_payload_kg</text>
 <polygon fill="#bbdefb" stroke="none" points="426.5,-127 426.5,-165 781.5,-165 781.5,-127 426.5,-127"/>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-147.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">Transitive dependency</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-136.55" font-family="Helvetica,sans-Serif" font-size="11.00">trip_id → truck_id → truck_plate, truck_max_payload_kg</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-109.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">Rationale.</text>
-<text xml:space="preserve" text-anchor="start" x="487" y="-109.55" font-family="Helvetica,sans-Serif" font-size="11.00"> Pickup attributes now depend on the</text>
+<text xml:space="preserve" text-anchor="start" x="487.04747772216797" y="-109.55" font-family="Helvetica,sans-Serif" font-size="11.00"> Pickup attributes now depend on the</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-98.55" font-family="Helvetica,sans-Serif" font-size="11.00">whole composite key. Truck details depend on a</text>
 <text xml:space="preserve" text-anchor="start" x="434.5" y="-87.55" font-family="Helvetica,sans-Serif" font-size="11.00">non-key attribute, truck_id, violating 3NF.</text>
 <polygon fill="#ffcdd2" stroke="none" points="12,-39.5 12,-63 186.19,-63 186.19,-39.5 12,-39.5"/>

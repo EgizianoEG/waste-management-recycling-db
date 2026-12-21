@@ -17,13 +17,13 @@
 <polygon fill="none" stroke="#cc5500" points="670.16,-1076.55 670.16,-1104.3 817.79,-1104.3 817.79,-1076.55 670.16,-1076.55"/>
 <text xml:space="preserve" text-anchor="start" x="688.47" y="-1085.55" font-family="Helvetica,sans-Serif" font-size="14.00">Double: identifying</text>
 <text xml:space="preserve" text-anchor="start" x="229.04" y="-1054.25" font-family="Helvetica,sans-Serif" font-size="14.00">Oval: attribute · </text>
-<text xml:space="preserve" text-anchor="start" x="325.79" y="-1054.25" font-family="Helvetica,sans-Serif" font-size="14.00">key</text><line x1="325.7900085449219" x2="347.565824508667" y1="-1050.05" y2="-1050.05" stroke="#172132" stroke-width="0.91"/>
-<text xml:space="preserve" text-anchor="start" x="346.79" y="-1054.25" font-family="Helvetica,sans-Serif" font-size="14.00"> · </text>
-<text xml:space="preserve" text-anchor="start" x="358.79" y="-1054.25" font-family="Helvetica,sans-Serif" font-size="14.00">partial</text><line x1="358.7900085449219" x2="396.9105758666992" y1="-1050.05" y2="-1050.05" stroke="#172132" stroke-width="0.91"/>
-<text xml:space="preserve" text-anchor="start" x="395.54" y="-1054.25" font-family="Helvetica,sans-Serif" font-size="14.00">* · </text>
-<text xml:space="preserve" text-anchor="start" x="412.79" y="-1054.25" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="14.00">alternate</text>
+<text xml:space="preserve" text-anchor="start" x="328.5865850830078" y="-1054.25" font-family="Helvetica,sans-Serif" font-size="14.00">key</text><line x1="328.5865478515625" x2="350.3623638153076" y1="-1050.05" y2="-1050.05" stroke="#172132" stroke-width="0.91"/>
+<text xml:space="preserve" text-anchor="start" x="350.3624010467529" y="-1054.25" font-family="Helvetica,sans-Serif" font-size="14.00"> · </text>
+<text xml:space="preserve" text-anchor="start" x="362.80572418212887" y="-1054.25" font-family="Helvetica,sans-Serif" font-size="14.00">partial</text><line x1="362.80572509765625" x2="400.9262924194336" y1="-1050.05" y2="-1050.05" stroke="#172132" stroke-width="0.91"/>
+<text xml:space="preserve" text-anchor="start" x="400.9262915039062" y="-1054.25" font-family="Helvetica,sans-Serif" font-size="14.00">* · </text>
+<text xml:space="preserve" text-anchor="start" x="418.8178644561767" y="-1054.25" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="14.00">alternate</text>
 <text xml:space="preserve" text-anchor="start" x="502.29" y="-1054.25" font-family="Helvetica,sans-Serif" font-style="italic" font-size="14.00">Derived attribute</text>
-<text xml:space="preserve" text-anchor="start" x="601.29" y="-1054.25" font-family="Helvetica,sans-Serif" font-size="14.00">: dashed oval | 1 / N / M: cardinality</text>
+<text xml:space="preserve" text-anchor="start" x="604.9474172973632" y="-1054.25" font-family="Helvetica,sans-Serif" font-size="14.00">: dashed oval | 1 / N / M: cardinality</text>
 <text xml:space="preserve" text-anchor="start" x="229.04" y="-1023.05" font-family="Helvetica,sans-Serif" font-size="14.00">Single: partial | Double: total</text>
 <text xml:space="preserve" text-anchor="start" x="502.29" y="-1023.05" font-family="Helvetica,sans-Serif" font-size="14.00">Purple (d): disjoint specialization</text>
 <text xml:space="preserve" text-anchor="start" x="219.04" y="-997.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#555555">Relationships map to foreign keys or junction tables. Audit columns are omitted.</text>

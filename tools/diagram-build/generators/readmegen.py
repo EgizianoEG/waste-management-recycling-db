@@ -5,6 +5,8 @@ import pdfplumber
 ROOT = Path("final_diagrams")
 GUIDE = """# ERD and schema print guide
 
+For one set, use **12 A3 sheets** (01 to 07 and 10 to 14), **one A2 sheet** (09) and **three A1 sheets** (08, 15 and 16).
+
 Print the [PDFs](pdf/) at **actual size (100%)** on the paper shown below. Keep auto-rotation enabled and disable shrink-to-fit. The pages include 10 mm margins. Use the [SVGs](svg/) for vector viewing and the six [PNG overviews](png/) for zooming.
 
 ## Discussion order
@@ -14,12 +16,12 @@ Print the [PDFs](pdf/) at **actual size (100%)** on the paper shown below. Keep 
 - **Mapping**. Sheets 13–14 explain the seven mapping steps and reconcile the 28 relations.
 - **R#3**. Sheets 15–16 are A1 schema references. Use the [catalog](../design/12_entity_catalog_28.md) for the printable data dictionary.
 
-## Export measurements
+## Recommended paper by file
 
 Minimum type size is taken from non-space characters in each finished PDF, rounded to 0.1 pt. Inspect any size below the 7 pt target closely on a proof print. Larger sheets can also be viewed digitally or printed as tiles at 100% with overlap.
 
-| Sheet | Paper | Orientation | Minimum type | Proof check |
-| --- | --- | --- | ---: | --- |
+| Sheet | Paper | Width x height (mm) | Orientation | Minimum type | 7 pt check |
+| --- | --- | --- | --- | ---: | --- |
 """
 
 def measure(path):
@@ -28,8 +30,12 @@ def measure(path):
             raise ValueError(f"Expected one page in {path}")
         page = pdf.pages[0]
         width, height = page.width, page.height
-        dims = tuple(sorted(round(x * 25.4 / 72) for x in (width, height)))
+        w, h = (round(x * 25.4 / 72) for x in (width, height))
+        dims = tuple(sorted((w, h)))
         stock = {(297, 420): "A3", (420, 594): "A2", (594, 841): "A1"}[dims]
+        expected = {"08": "A1", "09": "A2", "15": "A1", "16": "A1"}.get(path.name[:2], "A3")
+        if stock != expected:
+            raise ValueError(f"{path.name} expected {expected}, received {stock}")
         chars = [c for c in page.chars if c["text"].strip()]
         if any("\ufffd" in c["text"] or c["x0"] < 0 or c["top"] < 0
                or c["x1"] > width or c["bottom"] > height for c in chars):
@@ -37,7 +43,7 @@ def measure(path):
         size = min(c["size"] for c in chars)
         orientation = "Landscape" if width > height else "Portrait"
         check = "Small type" if size < 7 else "Meets target"
-        return f"| [{path.stem}](pdf/{path.name}) | {stock} | {orientation} | {size:.1f} pt | {check} |"
+        return f"| [{path.stem}](pdf/{path.name}) | {stock} | {w} x {h} | {orientation} | {size:.1f} pt | {check} |"
 
 
 TAIL = """

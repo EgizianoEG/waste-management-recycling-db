@@ -14,14 +14,14 @@
 <text xml:space="preserve" text-anchor="start" x="488.38" y="-1152.25" font-family="Helvetica,sans-Serif" font-size="12.00" fill="white">EER subtype</text>
 <text xml:space="preserve" text-anchor="start" x="11" y="-1124.85" font-family="Helvetica,sans-Serif" font-size="12.00">Underlined</text><line x1="11" x2="69.04296875" y1="-1121.25" y2="-1121.25" stroke="#172132" stroke-width="0.78"/>
 <text xml:space="preserve" text-anchor="start" x="70.25" y="-1124.85" font-family="Helvetica,sans-Serif" font-size="12.00"> = primary key (PK)  |  </text>
-<text xml:space="preserve" text-anchor="start" x="186.5" y="-1124.85" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Bold</text>
-<text xml:space="preserve" text-anchor="start" x="213.5" y="-1124.85" font-family="Helvetica,sans-Serif" font-size="12.00"> = alternate key (UNIQUE)  |  </text>
-<text xml:space="preserve" text-anchor="start" x="367.25" y="-1124.85" font-family="Helvetica,sans-Serif" font-style="italic" font-size="12.00">Italic</text>
-<text xml:space="preserve" text-anchor="start" x="392" y="-1124.85" font-family="Helvetica,sans-Serif" font-size="12.00"> = foreign key (FK)  |  </text>
-<text xml:space="preserve" text-anchor="start" x="504.5" y="-1124.85" font-family="Helvetica,sans-Serif" font-style="italic" font-size="12.00">Both</text><line x1="504.5" x2="529.19140625" y1="-1121.25" y2="-1121.25" stroke="#172132" stroke-width="0.78"/>
-<text xml:space="preserve" text-anchor="start" x="529.25" y="-1124.85" font-family="Helvetica,sans-Serif" font-size="12.00"> = PK and FK</text>
+<text xml:space="preserve" text-anchor="start" x="189.72265625" y="-1124.85" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00">Bold</text>
+<text xml:space="preserve" text-anchor="start" x="216.3828125" y="-1124.85" font-family="Helvetica,sans-Serif" font-size="12.00"> = alternate key (UNIQUE)  |  </text>
+<text xml:space="preserve" text-anchor="start" x="373.21484375" y="-1124.85" font-family="Helvetica,sans-Serif" font-style="italic" font-size="12.00">Italic</text>
+<text xml:space="preserve" text-anchor="start" x="397.89453125" y="-1124.85" font-family="Helvetica,sans-Serif" font-size="12.00"> = foreign key (FK)  |  </text>
+<text xml:space="preserve" text-anchor="start" x="513.3828125" y="-1124.85" font-family="Helvetica,sans-Serif" font-style="italic" font-size="12.00">Both</text><line x1="513.3828125" x2="538.07421875" y1="-1121.25" y2="-1121.25" stroke="#172132" stroke-width="0.78"/>
+<text xml:space="preserve" text-anchor="start" x="538.07421875" y="-1124.85" font-family="Helvetica,sans-Serif" font-size="12.00"> = PK and FK</text>
 <text xml:space="preserve" text-anchor="start" x="11" y="-1104.6" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#b00020">*</text>
-<text xml:space="preserve" text-anchor="start" x="15.5" y="-1104.6" font-family="Helvetica,sans-Serif" font-size="12.00"> = partial key  |  NULL = optional FK  |  Arrows follow each FK to the referenced PK.</text>
+<text xml:space="preserve" text-anchor="start" x="15.67578125" y="-1104.6" font-family="Helvetica,sans-Serif" font-size="12.00"> = partial key  |  NULL = optional FK  |  Arrows follow each FK to the referenced PK.</text>
 <text xml:space="preserve" text-anchor="start" x="11" y="-1083.5" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#334155">28 relations. Only PK, FK and non-null alternate key columns shown.</text>
 <!-- waste_code -->
 <g id="node1" class="node">
@@ -107,7 +107,7 @@
 <text xml:space="preserve" text-anchor="start" x="1797.62" y="-579.3" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">bin_id</text><line x1="1797.6199951171875" x2="1826.9754638671875" y1="-576" y2="-576" stroke="#172132" stroke-width="0.7150000000000001"/>
 <polygon fill="#f1f5f9" stroke="none" points="1793.62,-549.75 1793.62,-571.25 1987.62,-571.25 1987.62,-549.75 1793.62,-549.75"/>
 <text xml:space="preserve" text-anchor="start" x="1797.62" y="-557.8" font-family="Helvetica,sans-Serif" font-size="11.00">reading_at</text><line x1="1797.6199951171875" x2="1849.5926513671875" y1="-554.5" y2="-554.5" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="1848.62" y="-557.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b00020">*</text>
+<text xml:space="preserve" text-anchor="start" x="1849.59265625" y="-557.8" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b00020">*</text>
 </g>
 <!-- bin_sensor_reading&#45;&gt;smart_bin -->
 <g id="edge2" class="edge">
@@ -165,8 +165,8 @@
 <text xml:space="preserve" text-anchor="start" x="898.75" y="-358.3" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">employee_code</text>
 <polygon fill="white" stroke="none" points="894.75,-328.75 894.75,-350.25 1008.5,-350.25 1008.5,-328.75 894.75,-328.75"/>
 <text xml:space="preserve" text-anchor="start" x="898.75" y="-336.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">user_account_id</text>
-<text xml:space="preserve" text-anchor="start" x="977.5" y="-336.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="980.5" y="-336.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
+<text xml:space="preserve" text-anchor="start" x="979.4453125" y="-336.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="982.50390625" y="-336.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
 </g>
 <!-- user_account -->
 <g id="node26" class="node">
@@ -287,8 +287,8 @@
 <text xml:space="preserve" text-anchor="start" x="552.38" y="-789.55" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">truck_id</text>
 <polygon fill="white" stroke="none" points="548.38,-760 548.38,-781.5 776.88,-781.5 776.88,-760 548.38,-760"/>
 <text xml:space="preserve" text-anchor="start" x="552.38" y="-768.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">mechanic_id</text>
-<text xml:space="preserve" text-anchor="start" x="612.38" y="-768.05" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="615.38" y="-768.05" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
+<text xml:space="preserve" text-anchor="start" x="614.114375" y="-768.05" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="617.17296875" y="-768.05" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
 </g>
 <!-- vehicle_maintenance_order&#45;&gt;truck -->
 <g id="edge44" class="edge">
@@ -388,8 +388,8 @@
 <text xml:space="preserve" text-anchor="start" x="1205.38" y="-811.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">route_id</text>
 <polygon fill="white" stroke="none" points="1201.38,-781.5 1201.38,-803 1333.88,-803 1333.88,-781.5 1201.38,-781.5"/>
 <text xml:space="preserve" text-anchor="start" x="1205.38" y="-789.55" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">schedule_id</text>
-<text xml:space="preserve" text-anchor="start" x="1262.38" y="-789.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="1265.38" y="-789.55" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
+<text xml:space="preserve" text-anchor="start" x="1264.0675" y="-789.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="1267.12609375" y="-789.55" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
 <polygon fill="#f1f5f9" stroke="none" points="1201.38,-760 1201.38,-781.5 1333.88,-781.5 1333.88,-760 1201.38,-760"/>
 <text xml:space="preserve" text-anchor="start" x="1205.38" y="-768.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">truck_id</text>
 <polygon fill="white" stroke="none" points="1201.38,-738.5 1201.38,-760 1333.88,-760 1333.88,-738.5 1201.38,-738.5"/>
@@ -467,8 +467,8 @@
 <text xml:space="preserve" text-anchor="start" x="385.75" y="-967.55" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">inspector_id</text>
 <polygon fill="white" stroke="none" points="381.75,-938 381.75,-959.5 483.5,-959.5 483.5,-938 381.75,-938"/>
 <text xml:space="preserve" text-anchor="start" x="385.75" y="-946.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">batch_id</text>
-<text xml:space="preserve" text-anchor="start" x="426.25" y="-946.05" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="429.25" y="-946.05" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
+<text xml:space="preserve" text-anchor="start" x="427.328125" y="-946.05" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="430.38671875" y="-946.05" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
 </g>
 <!-- intake_load&#45;&gt;facility_inspector -->
 <g id="edge20" class="edge">
@@ -532,7 +532,7 @@
 <text xml:space="preserve" text-anchor="start" x="13" y="-999.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">batch_id</text><line x1="13" x2="54.578125" y1="-996.5" y2="-996.5" stroke="#172132" stroke-width="0.7150000000000001"/>
 <polygon fill="#f1f5f9" stroke="none" points="9,-970.25 9,-991.75 268.25,-991.75 268.25,-970.25 9,-970.25"/>
 <text xml:space="preserve" text-anchor="start" x="13" y="-978.3" font-family="Helvetica,sans-Serif" font-size="11.00">output_line_no</text><line x1="13" x2="85.15234375" y1="-975" y2="-975" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="83.5" y="-978.3" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b00020">*</text>
+<text xml:space="preserve" text-anchor="start" x="85.15234375" y="-978.3" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b00020">*</text>
 </g>
 <!-- processed_material_output&#45;&gt;processing_batch -->
 <g id="edge23" class="edge">
@@ -553,8 +553,8 @@
 <text xml:space="preserve" text-anchor="start" x="1169.75" y="-358.3" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">zone_id</text>
 <polygon fill="white" stroke="none" points="1165.75,-328.75 1165.75,-350.25 1279.5,-350.25 1279.5,-328.75 1165.75,-328.75"/>
 <text xml:space="preserve" text-anchor="start" x="1169.75" y="-336.8" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">user_account_id</text>
-<text xml:space="preserve" text-anchor="start" x="1248.5" y="-336.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="1251.5" y="-336.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
+<text xml:space="preserve" text-anchor="start" x="1250.4453125" y="-336.8" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="1253.50390625" y="-336.8" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
 </g>
 <!-- citizen&#45;&gt;zone -->
 <g id="edge4" class="edge">
@@ -585,16 +585,16 @@
 <text xml:space="preserve" text-anchor="start" x="1118.12" y="-568.55" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">zone_id</text>
 <polygon fill="white" stroke="none" points="1114.12,-539 1114.12,-560.5 1263.12,-560.5 1263.12,-539 1114.12,-539"/>
 <text xml:space="preserve" text-anchor="start" x="1118.12" y="-547.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">bin_id</text>
-<text xml:space="preserve" text-anchor="start" x="1146.62" y="-547.05" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="1149.62" y="-547.05" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
+<text xml:space="preserve" text-anchor="start" x="1147.47546875" y="-547.05" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="1150.5340625" y="-547.05" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
 <polygon fill="#f1f5f9" stroke="none" points="1114.12,-517.5 1114.12,-539 1263.12,-539 1263.12,-517.5 1114.12,-517.5"/>
 <text xml:space="preserve" text-anchor="start" x="1118.12" y="-525.55" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">assigned_employee_id</text>
-<text xml:space="preserve" text-anchor="start" x="1227.62" y="-525.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="1230.62" y="-525.55" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
+<text xml:space="preserve" text-anchor="start" x="1230.5965625" y="-525.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="1233.65515625" y="-525.55" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
 <polygon fill="white" stroke="none" points="1114.12,-496 1114.12,-517.5 1263.12,-517.5 1263.12,-496 1114.12,-496"/>
 <text xml:space="preserve" text-anchor="start" x="1118.12" y="-504.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">duplicate_of_request_id</text>
-<text xml:space="preserve" text-anchor="start" x="1232.12" y="-504.05" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="1235.12" y="-504.05" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
+<text xml:space="preserve" text-anchor="start" x="1234.885625" y="-504.05" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="1237.94421875" y="-504.05" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
 </g>
 <!-- service_request&#45;&gt;zone -->
 <g id="edge35" class="edge">
@@ -639,7 +639,7 @@
 <text xml:space="preserve" text-anchor="start" x="939.5" y="-811.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">request_id</text><line x1="939.5000610351562" x2="990.8516235351562" y1="-807.75" y2="-807.75" stroke="#172132" stroke-width="0.7150000000000001"/>
 <polygon fill="#f1f5f9" stroke="none" points="935.5,-781.5 935.5,-803 1161.75,-803 1161.75,-781.5 935.5,-781.5"/>
 <text xml:space="preserve" text-anchor="start" x="939.5" y="-789.55" font-family="Helvetica,sans-Serif" font-size="11.00">history_seq_no</text><line x1="939.5000610351562" x2="1014.0781860351562" y1="-786.25" y2="-786.25" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="1012.25" y="-789.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b00020">*</text>
+<text xml:space="preserve" text-anchor="start" x="1014.078125" y="-789.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b00020">*</text>
 <polygon fill="white" stroke="none" points="935.5,-760 935.5,-781.5 1161.75,-781.5 1161.75,-760 935.5,-760"/>
 <text xml:space="preserve" text-anchor="start" x="939.5" y="-768.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">actor_user_id</text>
 </g>
@@ -685,7 +685,7 @@
 <text xml:space="preserve" text-anchor="start" x="333.88" y="-369.05" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">user_account_id</text><line x1="333.8800048828125" x2="414.5753173828125" y1="-365.75" y2="-365.75" stroke="#172132" stroke-width="0.7150000000000001"/>
 <polygon fill="#f1f5f9" stroke="none" points="329.88,-339.5 329.88,-361 495.38,-361 495.38,-339.5 329.88,-339.5"/>
 <text xml:space="preserve" text-anchor="start" x="333.88" y="-347.55" font-family="Helvetica,sans-Serif" font-size="11.00">otp_seq_no</text><line x1="333.8800048828125" x2="391.3604736328125" y1="-344.25" y2="-344.25" stroke="#172132" stroke-width="0.7150000000000001"/>
-<text xml:space="preserve" text-anchor="start" x="390.12" y="-347.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b00020">*</text>
+<text xml:space="preserve" text-anchor="start" x="391.36046875" y="-347.55" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b00020">*</text>
 </g>
 <!-- otp_verification&#45;&gt;user_account -->
 <g id="edge22" class="edge">
@@ -704,8 +704,8 @@
 <text xml:space="preserve" text-anchor="start" x="539.75" y="-369.05" font-family="Helvetica,sans-Serif" font-size="11.00">audit_log_id</text><line x1="539.75" x2="599.05859375" y1="-365.75" y2="-365.75" stroke="#172132" stroke-width="0.7150000000000001"/>
 <polygon fill="#f1f5f9" stroke="none" points="535.75,-339.5 535.75,-361 649.5,-361 649.5,-339.5 535.75,-339.5"/>
 <text xml:space="preserve" text-anchor="start" x="539.75" y="-347.55" font-family="Helvetica,sans-Serif" font-style="italic" font-size="11.00">user_account_id</text>
-<text xml:space="preserve" text-anchor="start" x="618.5" y="-347.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
-<text xml:space="preserve" text-anchor="start" x="621.5" y="-347.55" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
+<text xml:space="preserve" text-anchor="start" x="620.4453125" y="-347.55" font-family="Helvetica,sans-Serif" font-size="11.00"> </text>
+<text xml:space="preserve" text-anchor="start" x="623.50390625" y="-347.55" font-family="Helvetica,sans-Serif" font-size="9.00" fill="#334155">NULL</text>
 </g>
 <!-- audit_log&#45;&gt;user_account -->
 <g id="edge1" class="edge">

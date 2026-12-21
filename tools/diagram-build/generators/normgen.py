@@ -55,7 +55,7 @@ FIXES = [
  (8,'citizen','1NF',RED,REDL,
   [('<U>citizen_id</U>, first_name, last_name',0),
    ('<B>phones</B> = "01012345678, 01198765432"',1)],
-  [('citizen<BR/><U>citizen_id</U>, first_name, last_name, <B>phone</B><BR/><FONT POINT-SIZE="10">One phone per citizen by design.<BR/>Multiple phones would require citizen_phone(<U>citizen_id</U>, <U>phone</U>).</FONT>',0)]),
+  [('citizen<BR/><U>citizen_id</U>, first_name, last_name, <B>phone</B><BR/><FONT POINT-SIZE="10">One phone per citizen by design.<BR/>For multiple numbers, use a separate relation:<BR/>citizen_phone(<U>citizen_id</U>, <U>phone</U>)</FONT>',0)]),
  (9,'employee','NULL anomaly / EER',ORANGE,ORANGEL,
   [('<U>employee_id</U>, first_name, last_name, role_discriminator, salary_egp',0),
    ('<B>license_number, license_class, license_expiry_date,<BR/>is_hazmat_certified, medical_cert_expiry_date</B> &#160;(NULL for 85%)',1),
