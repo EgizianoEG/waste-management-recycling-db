@@ -1,6 +1,6 @@
 # Backend API (FastAPI + `pyodbc` + Microsoft SQL Server)
 
-Lean unversioned REST API for the **Waste Management & Recycling System** (`CNC314`, Fall 2026).  
+Lean unversioned REST API for the **Waste Management & Recycling System** (`CNC314`, Fall 2026).
 Design & decisions: [docs/design/BACKEND_DECISIONS.md](../docs/design/BACKEND_DECISIONS.md) | [ARCHITECTURE.md](../ARCHITECTURE.md) | [docs/plans/backend-plan.md](../docs/plans/backend-plan.md).
 
 ---
@@ -62,6 +62,12 @@ From `backend/` in Git Bash (with `.venv` activated):
 
 ```bash
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Or without activating `.venv`, invoke the venv Python directly using **forward slashes**:
+
+```bash
+./.venv/Scripts/python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 - Health probe: `http://127.0.0.1:8000/health`
