@@ -1,0 +1,40 @@
+\input{style}
+\renewcommand{\partnamex}{Repository \& Verification}
+\begin{document}
+\thispagestyle{empty}
+\vspace*{14mm}
+{\color{sea}\bfseries DIGITAL REPOSITORY\quad / \quad SOURCE CODE \& EVIDENCE\par}
+{\fontsize{26}{30}\selectfont\bfseries Waste Management \& Recycling System\par}
+{\large\color{mut}Project 6\quad / \quad Database Systems (CNC314), Fall 2026\par}
+\par\bigskip{\color{sea}\rule{\linewidth}{1.5pt}}
+
+\vspace{16mm}
+\begin{center}
+  \begin{tikzpicture}
+    \node[
+      draw=sea,
+      line width=1.2pt,
+      fill=white,
+      rounded corners=6pt,
+      inner sep=10mm
+    ]{\qrcode[height=62mm]{https://github.com/EgizianoEG/waste-management-recycling-db}};
+  \end{tikzpicture}
+
+  \vspace{8mm}
+  {\large\bfseries\color{sea}Scan to open the project repository\par}
+  \vspace{3mm}
+  {\ttfamily\small\color{ink}https://github.com/EgizianoEG/waste-management-recycling-db\par}
+  \vspace{4mm}
+  {\small\color{mut}Identifier:\quad\textbf{\ttfamily\color{sea}\teamid}\par}
+\end{center}
+
+\vfill
+\note{\textbf{What is inside the repository.}
+\begin{itemize}
+  \item \texttt{SRS.md}, \texttt{ARCHITECTURE.md}, and \texttt{docs/design/} (mapping, normalization proof, and 28-entity data dictionary).
+  \item \texttt{docs/erd/} (A3 vector PDFs, SVGs, and PNG renders generated from the single source of truth).
+  \item \texttt{database/} (T-SQL DDL, constraints, indexes, views, synonyms, procedures, triggers, RBAC, seed data, and \texttt{RPT-01..10}).
+  \item \texttt{backend/} (FastAPI + \texttt{pyodbc} REST API) and \texttt{frontend/} (React + Vite role-gated web interface).
+  \item \texttt{docs/reports-optimization/QUERY\_OPTIMIZATION\_REPORT.md} (full R\#4 report, plans, and outputs).
+\end{itemize}}
+\end{document}

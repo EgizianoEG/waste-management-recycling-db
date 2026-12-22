@@ -1,0 +1,411 @@
+\input{style}\renewcommand{\partnamex}{Appendix B / SQL and results}\begin{document}
+\clearpage{\bfseries\color{sea}REPORT 01\quad / \quad SQL Server 2022\par}{\fontsize{18}{20}\selectfont\bfseries Zone-wise waste generation and per-capita statistics\par}
+Summarizes intake weights, distinct trips and rejection rates by active zone.
+\par{\color{sea}\bfseries SQL query}\par\vspace{-6pt}
+{\fontsize{8.5}{9.95}\selectfont\begin{verbatim}
+SELECT z.zone_id, z.code AS zone_code, z.name AS zone_name, z.population,
+    COUNT(DISTINCT ct.trip_id) AS completed_trips,
+    SUM(il.net_weight_kg) AS total_collected_kg,
+    SUM(il.accepted_weight_kg) AS total_accepted_kg,
+    SUM(il.rejected_weight_kg) AS total_rejected_kg,
+    CAST(SUM(il.rejected_weight_kg) * 100.0 / NULLIF(SUM(il.net_weight_kg), 0) AS DECIMAL(5, 2)) AS
+      rejection_rate_pct,
+    CAST(SUM(il.net_weight_kg) / NULLIF(CAST(z.population AS DECIMAL(18, 2)), 0) AS DECIMAL(10, 4)) AS
+      kg_per_capita
+FROM dbo.zone AS z
+INNER JOIN dbo.collection_route AS cr ON cr.zone_id = z.zone_id
+   AND cr.deleted_at IS NULL
+INNER JOIN dbo.collection_trip AS ct ON ct.route_id = cr.route_id
+INNER JOIN dbo.intake_load AS il ON il.trip_id = ct.trip_id
+WHERE z.deleted_at IS NULL
+GROUP BY z.zone_id, z.code, z.name, z.population
+HAVING SUM(il.net_weight_kg) > 0
+ORDER BY total_collected_kg DESC;
+\end{verbatim}
+}{\bfseries\color{sea}Extended relational algebra}\par
+{\ttfamily\fontsize{8.9}{10.5}\selectfont\setlength{\parskip}{0pt}
+Z $\leftarrow$ $\sigma$[deleted\_at IS NULL](zone); R $\leftarrow$ $\sigma$[deleted\_at IS NULL](collection\_route)\par
+J $\leftarrow$ Z $\bowtie$[zone\_id] R $\bowtie$[route\_id] collection\_trip $\bowtie$[trip\_id] intake\_load\par
+G $\leftarrow$ $\gamma$[zone\_id, code, name, population; count\_distinct(trip\_id)$\to$trips,\par
+      sum(net\_weight\_kg)$\to$N, sum(accepted\_weight\_kg)$\to$A, sum(rejected\_weight\_kg)$\to$R](J)\par
+$\pi$[zone\_id, code, name, population, trips, N, A, R, 100R/N, N/population]($\sigma$[N>0](G))\par
+}\medskip{\color{sea}\bfseries Query output}\par
+\includegraphics[width=\linewidth,height=51mm,keepaspectratio]{screens/01.png}
+\clearpage{\bfseries\color{sea}REPORT 02\quad / \quad SQL Server 2022\par}{\fontsize{18}{20}\selectfont\bfseries Facility recycling, diversion and residue scorecard\par}
+Group loads and outputs by batch before joining. IL means intake load. S, C and L represent sales, compost and landfill residue. Only assigned loads enter the batch totals.
+\par{\color{sea}\bfseries SQL query}\par\vspace{-6pt}
+{\fontsize{8.5}{9.95}\selectfont\begin{verbatim}
+WITH batch_intake AS (
+    SELECT il.batch_id,
+        SUM(il.net_weight_kg) AS batch_net_kg,
+        SUM(il.rejected_weight_kg) AS batch_rejected_kg,
+        SUM(il.accepted_weight_kg) AS batch_accepted_kg
+    FROM dbo.intake_load AS il
+    WHERE il.batch_id IS NOT NULL
+    GROUP BY il.batch_id
+),
+batch_output AS (
+    SELECT pmo.batch_id,
+        SUM(CASE WHEN pmo.disposition_type = N'RECYCLED_SALE' THEN pmo.output_weight_kg ELSE 0.00 END)
+      AS recycled_sale_kg,
+        SUM(CASE WHEN pmo.disposition_type = N'COMPOSTING' THEN pmo.output_weight_kg ELSE 0.00 END) AS
+      composting_kg,
+        SUM(CASE WHEN pmo.disposition_type = N'LANDFILL_RESIDUE' THEN pmo.output_weight_kg ELSE 0.00
+      END) AS landfill_residue_kg
+    FROM dbo.processed_material_output AS pmo
+    GROUP BY pmo.batch_id
+)
+SELECT rc.center_id, rc.center_code, rc.name AS center_name, rc.center_type,
+    COUNT(DISTINCT pb.batch_id) AS total_batches,
+    COALESCE(SUM(bi.batch_net_kg), 0.00) AS total_inbound_net_kg,
+    COALESCE(SUM(bi.batch_accepted_kg), 0.00) AS total_accepted_kg,
+    COALESCE(SUM(bo.recycled_sale_kg), 0.00) AS recycled_sale_kg,
+    COALESCE(SUM(bo.composting_kg), 0.00) AS composting_kg,
+    COALESCE(SUM(bo.landfill_residue_kg), 0.00) AS landfill_residue_kg,
+    CAST(COALESCE(SUM(bo.recycled_sale_kg), 0.00) * 100.0
+        / NULLIF((SELECT SUM(il2.net_weight_kg) FROM dbo.intake_load AS il2), 0) AS DECIMAL(5, 2)) AS
+      share_of_city_recycling_pct,
+    CAST((COALESCE(SUM(bo.recycled_sale_kg), 0.00) + COALESCE(SUM(bo.composting_kg), 0.00)) * 100.0
+        / NULLIF(SUM(bi.batch_accepted_kg), 0) AS DECIMAL(5, 2)) AS processing_recovery_rate_pct
+FROM dbo.recycling_center AS rc
+INNER JOIN dbo.processing_batch AS pb ON pb.center_id = rc.center_id
+LEFT OUTER JOIN batch_intake AS bi ON bi.batch_id = pb.batch_id
+LEFT OUTER JOIN batch_output AS bo ON bo.batch_id = pb.batch_id
+WHERE rc.deleted_at IS NULL
+GROUP BY rc.center_id, rc.center_code, rc.name, rc.center_type
+HAVING COUNT(DISTINCT pb.batch_id) >= 1
+ORDER BY recycled_sale_kg DESC;
+\end{verbatim}
+}{\bfseries\color{sea}Extended relational algebra}\par
+{\ttfamily\fontsize{8.9}{10.5}\selectfont\setlength{\parskip}{0pt}
+I $\leftarrow$ $\gamma$[batch\_id;sum(net\_weight\_kg)$\to$N,sum(accepted\_weight\_kg)$\to$A]($\sigma$[has\_batch](IL))\par
+O $\leftarrow$ $\gamma$[batch\_id;sum\_if(output\_weight\_kg,disposition\_type)$\to$S,C,L](output)\par
+J $\leftarrow$ $\sigma$[deleted\_at IS NULL](center) $\bowtie$[center\_id] batch $\mid\!\bowtie$[batch\_id] I $\mid\!\bowtie$[batch\_id] O\par
+G $\leftarrow$ $\gamma$[center\_id,center\_code,name,center\_type;count\_distinct(batch\_id)$\to$B,\par
+      sum(N,A,S,C,L)](J); cityN $\leftarrow$ sum(net\_weight\_kg)(IL)\par
+$\pi$[center\_id,center\_code,name,center\_type,B,N,A,S,C,L,100S/cityN,100(S+C)/A](G)\par
+}\medskip{\color{sea}\bfseries Query output}\par
+\includegraphics[width=\linewidth,height=51mm,keepaspectratio]{screens/02.png}
+\clearpage{\bfseries\color{sea}REPORT 03\quad / \quad SQL Server 2022\par}{\fontsize{18}{20}\selectfont\bfseries Route collection efficiency and payload utilization\par}
+Measures collection efficiency and payload use per collection\_route (route) using collection\_trip (trip) and waste\_stream (stream), excluding stops skipped for low fill.
+\par{\color{sea}\bfseries SQL query}\par\vspace{-6pt}
+{\fontsize{8.5}{9.95}\selectfont\begin{verbatim}
+WITH trip_pickups AS (
+    SELECT tbp.trip_id,
+        SUM(CASE WHEN tbp.outcome = N'COLLECTED' THEN 1 ELSE 0 END) AS collected_stops,
+        SUM(CASE WHEN tbp.outcome <> N'SKIPPED_LOW_FILL' THEN 1 ELSE 0 END) AS eligible_stops
+    FROM dbo.trip_bin_pickup AS tbp
+    GROUP BY tbp.trip_id
+)
+SELECT cr.route_id, cr.route_code, cr.route_name, z.code AS zone_code, ws.code AS stream_code,
+    COUNT(DISTINCT ct.trip_id) AS trip_count,
+    COALESCE(SUM(tp.collected_stops), 0) AS collected_stops,
+    COALESCE(SUM(tp.eligible_stops), 0) AS eligible_stops,
+    CAST(COALESCE(SUM(tp.collected_stops), 0) * 100.0
+        / NULLIF(SUM(tp.eligible_stops), 0) AS DECIMAL(5, 2)) AS completion_rate_pct,
+    CAST(COALESCE(SUM(ct.total_collected_kg), 0.00) * 100.0
+        / NULLIF(SUM(t.max_payload_kg), 0) AS DECIMAL(5, 2)) AS payload_utilization_pct
+FROM dbo.collection_route AS cr
+INNER JOIN dbo.zone AS z ON z.zone_id = cr.zone_id
+INNER JOIN dbo.waste_stream AS ws ON ws.waste_stream_id = cr.waste_stream_id
+INNER JOIN dbo.collection_trip AS ct ON ct.route_id = cr.route_id
+INNER JOIN dbo.truck AS t ON t.truck_id = ct.truck_id
+LEFT OUTER JOIN trip_pickups AS tp ON tp.trip_id = ct.trip_id
+WHERE cr.deleted_at IS NULL
+GROUP BY cr.route_id, cr.route_code, cr.route_name, z.code, ws.code
+HAVING COUNT(DISTINCT ct.trip_id) >= 1
+ORDER BY completion_rate_pct DESC, route_code ASC;
+\end{verbatim}
+}{\bfseries\color{sea}Extended relational algebra}\par
+{\ttfamily\fontsize{8.9}{10.5}\selectfont\setlength{\parskip}{0pt}
+P $\leftarrow$ $\gamma$[trip\_id; count\_if(outcome=COLLECTED)$\to$C,\par
+      count\_if(outcome≠SKIPPED\_LOW\_FILL)$\to$E](trip\_bin\_pickup)\par
+J $\leftarrow$ $\sigma$[deleted\_at IS NULL](route) $\bowtie$[zone\_id] zone $\bowtie$[waste\_stream\_id] stream\par
+      $\bowtie$[route\_id] trip $\bowtie$[truck\_id] truck $\mid\!\bowtie$[trip\_id] P\par
+G $\leftarrow$ $\gamma$[route\_id,route\_code,route\_name,zone.code,stream.code;\par
+      count\_distinct(trip\_id)$\to$T,sum(C,E,total\_collected\_kg,max\_payload\_kg)$\to$C,E,W,M](J)\par
+$\pi$[route\_id,route\_code,route\_name,zone.code,stream.code,T,C,E,100C/E,100W/M]($\sigma$[T$\ge$1](G))\par
+}\medskip{\color{sea}\bfseries Query output}\par
+\includegraphics[width=\linewidth,height=51mm,keepaspectratio]{screens/03.png}
+\clearpage{\bfseries\color{sea}REPORT 04\quad / \quad SQL Server 2022\par}{\fontsize{18}{20}\selectfont\bfseries Planned versus actual bin pickup gap audit\par}
+Identifies planned route stops that lack any recorded pickup outcome on a completed trip.
+\par{\color{sea}\bfseries SQL query}\par\vspace{-6pt}
+{\fontsize{8.5}{9.95}\selectfont\begin{verbatim}
+SELECT ct.trip_id, cr.route_code,
+    rbs.bin_id,
+    sb.bin_code
+FROM dbo.collection_trip AS ct
+INNER JOIN dbo.collection_route AS cr ON cr.route_id = ct.route_id
+INNER JOIN dbo.route_bin_stop AS rbs ON rbs.route_id = cr.route_id
+INNER JOIN dbo.smart_bin AS sb ON sb.bin_id = rbs.bin_id
+WHERE ct.trip_status = N'COMPLETED'
+  AND NOT EXISTS (
+      SELECT 1
+      FROM dbo.trip_bin_pickup AS tbp
+      WHERE tbp.trip_id = ct.trip_id
+        AND tbp.bin_id = rbs.bin_id
+  )
+ORDER BY ct.trip_id ASC, rbs.bin_id ASC;
+\end{verbatim}
+}{\bfseries\color{sea}Extended relational algebra}\par
+{\ttfamily\fontsize{8.9}{10.5}\selectfont\setlength{\parskip}{0pt}
+T $\leftarrow$ $\sigma$[trip\_status=COMPLETED](collection\_trip)\par
+P $\leftarrow$ $\pi$[trip\_id,route\_code,bin\_id,bin\_code](T $\bowtie$[route\_id] collection\_route\par
+      $\bowtie$[route\_id] route\_bin\_stop $\bowtie$[bin\_id] smart\_bin)\par
+L $\leftarrow$ $\pi$[trip\_id,bin\_id](trip\_bin\_pickup)\par
+P $-$ $\pi$[trip\_id,route\_code,bin\_id,bin\_code](P $\bowtie$[trip\_id,bin\_id] L)\par
+}\medskip{\color{sea}\bfseries Query output}\par
+\includegraphics[width=\linewidth,height=51mm,keepaspectratio]{screens/04.png}
+\clearpage{\bfseries\color{sea}REPORT 05\quad / \quad SQL Server 2022\par}{\fontsize{18}{20}\selectfont\bfseries Hotspot zones with high rejection and high complaints\par}
+Finds active zones with both rejection above twenty percent of net intake and at least twenty-five service requests.
+\par{\color{sea}\bfseries SQL query}\par\vspace{-6pt}
+{\fontsize{8.5}{9.95}\selectfont\begin{verbatim}
+SELECT z.zone_id, z.code AS zone_code, z.name AS zone_name
+FROM dbo.zone AS z
+INNER JOIN dbo.collection_route AS cr ON cr.zone_id = z.zone_id
+INNER JOIN dbo.collection_trip AS ct ON ct.route_id = cr.route_id
+INNER JOIN dbo.intake_load AS il ON il.trip_id = ct.trip_id
+WHERE z.deleted_at IS NULL
+GROUP BY z.zone_id, z.code, z.name
+HAVING SUM(il.rejected_weight_kg) * 100.0 / NULLIF(SUM(il.net_weight_kg), 0) > 20.0
+INTERSECT
+SELECT z.zone_id, z.code AS zone_code, z.name AS zone_name
+FROM dbo.zone AS z
+INNER JOIN dbo.service_request AS sr ON sr.zone_id = z.zone_id
+WHERE z.deleted_at IS NULL
+GROUP BY z.zone_id, z.code, z.name
+HAVING COUNT(sr.request_id) >= 25
+ORDER BY zone_id ASC;
+\end{verbatim}
+}{\bfseries\color{sea}Extended relational algebra}\par
+{\ttfamily\fontsize{8.9}{10.5}\selectfont\setlength{\parskip}{0pt}
+Z $\leftarrow$ $\sigma$[deleted\_at IS NULL](zone)\par
+J $\leftarrow$ Z $\bowtie$[zone\_id] collection\_route $\bowtie$[route\_id] collection\_trip $\bowtie$[trip\_id] intake\_load\par
+A $\leftarrow$ $\gamma$[zone\_id,code,name; sum(rejected\_weight\_kg)$\to$R,sum(net\_weight\_kg)$\to$N](J)\par
+B $\leftarrow$ $\gamma$[zone\_id,code,name; count(request\_id)$\to$C](Z $\bowtie$[zone\_id] service\_request)\par
+$\pi$[zone\_id,code,name]($\sigma$[100R/N>20](A)) $\cap$ $\pi$[zone\_id,code,name]($\sigma$[C$\ge$25](B))\par
+}\medskip{\color{sea}\bfseries Query output}\par
+\includegraphics[width=\linewidth,height=51mm,keepaspectratio]{screens/05.png}
+\clearpage{\bfseries\color{sea}REPORT 06\quad / \quad SQL Server 2022\par}{\fontsize{18}{20}\selectfont\bfseries Unified critical exception feed\par}
+Combine overflowing or currently tilted bins with open urgent or escalated requests, using the common exception columns in the SQL projection.
+\par{\color{sea}\bfseries SQL query}\par\vspace{-6pt}
+{\fontsize{8.5}{9.95}\selectfont\begin{verbatim}
+WITH latest_reading AS (
+    SELECT bsr.bin_id,
+        bsr.is_tilted,
+        ROW_NUMBER() OVER (
+        PARTITION BY bsr.bin_id
+        ORDER BY bsr.reading_at DESC) AS rn
+    FROM dbo.bin_sensor_reading AS bsr
+)
+SELECT N'SMART_BIN' AS exception_source,
+    CAST(sb.bin_id AS NVARCHAR(20)) AS entity_ref, z.code AS zone_code,
+    sb.status AS severity_status,
+    CONCAT(N'Fill ', sb.current_fill_pct, N'%') AS detail_summary,
+    sb.last_reading_at AS event_at
+FROM dbo.smart_bin AS sb
+INNER JOIN dbo.zone AS z ON z.zone_id = sb.zone_id
+LEFT OUTER JOIN latest_reading AS lr ON lr.bin_id = sb.bin_id
+   AND lr.rn = 1
+WHERE sb.deleted_at IS NULL
+  AND (sb.status = N'OVERFLOWING' OR lr.is_tilted = 1)
+UNION ALL
+SELECT N'SERVICE_REQUEST' AS exception_source, sr.request_code AS entity_ref, z.code AS zone_code,
+      sr.priority AS severity_status,
+    COALESCE(sr.description, sr.category) AS detail_summary, sr.submitted_at AS event_at
+FROM dbo.service_request AS sr
+INNER JOIN dbo.zone AS z ON z.zone_id = sr.zone_id
+WHERE sr.status IN (N'OPEN', N'ASSIGNED', N'IN_PROGRESS', N'ON_HOLD')
+  AND (sr.priority = N'P1_URGENT' OR sr.is_escalated = 1)
+ORDER BY event_at DESC;
+\end{verbatim}
+}{\bfseries\color{sea}Extended relational algebra}\par
+{\ttfamily\fontsize{8.9}{10.5}\selectfont\setlength{\parskip}{0pt}
+L $\leftarrow$ $\sigma$[rn=1]($\omega$[bin\_id; reading\_at DESC; ROW\_NUMBER()$\to$rn](bin\_sensor\_reading))\par
+B $\leftarrow$ (smart\_bin $\bowtie$[zone\_id] zone) $\mid\!\bowtie$[bin\_id] L\par
+B $\leftarrow$ $\sigma$[smart\_bin.deleted\_at IS NULL $\land$ (status=OVERFLOWING $\lor$ is\_tilted=1)](B)\par
+S $\leftarrow$ $\sigma$[priority=P1\_URGENT$\lor$is\_escalated=1](service\_request $\bowtie$[zone\_id] zone)\par
+S $\leftarrow$ $\sigma$[status$\in$\{OPEN,ASSIGNED,IN\_PROGRESS,ON\_HOLD\}](S)\par
+$\tau$[event\_at DESC]($\pi$[bin feed columns](B) UNION ALL $\pi$[request feed columns](S))\par
+}\medskip{\color{sea}\bfseries Query output}\par
+\includegraphics[width=\linewidth,height=51mm,keepaspectratio]{screens/06.png}
+\clearpage{\bfseries\color{sea}REPORT 07\quad / \quad SQL Server 2022\par}{\fontsize{18}{20}\selectfont\bfseries Underperforming trucks and drivers\par}
+Compare every truck and driver pair's share of missed, blocked or not-out stops with the rate across all recorded pickups.
+\par{\color{sea}\bfseries SQL query}\par\vspace{-6pt}
+{\fontsize{8.5}{9.95}\selectfont\begin{verbatim}
+SELECT t.truck_id,
+    t.plate_number, d.employee_id AS driver_id,
+    CONCAT(e.first_name, N' ', e.last_name) AS driver_name,
+    COUNT(tbp.bin_id) AS total_logged_stops,
+    SUM(CASE WHEN tbp.outcome IN (N'MISSED', N'BLOCKED', N'NOT_OUT') THEN 1 ELSE 0 END) AS
+      exception_stops,
+    CAST(SUM(CASE WHEN tbp.outcome IN (N'MISSED', N'BLOCKED', N'NOT_OUT') THEN 1 ELSE 0 END) * 100.0
+        / NULLIF(COUNT(tbp.bin_id), 0) AS DECIMAL(5, 2)) AS exception_rate_pct
+FROM dbo.collection_trip AS ct
+INNER JOIN dbo.truck AS t ON t.truck_id = ct.truck_id
+INNER JOIN dbo.driver AS d ON d.employee_id = ct.driver_id
+INNER JOIN dbo.employee AS e ON e.employee_id = d.employee_id
+INNER JOIN dbo.trip_bin_pickup AS tbp ON tbp.trip_id = ct.trip_id
+GROUP BY t.truck_id, t.plate_number, d.employee_id, e.first_name, e.last_name
+HAVING (
+    SUM(CASE WHEN tbp.outcome IN (N'MISSED', N'BLOCKED', N'NOT_OUT') THEN 1 ELSE 0 END) * 100.0
+    / NULLIF(COUNT(tbp.bin_id), 0)
+) > (
+    SELECT COALESCE(
+        SUM(CASE WHEN tbp2.outcome IN (N'MISSED', N'BLOCKED', N'NOT_OUT') THEN 1 ELSE 0 END) * 100.0
+        / NULLIF(COUNT(tbp2.bin_id), 0),
+        0.00
+        )
+    FROM dbo.trip_bin_pickup AS tbp2
+)
+ORDER BY exception_rate_pct DESC;
+\end{verbatim}
+}{\bfseries\color{sea}Extended relational algebra}\par
+{\ttfamily\fontsize{8.9}{10.5}\selectfont\setlength{\parskip}{0pt}
+P $\leftarrow$ trip\_bin\_pickup; E $\leftarrow$ 1 if outcome$\in$\{MISSED,BLOCKED,NOT\_OUT\}, otherwise 0\par
+F $\leftarrow$ $\gamma$[;COALESCE(100$\cdot$SUM(E)/COUNT(bin\_id),0)$\to$fleet\_rate](P)\par
+J $\leftarrow$ collection\_trip $\bowtie$[truck\_id] truck $\bowtie$[driver\_id=employee\_id] driver\par
+J $\leftarrow$ J $\bowtie$[driver.employee\_id=employee.employee\_id] employee $\bowtie$[trip\_id] P\par
+G $\leftarrow$ $\gamma$[truck\_id,plate\_number,employee\_id,first\_name,last\_name;COUNT(*)$\to$n,SUM(E)$\to$e](J)\par
+$\tau$[rate DESC]($\pi$[pair,n,e,ROUND(100$\cdot$e/n,2)$\to$rate]($\sigma$[100$\cdot$e/n>fleet\_rate](G $\times$ F)))\par
+}\medskip{\color{sea}\bfseries Query output}\par
+\includegraphics[width=\linewidth,height=51mm,keepaspectratio]{screens/07.png}
+\clearpage{\bfseries\color{sea}REPORT 08\quad / \quad SQL Server 2022\par}{\fontsize{18}{20}\selectfont\bfseries Eligible hazardous-certified fleet\par}
+Pair active or in-service trucks with compatible hazardous streams and no full rejections in the last 90 days with certified drivers whose licences remain valid and whose employee records are undeleted.
+\par{\color{sea}\bfseries SQL query}\par\vspace{-6pt}
+{\fontsize{8.5}{9.95}\selectfont\begin{verbatim}
+SELECT t.truck_id,
+    t.plate_number,
+    t.truck_type, d.employee_id AS driver_id,
+    CONCAT(e.first_name, N' ', e.last_name) AS driver_name, d.license_expiry_date,
+    d.is_hazmat_certified
+FROM dbo.truck AS t
+INNER JOIN dbo.truck_stream_compatibility AS tsc ON tsc.truck_id = t.truck_id
+INNER JOIN dbo.waste_stream AS ws ON ws.waste_stream_id = tsc.waste_stream_id
+CROSS JOIN dbo.driver AS d
+INNER JOIN dbo.employee AS e ON e.employee_id = d.employee_id
+WHERE t.deleted_at IS NULL
+  AND t.status IN (N'ACTIVE', N'IN_SERVICE')
+  AND e.deleted_at IS NULL
+  AND ws.is_hazmat_required = 1
+  AND d.is_hazmat_certified = 1
+  AND d.license_expiry_date >= CAST(SYSUTCDATETIME() AS DATE)
+  AND EXISTS (
+      SELECT 1
+      FROM dbo.waste_code AS wc
+      WHERE wc.waste_code_id = ws.waste_code_id
+        AND wc.is_hazardous = 1
+  )
+  AND NOT EXISTS (
+      SELECT 1
+      FROM dbo.collection_trip AS ct
+      INNER JOIN dbo.intake_load AS il ON il.trip_id = ct.trip_id
+      WHERE ct.truck_id = t.truck_id
+        AND il.inspection_decision = N'FULL_REJECT'
+        AND il.weighed_at >= DATEADD(DAY, -90, SYSUTCDATETIME())
+  )
+ORDER BY t.truck_id ASC, d.employee_id ASC;
+\end{verbatim}
+}{\bfseries\color{sea}Extended relational algebra}\par
+{\ttfamily\fontsize{8.9}{10.5}\selectfont\setlength{\parskip}{0pt}
+T $\leftarrow$ $\sigma$[deleted\_at IS NULL $\land$ status$\in$\{ACTIVE,IN\_SERVICE\}](truck)\par
+W $\leftarrow$ $\sigma$[is\_hazmat\_required=1$\land$waste\_code\_id$\in$hazardous codes](waste\_stream)\par
+B $\leftarrow$ $\pi$[truck\_id](collection\_trip $\bowtie$[trip\_id] $\sigma$[FULL\_REJECT in last 90d](intake\_load))\par
+T $\leftarrow$ $\sigma$[truck\_id$\notin$B](T $\bowtie$[truck\_id] truck\_stream\_compatibility $\bowtie$[waste\_stream\_id] W)\par
+D $\leftarrow$ $\sigma$[certified,licence valid,employee undeleted](driver $\bowtie$[employee\_id] employee)\par
+$\tau$[truck\_id,employee\_id]($\pi$[truck and driver columns from SQL](T $\times$ D))\par
+}\medskip{\color{sea}\bfseries Query output}\par
+\includegraphics[width=\linewidth,height=51mm,keepaspectratio]{screens/08.png}
+\clearpage{\bfseries\color{sea}REPORT 09\quad / \quad SQL Server 2022\par}{\fontsize{18}{20}\selectfont\bfseries Service-level compliance and escalation\par}
+Summarize requests by active zone and priority, including escalation, resolution, SLA compliance and average status changes without counting requests twice.
+\par{\color{sea}\bfseries SQL query}\par\vspace{-6pt}
+{\fontsize{8.5}{9.95}\selectfont\begin{verbatim}
+WITH history_agg AS (
+    SELECT rsh.request_id,
+        COUNT(*) AS transition_count,
+        MAX(rsh.changed_at) AS last_transition_at
+    FROM dbo.request_status_history AS rsh
+    GROUP BY rsh.request_id
+)
+SELECT z.zone_id, z.code AS zone_code, sr.priority,
+    COUNT(sr.request_id) AS total_requests,
+    SUM(CASE WHEN sr.is_escalated = 1 THEN 1 ELSE 0 END) AS escalated_requests,
+    SUM(CASE WHEN sr.resolved_at IS NOT NULL THEN 1 ELSE 0 END) AS resolved_requests,
+    SUM(CASE WHEN sr.is_sla_met = 1 THEN 1 ELSE 0 END) AS sla_met_count,
+    CAST(SUM(CASE WHEN sr.is_sla_met = 1 THEN 1 ELSE 0 END) * 100.0
+        / NULLIF(SUM(CASE WHEN sr.resolved_at IS NOT NULL THEN 1 ELSE 0 END), 0) AS DECIMAL(5, 2)) AS
+      sla_compliance_rate_pct,
+    CAST(AVG(CAST(COALESCE(ha.transition_count, 0) AS DECIMAL(10, 2))) AS DECIMAL(10, 2)) AS
+      avg_status_transitions
+FROM dbo.service_request AS sr
+INNER JOIN dbo.zone AS z ON z.zone_id = sr.zone_id
+LEFT OUTER JOIN history_agg AS ha ON ha.request_id = sr.request_id
+WHERE z.deleted_at IS NULL
+GROUP BY z.zone_id, z.code, sr.priority
+HAVING COUNT(sr.request_id) >= 1
+ORDER BY z.code ASC, sr.priority ASC;
+\end{verbatim}
+}{\bfseries\color{sea}Extended relational algebra}\par
+{\ttfamily\fontsize{8.9}{10.5}\selectfont\setlength{\parskip}{0pt}
+H $\leftarrow$ $\gamma$[request\_id;COUNT(*)$\to$n,MAX(changed\_at)](request\_status\_history)\par
+J $\leftarrow$ (service\_request $\bowtie$[zone\_id] $\sigma$[deleted\_at IS NULL](zone)) $\mid\!\bowtie$[request\_id] H\par
+G $\leftarrow$ $\gamma$[zone\_id,code,priority;COUNT(request\_id)$\to$q,SUM(is\_escalated=1)$\to$e,\par
+      SUM(resolved\_at IS NOT NULL)$\to$r,SUM(is\_sla\_met=1)$\to$s,AVG(COALESCE(n,0))$\to$a](J)\par
+$\tau$[code ASC,priority ASC]($\pi$[zone\_id,code,priority,q,e,r,s,100$\cdot$s/NULLIF(r,0),a]\par
+                          ($\sigma$[q$\ge$1](G)))\par
+}\medskip{\color{sea}\bfseries Query output}\par
+\includegraphics[width=\linewidth,height=51mm,keepaspectratio]{screens/09.png}
+\clearpage{\bfseries\color{sea}REPORT 10\quad / \quad SQL Server 2022\par}{\fontsize{18}{20}\selectfont\bfseries Security and privileged audit summary\par}
+Show challenge counts, attempts, unconsumed codes and audit activity for accounts with recorded security activity or failed logins.
+\par{\color{sea}\bfseries SQL query}\par\vspace{-6pt}
+{\fontsize{8.5}{9.95}\selectfont\begin{verbatim}
+WITH otp_agg AS (
+    SELECT ov.user_account_id,
+        COUNT(*) AS otp_count,
+        SUM(CAST(ov.attempt_count AS INT)) AS total_otp_attempts,
+        SUM(CASE WHEN ov.consumed_at IS NULL THEN 1 ELSE 0 END) AS unconsumed_otps
+    FROM dbo.otp_verification AS ov
+    GROUP BY ov.user_account_id
+),
+audit_agg AS (
+    SELECT al.user_account_id,
+        COUNT(*) AS audit_event_count,
+        MAX(al.logged_at) AS last_audit_at
+    FROM dbo.audit_log AS al
+    WHERE al.user_account_id IS NOT NULL
+    GROUP BY al.user_account_id
+)
+SELECT ua.user_account_id, ua.username,
+    r.role_code, ua.failed_login_count,
+    COALESCE(oa.otp_count, 0) AS otp_challenges,
+    COALESCE(oa.total_otp_attempts, 0) AS total_otp_attempts,
+    COALESCE(oa.unconsumed_otps, 0) AS unconsumed_otps,
+    COALESCE(aa.audit_event_count, 0) AS audit_events,
+    aa.last_audit_at
+FROM dbo.user_account AS ua
+INNER JOIN dbo.role AS r ON r.role_id = ua.role_id
+LEFT OUTER JOIN otp_agg AS oa ON oa.user_account_id = ua.user_account_id
+LEFT OUTER JOIN audit_agg AS aa ON aa.user_account_id = ua.user_account_id
+WHERE ua.deleted_at IS NULL
+  AND (
+      COALESCE(oa.otp_count, 0) > 0
+      OR COALESCE(aa.audit_event_count, 0) > 0
+      OR ua.failed_login_count > 0
+  )
+ORDER BY total_otp_attempts DESC, audit_events DESC;
+\end{verbatim}
+}{\bfseries\color{sea}Extended relational algebra}\par
+{\ttfamily\fontsize{8.9}{10.5}\selectfont\setlength{\parskip}{0pt}
+O $\leftarrow$ $\gamma$[user\_account\_id;COUNT(*)$\to$c,SUM(attempt\_count)$\to$t,\par
+       SUM(consumed\_at IS NULL)$\to$u](otp\_verification)\par
+A $\leftarrow$ $\gamma$[user\_account\_id;COUNT(*)$\to$a,MAX(logged\_at)$\to$last](audit\_log)\par
+J $\leftarrow$ ($\sigma$[deleted\_at IS NULL](user\_account) $\bowtie$[role\_id] role) $\mid\!\bowtie$[user\_account\_id] O\par
+J $\leftarrow$ J $\mid\!\bowtie$[user\_account\_id] A; replace NULL counts c,t,u,a with 0\par
+$\tau$[t DESC,a DESC]($\pi$[SQL output columns]($\sigma$[c>0$\lor$a>0$\lor$failed\_login\_count>0](J)))\par
+}\medskip{\color{sea}\bfseries Query output}\par
+\includegraphics[width=\linewidth,height=51mm,keepaspectratio]{screens/10.png}
+\heading{REPORTS 03, 09 AND 10}{Query output continued}
+{\color{sea}\bfseries Report 03 / Route collection efficiency and payload utilization}\par\includegraphics[width=\linewidth]{screens/03-rest.png}\par
+{\color{sea}\bfseries Report 09 / Service-level compliance and escalation}\par\includegraphics[width=\linewidth]{screens/09-rest.png}\par
+{\color{sea}\bfseries Report 10 / Security and privileged audit summary}\par\includegraphics[width=\linewidth]{screens/10-rest.png}\par
+\end{document}

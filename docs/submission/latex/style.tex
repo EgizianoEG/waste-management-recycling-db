@@ -1,0 +1,47 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,geometry,xcolor,graphicx,tabularx,booktabs,longtable,fancyhdr,enumitem,amsmath,amssymb,tikz,eso-pic,qrcode}
+\geometry{left=18mm,right=18mm,top=21mm,bottom=21mm,headheight=16pt}
+\setmainfont{Calibri}
+\setmonofont{Consolas}
+\definecolor{ink}{HTML}{153548}
+\definecolor{sea}{HTML}{05695D}
+\definecolor{fog}{HTML}{E9F4F1}
+\definecolor{mut}{HTML}{455F70}
+\setlist{nosep,leftmargin=*}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.22}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{sea}\bfseries CNC314\quad / \quad DATABASE SYSTEMS}
+\fancyhead[R]{\small\color{mut}\partnamex}
+\fancyfoot[L]{\small\color{mut}Waste Management \& Recycling System\quad / \quad Fall 2026}
+\fancyfoot[R]{\bfseries\color{sea}\thepage}
+\newcommand{\partnamex}{Project report}
+\newcommand{\heading}[2]{\clearpage{\color{sea}\bfseries #1\par}{\fontsize{24}{26}\selectfont\bfseries #2\par}\vspace{4pt}}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\color{sea}#1\par}\nopagebreak}
+\newcommand{\note}[1]{\par\medskip{\setlength{\fboxsep}{9pt}\colorbox{fog}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}}\par}
+\newcommand{\boxstep}[2]{\colorbox{fog}{\parbox[c][15mm][c]{.265\linewidth}{\centering\bfseries\color{sea}#1\\\normalfont\small #2}}}
+\newcommand{\flow}[6]{\par\medskip\hbox to\linewidth{\boxstep{#1}{#2}\hfil$\rightarrow$\hfil\boxstep{#3}{#4}\hfil$\rightarrow$\hfil\boxstep{#5}{#6}}\par\medskip}
+\raggedright\raggedbottom
+\widowpenalty=10000\clubpenalty=10000
+\newcommand{\teamid}{CNC314-F26-P06}
+\AddToShipoutPictureFG{%
+  \AtPageUpperLeft{%
+    \put(\LenToUnit{\paperwidth-18mm},\LenToUnit{-5.0mm}){%
+      \makebox(0,0)[r]{%
+        \tikz\node[
+          draw=sea,
+          line width=0.55pt,
+          fill=fog,
+          rounded corners=2pt,
+          inner xsep=4.5pt,
+          inner ysep=1.5pt,
+          text=sea,
+          font=\fontsize{6.5}{7}\selectfont\bfseries\ttfamily
+        ]{\teamid};%
+      }%
+    }%
+  }%
+}
+\AtBeginDocument{\color{ink}}

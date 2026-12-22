@@ -1,0 +1,217 @@
+\input{style}\renewcommand{\arraystretch}{1.36}\linespread{1.12}
+\begin{document}
+\thispagestyle{empty}
+{\large\bfseries\color{sea} CNC314 \quad / \quad DATABASE SYSTEMS \hfill FALL 2026}
+\par\bigskip{\color{sea}\rule{\linewidth}{2pt}}
+\vspace{12mm}
+
+{\fontsize{35}{39}\selectfont\bfseries Waste Management\\[2pt]\& Recycling System\par}
+{\Large\color{sea}Project 6 \quad / \quad Municipal collection and recycling\par}
+\vspace{8mm}
+
+{\large A dispatcher needs to know which bins need collection. A recycling center needs to account for the weight it accepts. Residents need to know what happened to a request. The system links those decisions through trips, pickup records and weighed loads.\par}
+
+\flow{Plan}{Bins and route stops}{Collect}{Trips and pickups}{Account}{Loads and outputs}
+
+\sub{Project team}
+\begin{tabularx}{\linewidth}{@{}p{57mm}X@{}}
+\toprule
+\textbf{Team member}&\textbf{Responsibility}\\\midrule
+Abdulrahman Salem & Team coordination, requirements and backend\\
+Mohammed AbdElhakim & Entity modeling, normalization and data dictionary\\
+Mohamad Boshra & SQL Server implementation, sample data and security\\
+Mohammed Ahmed & Web interface and user workflows\\
+Omar Ayman & Analytical queries, relational algebra and optimization\\
+\bottomrule
+\end{tabularx}
+
+\vfill
+\textbf{Discussion copy}\hfill 22 December 2026
+
+The report opens with the glossary and delivery checklist. Appendix A lists all database fields. Appendix B pairs each query with its algebra and output. The entity diagrams are supplied separately on A3 paper.
+
+\heading{01\quad / \quad READER'S GUIDE}{Glossary}
+\begin{tabularx}{\linewidth}{@{}p{44mm}X@{}}
+\toprule\textbf{Term}&\textbf{Meaning in this project}\\\midrule
+Zone & Municipal area served by collection routes.\\
+Waste stream & Material category that determines which bins and trucks can share a route.\\
+Route and trip & A route lists planned stops. A trip records one run of that route with a truck and driver.\\
+Pickup & A recorded outcome at a bin, including an unsuccessful attempt.\\
+Intake load & A weighed delivery to a facility. Net weight equals gross weight less the empty vehicle weight.\\
+Processing batch & Accepted loads sorted together at one facility. Output lines record material and weight by destination.\\
+Service level agreement (SLA)& Time allowed to resolve a request, based on its priority.\\
+One-time password (OTP)& A short-lived verification code that can be used once.\\
+Entity relationship diagram (ERD)& A drawing of the things the system records and the relationships between them.\\
+Relation & A table in the relational model. A row describes one occurrence.\\
+Primary key (PK)& One or more fields that uniquely identify a row.\\
+Foreign key (FK)& A reference to a key in another row, sometimes in the same table.\\
+Normalization & Organizing facts by what determines them to avoid inconsistent copies.\\
+Structured Query Language (SQL)& The language used to define tables, change rows and retrieve results.\\
+View and synonym & A view exposes a named query. A synonym supplies another name for a database object.\\
+\bottomrule
+\end{tabularx}
+\sub{How to read Appendix B}
+The notation uses extended relational algebra. $\sigma$ filters rows, $\pi$ chooses columns, $\bowtie$ joins matching rows and $\mid\!\bowtie$ keeps unmatched left rows. $\gamma$ groups and aggregates, $\omega$ numbers rows within a group and $\tau$ sorts. A named key in brackets is matched on both sides.
+
+$\cap$ keeps shared rows, $-$ removes matching rows and $\times$ forms pairs. \texttt{UNION ALL} keeps repeated rows. An arrow names an intermediate result. Conditional counts and sums include only rows meeting their condition. The SQL listings show exact rounding, ordering and treatment of missing values.
+
+\heading{02\quad / \quad DELIVERY RECORD}{Completed work and file locations}
+Paths start at the repository root. Each entry identifies the implementation or document that supports the corresponding assessment item.
+
+\begin{tabularx}{\linewidth}{@{}p{68mm}X@{}}
+\toprule\textbf{Completed task}&\textbf{Evidence}\\\midrule
+\multicolumn{2}{@{}l}{\color{sea}\bfseries Requirements and modeling}\\
+Defined business needs and stakeholders & \texttt{SRS.md}, \texttt{docs/business-requirements.md}\\
+Documented application boundaries & \texttt{ARCHITECTURE.md}\\
+Drew the module map and six detailed diagrams & \texttt{docs/erd/pdf/}, sheets 01 to 07\\
+Mapped entities to relations & \texttt{docs/design/09\_er\_to\_rm\_mapping\_28.md}\\
+Explained normalization choices & \texttt{docs/design/10\_normalization\_proof\_28.md}\\
+Cataloged tables and columns & \texttt{docs/design/12\_entity\_catalog\_28.md}\\
+\midrule
+\multicolumn{2}{@{}l}{\color{sea}\bfseries Database implementation}\\
+Created schemas and tables & \texttt{database/01\_ddl/}\\
+Defined keys, checks and indexes & \texttt{database/02\_constraints\_indexes/}\\
+Built views, synonyms, procedures and triggers & \texttt{database/03\_views\_synonyms/}\\
+Defined roles and permission checks & \texttt{database/04\_security\_roles/verify\_rbac.sql} and companion role scripts\\
+Prepared sample records & \texttt{database/05\_seed/}\\
+\midrule
+\multicolumn{2}{@{}l}{\color{sea}\bfseries Application and reporting}\\
+Implemented the application interface and business rules & \texttt{backend/app/routers/} and \texttt{backend/app/services/}\\
+Built role-specific screens & \texttt{frontend/src/features/}\\
+Centralized web requests & \texttt{frontend/src/api/}\\
+Wrote and ran ten analytical queries & \texttt{database/06\_reports\_dql/}\\
+Recorded query analysis and relational algebra & \texttt{docs/reports-optimization/} and Appendix B\\
+Captured query results & \texttt{docs/submission/screens/}\\
+\bottomrule
+\end{tabularx}
+\note{\textbf{Print set.} Include this report, the two A4 appendices and the seven A3 ERD sheets. Sheets 09 to 14 provide additional normalization and mapping examples. The complete schema posters are sheets 15 and 16. The paper sizes are listed in \texttt{docs/erd/README.md}.}
+
+\heading{03\quad / \quad REQUIREMENTS}{Who uses the system?}
+The municipality needs to coordinate collection, account for material at recycling centers and respond to complaints. A route plan alone cannot show whether a pickup took place. The system therefore keeps planned stops, actual outcomes and facility weights separately.
+
+\sub{Stakeholders and decisions}
+\begin{tabularx}{\linewidth}{@{}p{40mm}X@{}}
+\toprule\textbf{Stakeholder}&\textbf{Required information and actions}\\\midrule
+Resident & Check public schedules, register, submit a request and follow its status without seeing another resident's records.\\
+Dispatcher & Locate full or offline bins, assign eligible vehicles and drivers, arrange recovery trips and escalate overdue requests.\\
+Driver & See assigned work, record each pickup and explain exceptions with a reason and a photo link.\\
+Facility inspector & Weigh arrivals, reject unsuitable material, group accepted loads and record the sorted outputs.\\
+Environmental analyst & Compare zones, collection performance, recovery rates and service delays using read-only reports.\\
+System administrator & Maintain reference data, review access and investigate changes through the audit trail.\\
+Municipal management & Use collection and recovery figures to plan capacity and identify areas needing investigation.\\
+\bottomrule
+\end{tabularx}
+
+\sub{System requirements}
+The web interface must restrict navigation by role, validate input and explain failed actions. The server must check permissions again, enforce record ownership and use parameterized SQL. A transaction must keep related writes together so a failed pickup cannot leave a bin incorrectly marked empty.
+
+The database must reject invalid references, protect operational history and keep credentials out of the browser. Reporting must avoid double counting and use indexes suited to joins, status filters and time ranges.
+
+\note{\textbf{Scope.} The web release concentrates on daily collection, intake, requests and reporting. Fuel logs, maintenance orders, staff onboarding and recurring schedule editing remain outside the original web release scope. Billing and external text-message delivery are excluded.}
+
+\heading{04\quad / \quad IMPLEMENTATION}{From a reading to a weighed load}
+\flow{React and Vite}{Role-specific forms}{FastAPI}{Permissions and rules}{SQL Server}{Records and reports}
+The browser exchanges structured requests with the application server. The server connects through the Python database driver \texttt{pyodbc}. Database constraints and triggers enforce rules shared by multiple operations.
+
+\sub{1. Determine whether a bin needs attention}
+The sensor reports the distance from its mounting point to the material. Let $E$ be the empty depth, $F$ the full depth and $d$ the measured distance. Calibration requires $E>F$. The fill percentage is
+\[
+  \min\!\left(100,\max\!\left(0,100\,\frac{E-d}{E-F}\right)\right).
+\]
+For example, a bin calibrated at 110 and 10 cm reads 95\% full at 15 cm. Heat of at least 60 degrees Celsius, battery below 15\% or tilt takes precedence over a full-bin alert. Otherwise 95\% triggers overflow and the configured threshold triggers an earlier warning.
+
+\sub{2. Dispatch a compatible vehicle}
+Stops must share the route's zone and stream. Dispatch checks vehicle availability, stream compatibility, driver eligibility and conflicting active trips. Hazardous streams require a certified driver. A recovery trip can run without a recurring schedule.
+
+A successful pickup resets the stored fill percentage. A blocked, missed or unavailable bin requires a reason and a photo link. A deliberately skipped low-fill bin is excluded from the efficiency denominator.
+
+\sub{3. Reconcile incoming and outgoing weight}
+A prohibited item or excessive contamination causes full rejection. Accepted loads enter a batch at the same center. Before completion, the sum of output weights cannot exceed the accepted input.
+
+\flow{Net weight}{Gross less tare}{Accepted weight}{Net less rejected}{Sorted output}{At most accepted weight}
+
+\sub{4. Track the resident's request}
+The system assigns initial deadlines of 4, 24, 48 or 120 hours from urgent to low priority. Staff can link a duplicate to the original request. Status changes form a history, and closing a case requires resolution notes.
+
+\heading{05\quad / \quad DATABASE DESIGN}{Mapping and normalization}
+The design maps 25 entity types and three many-to-many relationships to 28 tables. The seven A3 diagrams show the conceptual model. Appendix A gives the resulting table names, field types and keys.
+
+\begin{tabularx}{\linewidth}{@{}p{44mm}Xr@{}}
+\toprule\textbf{Construct}&\textbf{Mapping decision}&\textbf{Tables added}\\\midrule
+Regular entities & Store one row per instance. Split compound names into their component fields. &19\\
+Weak entities & Combine the owner's key with a local identifier, such as a bin and reading time. &4\\
+Employee subtypes & Driver and inspector reuse the employee key as both primary and foreign key. &2\\
+One-to-many links & Store the reference on the many side. Several trips can use the same route. &0\\
+Many-to-many links & Use truck stream compatibility, route bin stop and trip bin pickup as junction tables. &3\\
+Other constructs & Each citizen has one phone. The design has no separate three-way relationship. &0\\\midrule
+\textbf{Total}&\textbf{45 foreign keys connect the tables.}&\textbf{28}\\
+\bottomrule
+\end{tabularx}
+
+\sub{Why separate trips, bins and pickups?}
+\textbf{First normal form.} A list of bin identifiers and weights in a trip row makes it difficult to match each weight to a stop. A pickup row holds one trip and one bin. Their identifiers form its composite key.
+
+\textbf{Second normal form.} Bin capacity depends on the bin alone. Trip date depends on the trip alone. Moving those facts to their own tables prevents conflicting copies across pickups.
+
+\textbf{Third normal form.} A trip identifies a truck, and the truck determines its plate and payload limit. The trip stores the truck reference so a correction to the plate affects a single truck row.
+
+\note{\textbf{Deliberate exceptions.} Computed fields retain dependencies for request deadlines, fuel cost and load weights. SQL Server calculates them from their inputs, preventing contradictory manual updates. Cases 11 to 13 document these exceptions. They are not strict third normal form decompositions.}
+
+\heading{06\quad / \quad APPLICATION}{Data changes and access control}
+\sub{Demonstrating the web interface}
+A dispatcher can demonstrate the three data changes on a route prepared for testing. Add a compatible test bin to the new route before removing that stop. The operations below preserve existing pickup history.
+
+\begin{tabularx}{\linewidth}{@{}p{23mm}p{52mm}X@{}}
+\toprule\textbf{SQL action}&\textbf{Web action}&\textbf{Expected database effect}\\\midrule
+\texttt{INSERT}&Create a collection route.&A new route stores the zone and waste stream.\\
+\texttt{UPDATE}&Edit the route name.&The same identifier retains its links.\\
+\texttt{DELETE}&Remove a test stop from the route.&The junction row is removed. The bin record remains.\\
+\bottomrule
+\end{tabularx}
+
+Deleting a master record generally marks it inactive. The database retains historical rows. A scheduled trip can be removed only while it has no linked pickup or intake records. A conflict is returned when dependent data prevents removal.
+
+\sub{Identity and permissions}
+A citizen registration creates the resident and login records together. The server checks a salted password hash and issues a signed session token. A separate verification flow limits a one-time code to five minutes and five attempts. Ten consecutive failed logins trigger a 15-minute lockout.
+
+Six database roles represent business users. The application service has a separate database role with broader access. The server checks the signed-in person's permissions and ownership, particularly for resident requests and driver assignments. The service role cannot update or delete audit entries.
+
+\sub{Reusable database objects}
+Eight views expose selected records and summaries. Four synonyms give short names to the live bin, active fleet, zone and recycling views. For example, a reporting query can read \texttt{rpt.syn\_zone\_waste\_kpis} without depending on the underlying view name.
+
+Two procedures flag offline bins and escalate overdue requests on demand. Three triggers cover route-stop validation and audit handling for intake loads and requests.
+
+\note{\textbf{Verification path.} The database role script \texttt{verify\_rbac.sql} checks permissions under different database identities. Application permissions and database permissions must be checked separately.}
+
+\heading{07\quad / \quad QUERY FINDINGS}{Where should collection staff investigate?}
+The ten reports ran on 22 December 2026 against the local SQL Server 2022 Express sample database. The results describe demonstration records and do not estimate actual municipal performance.
+
+\sub{Two zones show different rejection rates}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule Zone & Net intake (kg) & Rejected (kg) & Rejected share\\\midrule
+Downtown Mansheya & 20,350 & 400 & 1.97\%\\
+Smouha & 17,070 & 5,320 & 31.17\%\\\bottomrule
+\end{tabularx}
+
+\smallskip
+\textbf{Rejected kilograms per 100 kg received}\par
+\begin{tabular}{@{}p{39mm}ll@{}}
+Mansheya & \textcolor{sea}{\rule{5.91mm}{3mm}} & 1.97\\
+Smouha & \textcolor{sea}{\rule{93.51mm}{3mm}} & 31.17\\
+\end{tabular}
+
+Smouha received less material but rejected much more. Report 05 returned Smouha alone when it combined a rejection rate above 20\% with at least 25 recorded requests. That result supports reviewing the intake tickets and request categories together. It does not establish the cause of rejection.
+
+\sub{What each query tests}
+\begin{tabularx}{\linewidth}{@{}p{21mm}X@{}}
+\toprule Reports & Question and method\\\midrule
+01 and 02 & How much waste arrived and what was recovered? Group weights by zone or center. Sum intake and output separately before joining by batch.\\
+03 and 04 & Which routes completed eligible stops? Compare counts and find planned stops with no logged outcome using \texttt{NOT EXISTS}. Three stops lacked a record.\\
+05 and 06 & Which zones meet both conditions? \texttt{INTERSECT} keeps common zones. \texttt{UNION ALL} combines separate bin and request alerts.\\
+07 and 08 & Which vehicle and driver pairs need review? Compare exception rates with the fleet average and exclude trucks with recent full rejections from hazardous work candidates.\\
+09 and 10 & Are deadlines met, and which accounts show verification activity? Group history before joining so repeated events do not inflate counts.\\
+\bottomrule
+\end{tabularx}
+
+\note{Appendix B prints each SQL statement, its algebra and a browser screenshot of the returned rows. Results longer than four rows continue on the last page. Wide results continue in a second band in the same row order.}
+\end{document}

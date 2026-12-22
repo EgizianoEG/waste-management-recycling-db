@@ -1,0 +1,349 @@
+\input{style}\renewcommand{\partnamex}{Appendix A / Data dictionary}\begin{document}
+\heading{FIELD CATALOG\quad / \quad 1}{Geography and classification}
+{\small PK = primary key. FK = foreign key. UQ = unique index member. Keys may span several fields.\\Null indicates whether a value may be absent.}\par
+\sub{1\quad waste\_code}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+waste\_\allowbreak{}code\_\allowbreak{}id & int & No & PK & Generated identifier\\
+code & nvarchar(10) & No & UQ & List-of-Waste code, e.g. 20 01 01; hazardous entries carry a trailing asterisk (20 01 21*)\\
+description & nvarchar(200) & No &  & Description\\
+is\_\allowbreak{}hazardous & bit & No &  & Default ((0)). 1 = entry asterisked as hazardous in the List of Waste (regulatory classification; distinct from waste\_\allowbreak{}stream.is\_\allowbreak{}hazmat\_\allowbreak{}required, which governs driver/transport certification)\\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+deleted\_\allowbreak{}at & datetime2(0) & Yes &  & soft delete\\
+\bottomrule\end{tabularx}}\par
+\sub{2\quad zone}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+zone\_\allowbreak{}id & int & No & PK & Generated identifier\\
+code & nvarchar(10) & No & UQ & e.g. ALX-DWN\\
+name & nvarchar(100) & No &  & Name\\
+district & nvarchar(100) & No &  & District\\
+area\_\allowbreak{}km2 & decimal(8,2) & Yes &  & ck\_\allowbreak{}zone\_\allowbreak{}area\_\allowbreak{}positive (> 0)\\
+population & int & Yes &  & ck\_\allowbreak{}zone\_\allowbreak{}pop\_\allowbreak{}nonneg (>= 0)\\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+deleted\_\allowbreak{}at & datetime2(0) & Yes &  & Deleted at\\
+\bottomrule\end{tabularx}}\par
+\sub{3\quad waste\_stream}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+waste\_\allowbreak{}stream\_\allowbreak{}id & int & No & PK & Generated identifier\\
+code & nvarchar(10) & No & UQ & GEN, REC, ORG, BULKY, HAZ\\
+name & nvarchar(50) & No &  & Name\\
+bulk\_\allowbreak{}density\_\allowbreak{}kg\_\allowbreak{}m3 & decimal(7,2) & Yes &  & > 0\\
+is\_\allowbreak{}divertible & bit & No &  & Default ((1)). \\
+is\_\allowbreak{}hazmat\_\allowbreak{}required & bit & No &  & Default ((0)). \\
+waste\_\allowbreak{}code\_\allowbreak{}id & int & No &  FK & waste\_\allowbreak{}code.waste\_\allowbreak{}code\_\allowbreak{}id\\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+deleted\_\allowbreak{}at & datetime2(0) & Yes &  & Deleted at\\
+\bottomrule\end{tabularx}}\par
+\heading{FIELD CATALOG\quad / \quad 2}{Bins and readings}
+{\small PK = primary key. FK = foreign key. UQ = unique index member. Keys may span several fields.\\Null indicates whether a value may be absent.}\par
+\sub{4\quad smart\_bin}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+bin\_\allowbreak{}id & int & No & PK & Generated identifier\\
+bin\_\allowbreak{}code & nvarchar(20) & No & UQ & e.g. BIN-DWN-0001\\
+zone\_\allowbreak{}id & int & No &  FK & zone.zone\_\allowbreak{}id\\
+waste\_\allowbreak{}stream\_\allowbreak{}id & int & No &  FK & waste\_\allowbreak{}stream.waste\_\allowbreak{}stream\_\allowbreak{}id\\
+location\_\allowbreak{}lat & decimal(9,6) & No &  & ck\_\allowbreak{}bin\_\allowbreak{}lat BETWEEN -90 AND 90\\
+location\_\allowbreak{}lng & decimal(9,6) & No &  & ck\_\allowbreak{}bin\_\allowbreak{}lng BETWEEN -180 AND 180\\
+capacity\_\allowbreak{}liters & decimal(10,2) & No &  & > 0\\
+empty\_\allowbreak{}depth\_\allowbreak{}cm & decimal(5,2) & No &  & ck\_\allowbreak{}bin\_\allowbreak{}depth empty > full >= 3.0\\
+full\_\allowbreak{}depth\_\allowbreak{}cm & decimal(5,2) & No &  & Full depth cm\\
+alert\_\allowbreak{}threshold\_\allowbreak{}pct & decimal(5,2) & No &  & Default ((80.00)). \\
+current\_\allowbreak{}fill\_\allowbreak{}pct & decimal(5,2) & No &  & Default ((0.00)). \\
+last\_\allowbreak{}reading\_\allowbreak{}at & datetime2(0) & Yes &  & snapshot cache\\
+status & nvarchar(20) & No &  & Default ('ACTIVE'). \\
+installed\_\allowbreak{}date & date & Yes &  & Installed date\\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+deleted\_\allowbreak{}at & datetime2(0) & Yes &  & Deleted at\\
+\bottomrule\end{tabularx}}\par
+\sub{5\quad bin\_sensor\_reading}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+bin\_\allowbreak{}id & int & No & PK FK & smart\_\allowbreak{}bin.bin\_\allowbreak{}id\\
+reading\_\allowbreak{}at & datetime2(0) & No & PK & part 2 of composite PK\\
+measured\_\allowbreak{}distance\_\allowbreak{}cm & decimal(5,2) & No &  & >= 0\\
+fill\_\allowbreak{}pct & decimal(5,2) & No &  & BETWEEN 0 AND 100 (clamped)\\
+temperature\_\allowbreak{}c & decimal(5,2) & Yes &  & Temperature c\\
+battery\_\allowbreak{}pct & decimal(5,2) & Yes &  & BETWEEN 0 AND 100\\
+is\_\allowbreak{}tilted & bit & No &  & Default ((0)). \\
+rssi\_\allowbreak{}dbm & smallint & Yes &  & signal strength\\
+received\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+\bottomrule\end{tabularx}}\par
+\heading{FIELD CATALOG\quad / \quad 3}{Fleet and employees}
+{\small PK = primary key. FK = foreign key. UQ = unique index member. Keys may span several fields.\\Null indicates whether a value may be absent.}\par
+\sub{6\quad truck}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+truck\_\allowbreak{}id & int & No & PK & Generated identifier\\
+plate\_\allowbreak{}number & nvarchar(15) & No & UQ & e.g. ALX-100-AA\\
+vin & char(17) & Yes & UQ & ISO 3779. Nullable → not a candidate key (a candidate key cannot be NULL, Lecture 4); it is a filtered-unique constraint only\\
+truck\_\allowbreak{}type & nvarchar(30) & No &  & IN ('COMPACTOR','FLATBED','REAR\_\allowbreak{}LOADER','SIDE\_\allowbreak{}LOADER','FRONT\_\allowbreak{}LOADER','SPLIT\_\allowbreak{}BODY','ROLL\_\allowbreak{}OFF','ENCLOSED\_\allowbreak{}HAZMAT')\\
+max\_\allowbreak{}payload\_\allowbreak{}kg & decimal(10,2) & No &  & > 0\\
+tare\_\allowbreak{}weight\_\allowbreak{}kg & decimal(10,2) & No &  & > 0\\
+compaction\_\allowbreak{}ratio & decimal(4,2) & Yes &  & >= 1.0\\
+has\_\allowbreak{}sealed\_\allowbreak{}body & bit & No &  & Default ((0)). \\
+status & nvarchar(20) & No &  & Default ('ACTIVE'). \\
+last\_\allowbreak{}tare\_\allowbreak{}verified\_\allowbreak{}at & datetime2(0) & Yes &  & stored-tare re-verification cadence\\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+deleted\_\allowbreak{}at & datetime2(0) & Yes &  & Deleted at\\
+\bottomrule\end{tabularx}}\par
+\sub{7\quad truck\_stream\_compatibility}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+truck\_\allowbreak{}id & int & No & PK FK & truck.truck\_\allowbreak{}id\\
+waste\_\allowbreak{}stream\_\allowbreak{}id & int & No & PK FK & waste\_\allowbreak{}stream.waste\_\allowbreak{}stream\_\allowbreak{}id\\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+\bottomrule\end{tabularx}}\par
+\sub{8\quad employee}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+employee\_\allowbreak{}id & int & No & PK & Generated identifier\\
+employee\_\allowbreak{}code & nvarchar(20) & No & UQ & HR payroll code (alternate key)\\
+first\_\allowbreak{}name & nvarchar(50) & No &  & First name\\
+last\_\allowbreak{}name & nvarchar(50) & No &  & Last name\\
+phone & nvarchar(20) & Yes &  & DDM: MASKED WITH (FUNCTION = 'partial(2,"XXXXXX",2)')\\
+email & nvarchar(100) & Yes & UQ & DDM: MASKED WITH (FUNCTION = 'email()')\\
+role\_\allowbreak{}discriminator & nvarchar(20) & No &  & IN ('DRIVER','FACILITY\_\allowbreak{}INSPECTOR','DISPATCHER','MECHANIC','ADMIN')\\
+hire\_\allowbreak{}date & date & No &  & Hire date\\
+salary\_\allowbreak{}egp & decimal(10,2) & Yes &  & > 0; DDM: MASKED WITH (FUNCTION = 'default()')\\
+user\_\allowbreak{}account\_\allowbreak{}id & int & Yes & UQ FK & user\_\allowbreak{}account.user\_\allowbreak{}account\_\allowbreak{}id\\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+deleted\_\allowbreak{}at & datetime2(0) & Yes &  & Deleted at\\
+\bottomrule\end{tabularx}}\par
+\heading{FIELD CATALOG\quad / \quad 4}{Staff subtypes and fuel}
+{\small PK = primary key. FK = foreign key. UQ = unique index member. Keys may span several fields.\\Null indicates whether a value may be absent.}\par
+\sub{9\quad driver}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+employee\_\allowbreak{}id & int & No & PK FK & employee.employee\_\allowbreak{}id\\
+license\_\allowbreak{}number & nvarchar(30) & No & UQ & Egyptian professional license number (plain UNIQUE; driver has no deleted\_\allowbreak{}at column)\\
+license\_\allowbreak{}class & nvarchar(20) & No &  & IN ('PROF\_\allowbreak{}1','PROF\_\allowbreak{}2','PROF\_\allowbreak{}3'); 1st class = heavy trucks (Egyptian system); mapped from CDL A/B/C in docs\\
+license\_\allowbreak{}expiry\_\allowbreak{}date & date & No &  & License expiry date\\
+is\_\allowbreak{}hazmat\_\allowbreak{}certified & bit & No &  & Default ((0)). \\
+medical\_\allowbreak{}cert\_\allowbreak{}expiry\_\allowbreak{}date & date & Yes &  & Medical cert expiry date\\
+\bottomrule\end{tabularx}}\par
+\sub{10\quad facility\_inspector}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+employee\_\allowbreak{}id & int & No & PK FK & employee.employee\_\allowbreak{}id\\
+center\_\allowbreak{}id & int & No &  FK & recycling\_\allowbreak{}center.center\_\allowbreak{}id\\
+certification\_\allowbreak{}code & nvarchar(30) & No &  & Certification code\\
+cert\_\allowbreak{}expiry\_\allowbreak{}date & date & No &  & Cert expiry date\\
+\bottomrule\end{tabularx}}\par
+\sub{11\quad fuel\_log}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+fuel\_\allowbreak{}log\_\allowbreak{}id & int & No & PK & Generated identifier\\
+truck\_\allowbreak{}id & int & No &  FK & truck.truck\_\allowbreak{}id\\
+driver\_\allowbreak{}id & int & No &  FK & driver.employee\_\allowbreak{}id\\
+fueled\_\allowbreak{}at & datetime2(0) & No &  & Fueled at\\
+odometer\_\allowbreak{}km & int & No &  & >= 0\\
+liters\_\allowbreak{}dispensed & decimal(8,2) & No &  & > 0\\
+unit\_\allowbreak{}price\_\allowbreak{}egp & decimal(8,3) & No &  & > 0 (3-decimal pump pricing)\\
+total\_\allowbreak{}cost\_\allowbreak{}egp & decimal(12,2) & No &  & Liters multiplied by price per liter\\
+fuel\_\allowbreak{}card\_\allowbreak{}ref & nvarchar(30) & Yes &  & Fuel card ref\\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+\bottomrule\end{tabularx}}\par
+\heading{FIELD CATALOG\quad / \quad 5}{Repairs and route planning}
+{\small PK = primary key. FK = foreign key. UQ = unique index member. Keys may span several fields.\\Null indicates whether a value may be absent.}\par
+\sub{12\quad vehicle\_maintenance\_order}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+maintenance\_\allowbreak{}order\_\allowbreak{}id & int & No & PK & Generated identifier\\
+truck\_\allowbreak{}id & int & No &  FK & truck.truck\_\allowbreak{}id\\
+mechanic\_\allowbreak{}id & int & Yes &  FK & employee.employee\_\allowbreak{}id\\
+maintenance\_\allowbreak{}type & nvarchar(20) & No &  & IN ('PM','CORRECTIVE','INSPECTION')\\
+reported\_\allowbreak{}at & datetime2(0) & No &  & Reported at\\
+started\_\allowbreak{}at & datetime2(0) & Yes &  & Started at\\
+completed\_\allowbreak{}at & datetime2(0) & Yes &  & ck\_\allowbreak{}wo\_\allowbreak{}dates completed >= started >= reported\\
+status & nvarchar(20) & No &  & Default ('OPE'). \\
+labor\_\allowbreak{}cost\_\allowbreak{}egp & decimal(10,2) & Yes &  & >= 0\\
+parts\_\allowbreak{}cost\_\allowbreak{}egp & decimal(10,2) & Yes &  & >= 0\\
+notes & nvarchar(500) & Yes &  & Notes\\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+\bottomrule\end{tabularx}}\par
+\sub{13\quad collection\_route}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+route\_\allowbreak{}id & int & No & PK & Generated identifier\\
+route\_\allowbreak{}code & nvarchar(20) & No & UQ & e.g. R-DWN-A\\
+route\_\allowbreak{}name & nvarchar(100) & No &  & Route name\\
+zone\_\allowbreak{}id & int & No &  FK & zone.zone\_\allowbreak{}id\\
+waste\_\allowbreak{}stream\_\allowbreak{}id & int & No &  FK & waste\_\allowbreak{}stream.waste\_\allowbreak{}stream\_\allowbreak{}id\\
+estimated\_\allowbreak{}distance\_\allowbreak{}km & decimal(6,2) & Yes &  & > 0\\
+estimated\_\allowbreak{}duration\_\allowbreak{}min & int & Yes &  & > 0\\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+deleted\_\allowbreak{}at & datetime2(0) & Yes &  & Deleted at\\
+\bottomrule\end{tabularx}}\par
+\sub{14\quad route\_bin\_stop}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+route\_\allowbreak{}id & int & No & PK FK & collection\_\allowbreak{}route.route\_\allowbreak{}id\\
+bin\_\allowbreak{}id & int & No & PK FK & smart\_\allowbreak{}bin.bin\_\allowbreak{}id\\
+stop\_\allowbreak{}sequence & int & No & UQ & > 0\\
+estimated\_\allowbreak{}service\_\allowbreak{}min & int & Yes &  & Estimated service min\\
+arm\_\allowbreak{}side & char(1) & No &  & IN ('L','R')\\
+\bottomrule\end{tabularx}}\par
+\heading{FIELD CATALOG\quad / \quad 6}{Schedules, trips and pickups}
+{\small PK = primary key. FK = foreign key. UQ = unique index member. Keys may span several fields.\\Null indicates whether a value may be absent.}\par
+\sub{15\quad collection\_schedule}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+schedule\_\allowbreak{}id & int & No & PK & Generated identifier\\
+route\_\allowbreak{}id & int & No &  FK & collection\_\allowbreak{}route.route\_\allowbreak{}id\\
+day\_\allowbreak{}of\_\allowbreak{}week & tinyint & No &  & 1..7 (1=Sun)\\
+shift\_\allowbreak{}start & time(0) & No &  & Shift start\\
+shift\_\allowbreak{}end & time(0) & No &  & ck\_\allowbreak{}sched\_\allowbreak{}shift end > start\\
+frequency & nvarchar(20) & No &  & IN ('WEEKLY','BIWEEKLY','MONTHLY')\\
+effective\_\allowbreak{}from & date & No &  & Effective from\\
+effective\_\allowbreak{}to & date & Yes &  & ck\_\allowbreak{}sched\_\allowbreak{}range to >= from\\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+deleted\_\allowbreak{}at & datetime2(0) & Yes &  & Deleted at\\
+\bottomrule\end{tabularx}}\par
+\sub{16\quad collection\_trip}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+trip\_\allowbreak{}id & int & No & PK & Generated identifier\\
+route\_\allowbreak{}id & int & No &  FK & collection\_\allowbreak{}route.route\_\allowbreak{}id\\
+schedule\_\allowbreak{}id & int & Yes &  FK & collection\_\allowbreak{}schedule.schedule\_\allowbreak{}id\\
+truck\_\allowbreak{}id & int & No &  FK & truck.truck\_\allowbreak{}id\\
+driver\_\allowbreak{}id & int & No &  FK & driver.employee\_\allowbreak{}id\\
+trip\_\allowbreak{}date & date & No &  & Trip date\\
+started\_\allowbreak{}at & datetime2(0) & Yes &  & Started at\\
+completed\_\allowbreak{}at & datetime2(0) & Yes &  & ck\_\allowbreak{}trip\_\allowbreak{}dates completed >= started\\
+trip\_\allowbreak{}status & nvarchar(20) & No &  & Default ('SCHEDULED'). \\
+total\_\allowbreak{}collected\_\allowbreak{}kg & decimal(12,2) & Yes &  & snapshot cache: aggregate over intake\_\allowbreak{}load\\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+\bottomrule\end{tabularx}}\par
+\sub{17\quad trip\_bin\_pickup}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+trip\_\allowbreak{}id & int & No & PK FK & collection\_\allowbreak{}trip.trip\_\allowbreak{}id\\
+bin\_\allowbreak{}id & int & No & PK FK & smart\_\allowbreak{}bin.bin\_\allowbreak{}id\\
+pickup\_\allowbreak{}sequence & int & No &  & > 0\\
+picked\_\allowbreak{}at & datetime2(0) & No &  & Picked at\\
+pre\_\allowbreak{}fill\_\allowbreak{}pct & decimal(5,2) & Yes &  & BETWEEN 0 AND 100\\
+lifted\_\allowbreak{}weight\_\allowbreak{}kg & decimal(10,2) & Yes &  & >= 0\\
+outcome & nvarchar(20) & No &  & IN ('COLLECTED','SKIPPED\_\allowbreak{}LOW\_\allowbreak{}FILL','BLOCKED','NOT\_\allowbreak{}OUT','MISSED')\\
+exception\_\allowbreak{}reason & nvarchar(200) & Yes &  & required with proof\_\allowbreak{}photo\_\allowbreak{}url when outcome IN ('BLOCKED','NOT\_\allowbreak{}OUT','MISSED')\\
+proof\_\allowbreak{}photo\_\allowbreak{}url & nvarchar(500) & Yes &  & Proof photo url\\
+\bottomrule\end{tabularx}}\par
+\heading{FIELD CATALOG\quad / \quad 7}{Facilities and intake}
+{\small PK = primary key. FK = foreign key. UQ = unique index member. Keys may span several fields.\\Null indicates whether a value may be absent.}\par
+\sub{18\quad recycling\_center}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+center\_\allowbreak{}id & int & No & PK & Generated identifier\\
+center\_\allowbreak{}code & nvarchar(20) & No & UQ & Center code\\
+name & nvarchar(100) & No &  & Name\\
+address & nvarchar(200) & Yes &  & Address\\
+zone\_\allowbreak{}id & int & No &  FK & zone.zone\_\allowbreak{}id\\
+center\_\allowbreak{}type & nvarchar(20) & No &  & IN ('MRF\_\allowbreak{}CLEAN','MRF\_\allowbreak{}SINGLE\_\allowbreak{}STREAM','COMPOST','TRANSFER')\\
+daily\_\allowbreak{}capacity\_\allowbreak{}tons & decimal(10,2) & Yes &  & > 0\\
+max\_\allowbreak{}contamination\_\allowbreak{}pct & decimal(5,2) & No &  & Default ((10.00)). \\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+deleted\_\allowbreak{}at & datetime2(0) & Yes &  & Deleted at\\
+\bottomrule\end{tabularx}}\par
+\sub{19\quad intake\_load}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+intake\_\allowbreak{}load\_\allowbreak{}id & int & No & PK & Generated identifier\\
+trip\_\allowbreak{}id & int & No &  FK & collection\_\allowbreak{}trip.trip\_\allowbreak{}id\\
+center\_\allowbreak{}id & int & No &  FK & recycling\_\allowbreak{}center.center\_\allowbreak{}id\\
+inspector\_\allowbreak{}id & int & No &  FK & facility\_\allowbreak{}inspector.employee\_\allowbreak{}id\\
+batch\_\allowbreak{}id & int & Yes &  FK & processing\_\allowbreak{}batch.batch\_\allowbreak{}id\\
+gross\_\allowbreak{}weight\_\allowbreak{}kg & decimal(10,2) & No &  & > 0\\
+tare\_\allowbreak{}weight\_\allowbreak{}kg & decimal(10,2) & No &  & >= 0; ck\_\allowbreak{}intake\_\allowbreak{}gross\_\allowbreak{}gt\_\allowbreak{}tare gross > tare\\
+net\_\allowbreak{}weight\_\allowbreak{}kg & decimal(11,2) & No &  & Gross less tare weight\\
+rejected\_\allowbreak{}weight\_\allowbreak{}kg & decimal(10,2) & No &  & Default ((0.00)). \\
+accepted\_\allowbreak{}weight\_\allowbreak{}kg & decimal(12,2) & No &  & Net less rejected weight\\
+contamination\_\allowbreak{}pct & decimal(5,2) & Yes &  & BETWEEN 0 AND 100\\
+has\_\allowbreak{}prohibitive\_\allowbreak{}item & bit & No &  & Default ((0)). \\
+inspection\_\allowbreak{}decision & nvarchar(20) & No &  & IN ('ACCEPTED','PARTIAL\_\allowbreak{}REJECT','FULL\_\allowbreak{}REJECT')\\
+weighed\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+\bottomrule\end{tabularx}}\par
+\heading{FIELD CATALOG\quad / \quad 8}{Processing and residents}
+{\small PK = primary key. FK = foreign key. UQ = unique index member. Keys may span several fields.\\Null indicates whether a value may be absent.}\par
+\sub{20\quad processing\_batch}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+batch\_\allowbreak{}id & int & No & PK & Generated identifier\\
+center\_\allowbreak{}id & int & No &  FK & recycling\_\allowbreak{}center.center\_\allowbreak{}id\\
+inspector\_\allowbreak{}id & int & No &  FK & facility\_\allowbreak{}inspector.employee\_\allowbreak{}id\\
+batch\_\allowbreak{}status & nvarchar(20) & No &  & Default ('OPE'). \\
+opened\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+completed\_\allowbreak{}at & datetime2(0) & Yes &  & ck\_\allowbreak{}batch\_\allowbreak{}dates completed > opened\\
+\bottomrule\end{tabularx}}\par
+\sub{21\quad processed\_material\_output}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+batch\_\allowbreak{}id & int & No & PK FK & processing\_\allowbreak{}batch.batch\_\allowbreak{}id\\
+output\_\allowbreak{}line\_\allowbreak{}no & int & No & PK & 1..N\\
+material\_\allowbreak{}grade & nvarchar(30) & No &  & e.g. 'PET\_\allowbreak{}GRADE\_\allowbreak{}A', 'OCC', 'HDPE', 'ALU', 'LANDFILL\_\allowbreak{}RESIDUE'\\
+disposition\_\allowbreak{}type & nvarchar(20) & No &  & IN ('RECYCLED\_\allowbreak{}SALE','COMPOSTING','LANDFILL\_\allowbreak{}RESIDUE')\\
+output\_\allowbreak{}weight\_\allowbreak{}kg & decimal(10,2) & No &  & > 0\\
+purity\_\allowbreak{}pct & decimal(5,2) & Yes &  & BETWEEN 0 AND 100\\
+sale\_\allowbreak{}price\_\allowbreak{}egp & decimal(10,2) & Yes &  & >= 0; NULL for residue\\
+\bottomrule\end{tabularx}}\par
+\sub{22\quad citizen}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+citizen\_\allowbreak{}id & int & No & PK & Generated identifier\\
+first\_\allowbreak{}name & nvarchar(50) & No &  & First name\\
+last\_\allowbreak{}name & nvarchar(50) & No &  & Last name\\
+phone & nvarchar(20) & Yes &  & non-unique contact field (numbers are recycled/reassigned across people over time, so not a candidate key); DDM: MASKED WITH (FUNCTION = 'partial(2,"XXXXXX",2)')\\
+email & nvarchar(100) & Yes & UQ & DDM: MASKED WITH (FUNCTION = 'email()')\\
+street & nvarchar(150) & Yes &  & split composite address\\
+city & nvarchar(50) & Yes &  & City\\
+zone\_\allowbreak{}id & int & No &  FK & zone.zone\_\allowbreak{}id\\
+user\_\allowbreak{}account\_\allowbreak{}id & int & Yes & UQ FK & user\_\allowbreak{}account.user\_\allowbreak{}account\_\allowbreak{}id\\
+registration\_\allowbreak{}date & date & No &  & Default (CONVERT([date],sysutcdatetime())). \\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+deleted\_\allowbreak{}at & datetime2(0) & Yes &  & Deleted at\\
+\bottomrule\end{tabularx}}\par
+\heading{FIELD CATALOG\quad / \quad 9}{Requests and history}
+{\small PK = primary key. FK = foreign key. UQ = unique index member. Keys may span several fields.\\Null indicates whether a value may be absent.}\par
+\sub{23\quad service\_request}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+request\_\allowbreak{}id & int & No & PK & Generated identifier\\
+request\_\allowbreak{}code & nvarchar(20) & No & UQ & human-readable ticket id e.g. SR-2026-000123\\
+citizen\_\allowbreak{}id & int & No &  FK & citizen.citizen\_\allowbreak{}id\\
+zone\_\allowbreak{}id & int & No &  FK & zone.zone\_\allowbreak{}id\\
+bin\_\allowbreak{}id & int & Yes &  FK & smart\_\allowbreak{}bin.bin\_\allowbreak{}id\\
+category & nvarchar(30) & No &  & IN ('MISSED\_\allowbreak{}PICKUP','OVERFLOW','DAMAGED\_\allowbreak{}BIN','ILLEGAL\_\allowbreak{}DUMP','BULKY\_\allowbreak{}PICKUP','OTHER')\\
+priority & nvarchar(20) & No &  & IN ('P1\_\allowbreak{}URGENT','P2\_\allowbreak{}HIGH','P3\_\allowbreak{}STANDARD','P4\_\allowbreak{}LOW')\\
+description & nvarchar(1000) & Yes &  & Description\\
+photo\_\allowbreak{}url & nvarchar(500) & Yes &  & Photo url\\
+submitted\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+sla\_\allowbreak{}due\_\allowbreak{}at & datetime2(0) & No &  & Submission time plus the priority allowance\\
+assigned\_\allowbreak{}employee\_\allowbreak{}id & int & Yes &  FK & employee.employee\_\allowbreak{}id\\
+status & nvarchar(20) & No &  & Default ('OPE'). \\
+resolved\_\allowbreak{}at & datetime2(0) & Yes &  & Resolved at\\
+resolution\_\allowbreak{}notes & nvarchar(1000) & Yes &  & required when status IN ('RESOLVED','CLOSED') (trigger)\\
+duplicate\_\allowbreak{}of\_\allowbreak{}request\_\allowbreak{}id & int & Yes &  FK & service\_\allowbreak{}request.request\_\allowbreak{}id\\
+is\_\allowbreak{}sla\_\allowbreak{}met & bit & Yes &  & Whether resolution occurred by the deadline\\
+is\_\allowbreak{}escalated & bit & No &  & Default ((0)). \\
+csat\_\allowbreak{}score & tinyint & Yes &  & BETWEEN 1 AND 5\\
+\bottomrule\end{tabularx}}\par
+\sub{24\quad request\_status\_history}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+request\_\allowbreak{}id & int & No & PK FK & service\_\allowbreak{}request.request\_\allowbreak{}id\\
+history\_\allowbreak{}seq\_\allowbreak{}no & int & No & PK & 1..N\\
+status\_\allowbreak{}from & nvarchar(20) & Yes &  & NULL for initial insert\\
+status\_\allowbreak{}to & nvarchar(20) & No &  & Status to\\
+changed\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+actor\_\allowbreak{}user\_\allowbreak{}id & int & No &  FK & user\_\allowbreak{}account.user\_\allowbreak{}account\_\allowbreak{}id\\
+note & nvarchar(500) & Yes &  & Note\\
+\bottomrule\end{tabularx}}\par
+\heading{FIELD CATALOG\quad / \quad 10}{Access and verification}
+{\small PK = primary key. FK = foreign key. UQ = unique index member. Keys may span several fields.\\Null indicates whether a value may be absent.}\par
+\sub{25\quad role}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+role\_\allowbreak{}id & int & No & PK & Generated identifier\\
+role\_\allowbreak{}code & nvarchar(30) & No & UQ & e.g. APP\_\allowbreak{}ADMIN, APP\_\allowbreak{}DRIVER\\
+description & nvarchar(200) & No &  & Description\\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+\bottomrule\end{tabularx}}\par
+\sub{26\quad user\_account}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+user\_\allowbreak{}account\_\allowbreak{}id & int & No & PK & Generated identifier\\
+username & nvarchar(50) & No & UQ & Username\\
+email & nvarchar(100) & No & UQ & Email\\
+password\_\allowbreak{}hash & nvarchar(200) & No &  & salted hash\\
+password\_\allowbreak{}salt & nvarchar(50) & No &  & Password salt\\
+role\_\allowbreak{}id & int & No &  FK & role.role\_\allowbreak{}id\\
+is\_\allowbreak{}active & bit & No &  & Default ((1)). \\
+failed\_\allowbreak{}login\_\allowbreak{}count & tinyint & No &  & Default ((0)). \\
+locked\_\allowbreak{}until & datetime2(0) & Yes &  & Locked until\\
+last\_\allowbreak{}login\_\allowbreak{}at & datetime2(0) & Yes &  & Last login at\\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+deleted\_\allowbreak{}at & datetime2(0) & Yes &  & Deleted at\\
+\bottomrule\end{tabularx}}\par
+\sub{27\quad otp\_verification}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+user\_\allowbreak{}account\_\allowbreak{}id & int & No & PK FK & user\_\allowbreak{}account.user\_\allowbreak{}account\_\allowbreak{}id\\
+otp\_\allowbreak{}seq\_\allowbreak{}no & int & No & PK & 1..N\\
+purpose & nvarchar(20) & No &  & IN ('LOGIN','PASSWORD\_\allowbreak{}RESET','REGISTRATION')\\
+code\_\allowbreak{}hash & nvarchar(200) & No &  & salted hash of 6-digit code\\
+expires\_\allowbreak{}at & datetime2(0) & No &  & 5-minute TTL enforced in service\\
+consumed\_\allowbreak{}at & datetime2(0) & Yes &  & NULL = unused\\
+attempt\_\allowbreak{}count & tinyint & No &  & Default ((0)). \\
+created\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+\bottomrule\end{tabularx}}\par
+\heading{FIELD CATALOG\quad / \quad 11}{Audit records}
+{\small PK = primary key. FK = foreign key. UQ = unique index member. Keys may span several fields.\\Null indicates whether a value may be absent.}\par
+\sub{28\quad audit\_log}{\fontsize{9.2}{10.9}\selectfont\renewcommand{\arraystretch}{1.12}\begin{tabularx}{\linewidth}{@{}p{38mm}p{28mm}p{7mm}p{14mm}>{\raggedright\arraybackslash}X@{}}\toprule Field & SQL type & Null & Key & Reference, rule or meaning\\\midrule
+audit\_\allowbreak{}log\_\allowbreak{}id & bigint & No & PK & Generated identifier\\
+user\_\allowbreak{}account\_\allowbreak{}id & int & Yes &  FK & user\_\allowbreak{}account.user\_\allowbreak{}account\_\allowbreak{}id\\
+table\_\allowbreak{}name & nvarchar(100) & No &  & Table name\\
+record\_\allowbreak{}pk & nvarchar(50) & No &  & Record pk\\
+action & nvarchar(20) & No &  & IN ('INSERT','UPDATE','DELETE','SOFT\_\allowbreak{}DELETE')\\
+before\_\allowbreak{}json & nvarchar(max) & Yes &  & Before json\\
+after\_\allowbreak{}json & nvarchar(max) & Yes &  & After json\\
+logged\_\allowbreak{}at & datetime2(0) & No &  & Default (sysutcdatetime()). \\
+\bottomrule\end{tabularx}}\par
+\sub{Reading composite keys}A primary key marked on more than one row identifies a record only when the marked fields are combined. The same field can also reference an owner. For example, the trip and bin together identify a pickup. Neither column is unique on its own.
+\sub{Composite key reference}\begin{tabularx}{\linewidth}{@{}p{67mm}X@{}}\toprule Table & Primary key fields\\\midrule
+bin\_sensor\_reading & bin\_id, reading\_at\\
+truck\_stream\_compatibility & truck\_id, waste\_stream\_id\\
+route\_bin\_stop & route\_id, bin\_id\\
+trip\_bin\_pickup & trip\_id, bin\_id\\
+processed\_material\_output & batch\_id, output\_line\_no\\
+request\_status\_history & request\_id, history\_seq\_no\\
+otp\_verification & user\_account\_id, otp\_seq\_no\\
+\bottomrule\end{tabularx}\sub{Reading units and dates}Field names ending in \texttt{\_kg} use kilograms. Distances use centimeters or kilometers as indicated. The suffix \texttt{\_pct} indicates a percentage. Amounts marked \texttt{\_egp} use Egyptian pounds. A missing deletion timestamp identifies a record that has not been soft deleted.
+\end{document}
