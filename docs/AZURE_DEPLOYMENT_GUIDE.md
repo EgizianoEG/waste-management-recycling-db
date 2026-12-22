@@ -1,7 +1,7 @@
 # Azure Cloud Deployment & Remote Database Client Guide
 
-**Project:** Waste Management & Recycling System (`CNC314`, Fall 2026)  
-**Target Cloud Stack:** Azure SQL Database (`Basic` 5 DTU) + Azure App Service Linux (`B1`)  
+**Project:** Waste Management & Recycling System (`CNC314`, Fall 2026)
+**Target Cloud Stack:** Azure SQL Database (`Basic` 5 DTU) + Azure App Service Linux (`B1`)
 **Monthly Cost Ceiling:** **~\$18.04 / month** (fixed-rate SKUs — cannot spike above \$20/month)
 
 > [!IMPORTANT]
@@ -24,9 +24,9 @@ Both the FastAPI backend and the React + Vite frontend share a single Linux `B1`
 | **Total Fixed Ceiling** | | | | **~\$18.04 / mo** |
 
 **Live Demo Endpoints:**
-- **Live Web GUI:** https://app-wm-cnc314-gui.azurewebsites.net
-- **Live API Swagger UI:** https://app-wm-cnc314-api.azurewebsites.net/docs
-- **Live API Health Check:** https://app-wm-cnc314-api.azurewebsites.net/health
+- **Live Web GUI:** <https://app-wm-cnc314-gui.azurewebsites.net>
+- **Live API Swagger UI:** <https://app-wm-cnc314-api.azurewebsites.net/docs>
+- **Live API Health Check:** <https://app-wm-cnc314-api.azurewebsites.net/health>
 
 *(Note: Azure for Students subscriptions enforce an allowed-regions policy and per-region SKU quotas; if a region reports capacity/quota limits, pick another allowed European region such as `spaincentral`, `austriaeast`, `polandcentral`, `germanywestcentral`, or `switzerlandnorth`.)*
 
@@ -145,12 +145,14 @@ az webapp deploy `
 ### 4.2 React + Vite Web GUI (`app-wm-cnc314-gui`)
 
 1. Build the production bundle pointing to the live API:
+
    ```powershell
    Push-Location frontend
    $env:VITE_API_BASE_URL = "https://app-wm-cnc314-api.azurewebsites.net"
    npm.cmd run build
    Pop-Location
    ```
+
 2. Package `frontend/dist/` together with a lightweight Python SPA server (`server.py` listening on `PORT=8000` that falls back unknown paths to `/index.html` so React Router routes like `/bins` and `/reports` refresh cleanly without `404`), configure `--startup-file "python server.py"` and `--always-on true`, and deploy via `az webapp deploy`.
 
 ---
@@ -184,9 +186,11 @@ az sql server firewall-rule create `
    - **Password:** `<PASSWORD_FROM_CREDENTIAL_FILE>`
    - **Database:** `WasteManagementDB`
 3. Verify the **URL** (DataGrip auto-builds this, or paste directly):
+
    ```text
    jdbc:sqlserver://sql-wm-cnc314-spa.database.windows.net:1433;database=WasteManagementDB;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;
    ```
+
 4. Click **Download missing driver files** (Microsoft JDBC Driver for SQL Server) if prompted, then click **Test Connection**.
 5. In the **Schemas** tab, check `dbo`, `rpt`, and `ops` under `WasteManagementDB` so all 28 tables, 8 views, 4 synonyms, 2 stored procedures, and 3 triggers appear in the Database Explorer.
 
