@@ -518,7 +518,7 @@ On `WasteManagementDB` without the new index, both Before and After report **90 
 
 Every query below is copied verbatim from `database/06_reports_dql/rpt_01.sql` through `rpt_10.sql`, paired with its Relational Algebra expression, optimization note, and actual output returned by `WasteManagementDB`.
 
-> **Print Submission Note:** The Markdown tables below contain the exact verified rows returned by SQL Server (`sqlcmd -S . -d WasteManagementDB -E -b -I`). If a printed hard copy requires visual SSMS grid screenshots for `R#4`, capture and paste each query's SSMS Results pane image directly beneath its table.
+The screenshots below show the DataGrip result panes from a live run on SQL Server. The [printable output appendix](R4-output-screenshots.pdf) collects all ten figures.
 
 ---
 
@@ -585,6 +585,11 @@ where $A$ computes `COUNT(DISTINCT ct.trip_id)`, `SUM(il.net_weight_kg)`, `SUM(i
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | ALX-DWN | Downtown Mansheya | 145000 | 7 | 20350.00 | 19950.00 | 400.00 | 1.97 | 0.1403 |
 | 2 | ALX-SMH | Smouha | 210000 | 9 | 17070.00 | 11750.00 | 5320.00 | 31.17 | 0.0813 |
+
+![RPT-01 DataGrip result grid, 2 rows](results/RPT-01.png)
+
+*Downtown Mansheya collected 20,350 kg across seven trips.*
+
 
 ---
 
@@ -673,6 +678,11 @@ $$
 | 1 | RC-ALX-01 | Smouha Clean MRF | MRF_CLEAN | 4 | 19420.00 | 17950.00 | 15100.00 | 0.00 | 2000.00 | 40.35 | 84.12 |
 | 2 | RC-ALX-02 | Montaza Composting Plant | COMPOST | 3 | 4950.00 | 4500.00 | 0.00 | 3600.00 | 550.00 | 0.00 | 80.00 |
 
+![RPT-02 DataGrip result grid, 2 rows](results/RPT-02.png)
+
+*Smouha Clean MRF recorded 15,100 kg of recycled output.*
+
+
 ---
 
 ### RPT-03: Route Collection Efficiency and Payload Utilization
@@ -751,6 +761,11 @@ $$
 | 4 | R-SMH-ORG | Smouha Organic Market Run | ALX-SMH | ORG | 4 | 5 | 6 | 83.33 | 15.49 |
 | 3 | R-SMH-REC | Smouha Dry Recyclables | ALX-SMH | REC | 6 | 8 | 10 | 80.00 | 18.97 |
 
+![RPT-03 DataGrip result grid, 5 rows](results/RPT-03.png)
+
+*Five routes appear in the efficiency comparison, including Montaza Hazardous Pickup.*
+
+
 ---
 
 ### RPT-04: Planned vs. Actual Bin Pickup Gap Audit
@@ -809,6 +824,11 @@ $$
 | 22 | R-DWN-REC | 3 | BIN-DWN-0003 |
 | 23 | R-DWN-REC | 3 | BIN-DWN-0003 |
 | 24 | R-SMH-REC | 5 | BIN-SMH-0002 |
+
+![RPT-04 DataGrip result grid, 3 rows](results/RPT-04.png)
+
+*Trips 22 and 23 both lack a pickup record for BIN-DWN-0003.*
+
 
 ---
 
@@ -878,6 +898,11 @@ $$
 | zone_id | zone_code | zone_name |
 |---:|---|---|
 | 2 | ALX-SMH | Smouha |
+
+![RPT-05 DataGrip result grid, 1 row](results/RPT-05.png)
+
+*Smouha is the only zone meeting both hotspot conditions.*
+
 
 ---
 
@@ -962,6 +987,11 @@ $$
 | SMART_BIN | 14 | ALX-STN | OVERFLOWING | Fill 96.62% | 2026-12-19 15:15:00 |
 | SERVICE_REQUEST | SR-2026-000103 | ALX-SMH | P1_URGENT | Scheduled pickup skipped on side street | 2026-12-18 14:00:00 |
 
+![RPT-06 DataGrip result grid, 4 rows](results/RPT-06.png)
+
+*The feed combines three overflowing-bin alerts with one urgent service request.*
+
+
 ---
 
 ### RPT-07: Underperforming Trucks and Drivers vs. Fleet Average
@@ -1029,6 +1059,11 @@ $$
 | ---: | --- | ---: | --- | ---: | ---: | ---: |
 | 3 | أ ق ص \| 3076 | 3 | Hassan Ibrahim | 4 | 2 | 50.00 |
 | 3 | أ ق ص \| 3076 | 4 | Tarek Mansour | 8 | 1 | 12.50 |
+
+![RPT-07 DataGrip result grid, 2 rows](results/RPT-07.png)
+
+*Hassan Ibrahim logged two exception stops across four stops on truck 3.*
+
 
 ---
 
@@ -1099,6 +1134,11 @@ $$
 | ---: | --- | --- | ---: | --- | --- | ---: |
 | 4 | ج د ع \| 8415 | ENCLOSED_HAZMAT | 5 | Mahmoud Nabil | 2029-03-31 | 1 |
 | 9 | ب ه د \| 6048 | ENCLOSED_HAZMAT | 5 | Mahmoud Nabil | 2029-03-31 | 1 |
+
+![RPT-08 DataGrip result grid, 2 rows](results/RPT-08.png)
+
+*Two eligible trucks appear, both assigned to Mahmoud Nabil.*
+
 
 ---
 
@@ -1172,6 +1212,11 @@ $$
 | 3 | ALX-STN | P2_HIGH | 1 | 0 | 0 | 0 | NULL | 2.00 |
 | 3 | ALX-STN | P3_STANDARD | 1 | 0 | 0 | 0 | NULL | 2.00 |
 | 3 | ALX-STN | P4_LOW | 2 | 0 | 0 | 0 | NULL | 2.00 |
+
+![RPT-09 DataGrip result grid, 12 rows](results/RPT-09.png)
+
+*Downtown P1 requests met SLA in all three resolved cases.*
+
 
 ---
 
@@ -1262,6 +1307,11 @@ $$
 | 6 | insp_nadia | APP_INSPECTOR | 0 | 1 | 1 | 0 | 4 | 2026-12-18 09:00:05 |
 | 8 | anly_dina | APP_ANALYST | 0 | 1 | 1 | 0 | 0 | NULL |
 | 7 | insp_omar | APP_INSPECTOR | 0 | 0 | 0 | 0 | 4 | 2026-12-18 10:15:05 |
+
+![RPT-10 DataGrip result grid, 8 rows](results/RPT-10.png)
+
+*The first account has three OTP challenges and eight total attempts.*
+
 
 ---
 
