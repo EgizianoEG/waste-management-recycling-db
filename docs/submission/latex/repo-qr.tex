@@ -1,35 +1,64 @@
 \input{style}
-\renewcommand{\partnamex}{Repository \& Verification}
+\renewcommand{\partnamex}{Repository, Live Demo \& Verification}
 \begin{document}
 \thispagestyle{empty}
-\vspace*{14mm}
-{\color{sea}\bfseries DIGITAL REPOSITORY\quad / \quad SOURCE CODE \& EVIDENCE\par}
-{\fontsize{26}{30}\selectfont\bfseries Waste Management \& Recycling System\par}
+\vspace*{2mm}
+{\color{sea}\bfseries DIGITAL REPOSITORY\quad / \quad LIVE CLOUD DEMO \& EVIDENCE\par}
+{\fontsize{22}{26}\selectfont\bfseries Waste Management \& Recycling System\par}
 {\large\color{mut}Project 6\quad / \quad Database Systems (CNC314), Fall 2026\par}
-\par\bigskip{\color{sea}\rule{\linewidth}{1.5pt}}
+\par\smallskip{\color{sea}\rule{\linewidth}{1.5pt}}
 
-\vspace{16mm}
+\vspace{4mm}
 \begin{center}
-  \begin{tikzpicture}
-    \node[
-      draw=sea,
-      line width=1.2pt,
-      fill=white,
-      rounded corners=6pt,
-      inner sep=10mm
-    ]{\qrcode[height=62mm]{https://github.com/EgizianoEG/waste-management-recycling-db}};
-  \end{tikzpicture}
+  \begin{tabularx}{\linewidth}{@{}*{3}{>{\centering\arraybackslash}X}@{}}
+    \begin{tikzpicture}
+      \node[draw=sea,line width=1.1pt,fill=white,rounded corners=5pt,inner sep=3.5mm]{%
+        \qrcode[height=34mm]{https://github.com/EgizianoEG/waste-management-recycling-db}};
+    \end{tikzpicture}
+    &
+    \begin{tikzpicture}
+      \node[draw=sea,line width=1.1pt,fill=white,rounded corners=5pt,inner sep=3.5mm]{%
+        \qrcode[height=34mm]{https://app-wm-cnc314-gui.azurewebsites.net}};
+    \end{tikzpicture}
+    &
+    \begin{tikzpicture}
+      \node[draw=sea,line width=1.1pt,fill=white,rounded corners=5pt,inner sep=3.5mm]{%
+        \qrcode[height=34mm]{https://app-wm-cnc314-api.azurewebsites.net/docs}};
+    \end{tikzpicture}
+    \\[2.5mm]
+    {\bfseries\color{sea}Source Repository} &
+    {\bfseries\color{sea}Live Web GUI} &
+    {\bfseries\color{sea}Swagger UI API Docs}
+    \\[0.5mm]
+    {\footnotesize\color{mut}GitHub (Permanent)} &
+    {\footnotesize\color{mut}React + Vite (Cloud Demo)} &
+    {\footnotesize\color{mut}FastAPI OpenAPI (Cloud Demo)}
+  \end{tabularx}
+\end{center}
 
-  \vspace{8mm}
-  {\large\bfseries\color{sea}Scan to open the project repository\par}
-  \vspace{3mm}
-  {\ttfamily\small\color{ink}https://github.com/EgizianoEG/waste-management-recycling-db\par}
-  \vspace{4mm}
+\vspace{2mm}
+{\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+  \toprule
+  \textbf{Resource} & \textbf{URL} \\
+  \midrule
+  Source Repository & \texttt{https://github.com/EgizianoEG/waste-management-recycling-db} \\
+  Live Web GUI      & \texttt{https://app-wm-cnc314-gui.azurewebsites.net} \\
+  Swagger UI Docs   & \texttt{https://app-wm-cnc314-api.azurewebsites.net/docs} \\
+  \bottomrule
+\end{tabularx}
+}
+
+\vspace{1mm}
+\begin{center}
   {\small\color{mut}Identifier:\quad\textbf{\ttfamily\color{sea}\teamid}\par}
 \end{center}
 
+\note{\small\textbf{Temporary Cloud Hosting Notice.}
+The \textbf{Live Web GUI} and \textbf{Swagger UI API Docs} QR codes point to live cloud instances hosted on an Azure for Students subscription for grading and demonstration. \textbf{These two cloud QR codes may no longer function after one to two weeks} once the temporary cloud hosting window ends or the subscription budget is reclaimed. The \textbf{Source Repository} QR code remains permanently accessible with complete scripts to run the database, backend, and frontend locally.}
+
 \vfill
-\note{\textbf{What is inside the repository.}
+\note{\small\textbf{What is inside the repository.}
 \begin{itemize}
   \item \texttt{SRS.md}, \texttt{ARCHITECTURE.md}, and \texttt{docs/design/} (mapping, normalization proof, and 28-entity data dictionary).
   \item \texttt{docs/erd/} (A3 vector PDFs, SVGs, and PNG renders generated from the single source of truth).
