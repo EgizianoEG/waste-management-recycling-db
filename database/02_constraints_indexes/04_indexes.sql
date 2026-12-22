@@ -148,3 +148,16 @@ CREATE NONCLUSTERED INDEX ix_audit_log_user_logged_at
     ON dbo.audit_log (user_account_id, logged_at)
     INCLUDE (table_name, action, record_pk);
 GO
+
+CREATE NONCLUSTERED INDEX ix_intake_load_trip_decision_weighed
+    ON dbo.intake_load (trip_id, inspection_decision, weighed_at);
+GO
+
+CREATE NONCLUSTERED INDEX ix_tbp_trip_outcome
+    ON dbo.trip_bin_pickup (trip_id, outcome);
+GO
+
+CREATE NONCLUSTERED INDEX ix_bsr_bin_reading_at
+    ON dbo.bin_sensor_reading (bin_id, reading_at DESC)
+    INCLUDE (is_tilted);
+GO
