@@ -21,3 +21,21 @@ frontend/dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# LaTeX build & telemetry artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+*.xdv
+docs/submission/.tex-tmp/
