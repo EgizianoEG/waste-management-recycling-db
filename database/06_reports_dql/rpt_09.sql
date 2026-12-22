@@ -34,6 +34,7 @@ INNER JOIN dbo.zone AS z
     ON z.zone_id = sr.zone_id
 LEFT OUTER JOIN history_agg AS ha
     ON ha.request_id = sr.request_id
+WHERE z.deleted_at IS NULL
 GROUP BY z.zone_id, z.code, sr.priority
 HAVING COUNT(sr.request_id) >= 1
 ORDER BY z.code ASC, sr.priority ASC;
