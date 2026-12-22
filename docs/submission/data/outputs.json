@@ -1,0 +1,572 @@
+{
+  "01": {
+    "columns": [
+      "zone_id",
+      "zone_code",
+      "zone_name",
+      "population",
+      "completed_trips",
+      "total_collected_kg",
+      "total_accepted_kg",
+      "total_rejected_kg",
+      "rejection_rate_pct",
+      "kg_per_capita"
+    ],
+    "count": 2,
+    "rows": [
+      [
+        1,
+        "ALX-DWN",
+        "Downtown Mansheya",
+        145000,
+        7,
+        "20350.00",
+        "19950.00",
+        "400.00",
+        "1.97",
+        "0.1403"
+      ],
+      [
+        2,
+        "ALX-SMH",
+        "Smouha",
+        210000,
+        9,
+        "17070.00",
+        "11750.00",
+        "5320.00",
+        "31.17",
+        "0.0813"
+      ]
+    ]
+  },
+  "02": {
+    "columns": [
+      "center_id",
+      "center_code",
+      "center_name",
+      "center_type",
+      "total_batches",
+      "total_inbound_net_kg",
+      "total_accepted_kg",
+      "recycled_sale_kg",
+      "composting_kg",
+      "landfill_residue_kg",
+      "share_of_city_recycling_pct",
+      "processing_recovery_rate_pct"
+    ],
+    "count": 2,
+    "rows": [
+      [
+        1,
+        "RC-ALX-01",
+        "Smouha Clean MRF",
+        "MRF_CLEAN",
+        4,
+        "19420.00",
+        "17950.00",
+        "15100.00",
+        "0.00",
+        "2000.00",
+        "40.35",
+        "84.12"
+      ],
+      [
+        2,
+        "RC-ALX-02",
+        "Montaza Composting Plant",
+        "COMPOST",
+        3,
+        "4950.00",
+        "4500.00",
+        "0.00",
+        "3600.00",
+        "550.00",
+        "0.00",
+        "80.00"
+      ]
+    ]
+  },
+  "03": {
+    "columns": [
+      "route_id",
+      "route_code",
+      "route_name",
+      "zone_code",
+      "stream_code",
+      "trip_count",
+      "collected_stops",
+      "eligible_stops",
+      "completion_rate_pct",
+      "payload_utilization_pct"
+    ],
+    "count": 5,
+    "rows": [
+      [
+        5,
+        "R-MNT-HAZ",
+        "Montaza Hazardous Pickup",
+        "ALX-MNT",
+        "HAZ",
+        3,
+        4,
+        4,
+        "100.00",
+        "8.94"
+      ],
+      [
+        1,
+        "R-DWN-REC",
+        "Downtown Recyclables Loop",
+        "ALX-DWN",
+        "REC",
+        7,
+        16,
+        17,
+        "94.12",
+        "16.49"
+      ],
+      [
+        2,
+        "R-DWN-GEN",
+        "Downtown General Morning",
+        "ALX-DWN",
+        "GEN",
+        3,
+        5,
+        6,
+        "83.33",
+        "28.91"
+      ],
+      [
+        4,
+        "R-SMH-ORG",
+        "Smouha Organic Market Run",
+        "ALX-SMH",
+        "ORG",
+        4,
+        5,
+        6,
+        "83.33",
+        "15.49"
+      ],
+      [
+        3,
+        "R-SMH-REC",
+        "Smouha Dry Recyclables",
+        "ALX-SMH",
+        "REC",
+        6,
+        8,
+        10,
+        "80.00",
+        "18.97"
+      ]
+    ]
+  },
+  "04": {
+    "columns": [
+      "trip_id",
+      "route_code",
+      "bin_id",
+      "bin_code"
+    ],
+    "count": 3,
+    "rows": [
+      [
+        22,
+        "R-DWN-REC",
+        3,
+        "BIN-DWN-0003"
+      ],
+      [
+        23,
+        "R-DWN-REC",
+        3,
+        "BIN-DWN-0003"
+      ],
+      [
+        24,
+        "R-SMH-REC",
+        5,
+        "BIN-SMH-0002"
+      ]
+    ]
+  },
+  "05": {
+    "columns": [
+      "zone_id",
+      "zone_code",
+      "zone_name"
+    ],
+    "count": 1,
+    "rows": [
+      [
+        2,
+        "ALX-SMH",
+        "Smouha"
+      ]
+    ]
+  },
+  "06": {
+    "columns": [
+      "exception_source",
+      "entity_ref",
+      "zone_code",
+      "severity_status",
+      "detail_summary",
+      "event_at"
+    ],
+    "count": 4,
+    "rows": [
+      [
+        "SMART_BIN",
+        "3",
+        "ALX-DWN",
+        "OVERFLOWING",
+        "Fill 96.20%",
+        "2026-12-19 16:10:00"
+      ],
+      [
+        "SMART_BIN",
+        "22",
+        "ALX-STN",
+        "OVERFLOWING",
+        "Fill 97.14%",
+        "2026-12-19 15:55:00"
+      ],
+      [
+        "SMART_BIN",
+        "14",
+        "ALX-STN",
+        "OVERFLOWING",
+        "Fill 96.62%",
+        "2026-12-19 15:15:00"
+      ],
+      [
+        "SERVICE_REQUEST",
+        "SR-2026-000103",
+        "ALX-SMH",
+        "P1_URGENT",
+        "Scheduled pickup skipped on side street",
+        "2026-12-18 14:00:00"
+      ]
+    ]
+  },
+  "07": {
+    "columns": [
+      "truck_id",
+      "plate_number",
+      "driver_id",
+      "driver_name",
+      "total_logged_stops",
+      "exception_stops",
+      "exception_rate_pct"
+    ],
+    "count": 2,
+    "rows": [
+      [
+        3,
+        "\u0623 \u0642 \u0635 | 3076",
+        3,
+        "Hassan Ibrahim",
+        4,
+        2,
+        "50.00"
+      ],
+      [
+        3,
+        "\u0623 \u0642 \u0635 | 3076",
+        4,
+        "Tarek Mansour",
+        8,
+        1,
+        "12.50"
+      ]
+    ]
+  },
+  "08": {
+    "columns": [
+      "truck_id",
+      "plate_number",
+      "truck_type",
+      "driver_id",
+      "driver_name",
+      "license_expiry_date",
+      "is_hazmat_certified"
+    ],
+    "count": 2,
+    "rows": [
+      [
+        4,
+        "\u062c \u062f \u0639 | 8415",
+        "ENCLOSED_HAZMAT",
+        5,
+        "Mahmoud Nabil",
+        "2029-03-31",
+        true
+      ],
+      [
+        9,
+        "\u0628 \u0647 \u062f | 6048",
+        "ENCLOSED_HAZMAT",
+        5,
+        "Mahmoud Nabil",
+        "2029-03-31",
+        true
+      ]
+    ]
+  },
+  "09": {
+    "columns": [
+      "zone_id",
+      "zone_code",
+      "priority",
+      "total_requests",
+      "escalated_requests",
+      "resolved_requests",
+      "sla_met_count",
+      "sla_compliance_rate_pct",
+      "avg_status_transitions"
+    ],
+    "count": 12,
+    "rows": [
+      [
+        1,
+        "ALX-DWN",
+        "P1_URGENT",
+        3,
+        0,
+        3,
+        3,
+        "100.00",
+        "2.33"
+      ],
+      [
+        1,
+        "ALX-DWN",
+        "P2_HIGH",
+        1,
+        0,
+        1,
+        1,
+        "100.00",
+        "2.00"
+      ],
+      [
+        1,
+        "ALX-DWN",
+        "P3_STANDARD",
+        2,
+        0,
+        2,
+        2,
+        "100.00",
+        "2.00"
+      ],
+      [
+        4,
+        "ALX-MNT",
+        "P2_HIGH",
+        1,
+        0,
+        0,
+        0,
+        null,
+        "2.00"
+      ],
+      [
+        4,
+        "ALX-MNT",
+        "P4_LOW",
+        3,
+        0,
+        0,
+        0,
+        null,
+        "1.67"
+      ],
+      [
+        2,
+        "ALX-SMH",
+        "P1_URGENT",
+        5,
+        0,
+        4,
+        4,
+        "100.00",
+        "1.80"
+      ],
+      [
+        2,
+        "ALX-SMH",
+        "P2_HIGH",
+        10,
+        4,
+        4,
+        0,
+        "0.00",
+        "2.00"
+      ],
+      [
+        2,
+        "ALX-SMH",
+        "P3_STANDARD",
+        4,
+        0,
+        4,
+        4,
+        "100.00",
+        "2.00"
+      ],
+      [
+        2,
+        "ALX-SMH",
+        "P4_LOW",
+        8,
+        3,
+        3,
+        0,
+        "0.00",
+        "2.00"
+      ],
+      [
+        3,
+        "ALX-STN",
+        "P2_HIGH",
+        1,
+        0,
+        0,
+        0,
+        null,
+        "2.00"
+      ],
+      [
+        3,
+        "ALX-STN",
+        "P3_STANDARD",
+        1,
+        0,
+        0,
+        0,
+        null,
+        "2.00"
+      ],
+      [
+        3,
+        "ALX-STN",
+        "P4_LOW",
+        2,
+        0,
+        0,
+        0,
+        null,
+        "2.00"
+      ]
+    ]
+  },
+  "10": {
+    "columns": [
+      "user_account_id",
+      "username",
+      "role_code",
+      "failed_login_count",
+      "otp_challenges",
+      "total_otp_attempts",
+      "unconsumed_otps",
+      "audit_events",
+      "last_audit_at"
+    ],
+    "count": 8,
+    "rows": [
+      [
+        10,
+        "cit_mona",
+        "APP_CITIZEN",
+        0,
+        3,
+        8,
+        2,
+        0,
+        null
+      ],
+      [
+        9,
+        "cit_youssef",
+        "APP_CITIZEN",
+        0,
+        2,
+        4,
+        1,
+        0,
+        null
+      ],
+      [
+        3,
+        "drv_hassan",
+        "APP_DRIVER",
+        0,
+        1,
+        4,
+        1,
+        0,
+        null
+      ],
+      [
+        1,
+        "admin_kareem",
+        "APP_ADMIN",
+        0,
+        3,
+        2,
+        1,
+        4,
+        "2026-12-19 10:00:00"
+      ],
+      [
+        2,
+        "disp_salma",
+        "APP_DISPATCHER",
+        0,
+        1,
+        1,
+        0,
+        4,
+        "2026-12-18 12:15:05"
+      ],
+      [
+        6,
+        "insp_nadia",
+        "APP_INSPECTOR",
+        0,
+        1,
+        1,
+        0,
+        4,
+        "2026-12-18 09:00:05"
+      ],
+      [
+        8,
+        "anly_dina",
+        "APP_ANALYST",
+        0,
+        1,
+        1,
+        0,
+        0,
+        null
+      ],
+      [
+        7,
+        "insp_omar",
+        "APP_INSPECTOR",
+        0,
+        0,
+        0,
+        0,
+        4,
+        "2026-12-18 10:15:05"
+      ]
+    ]
+  }
+}

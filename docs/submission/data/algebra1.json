@@ -1,0 +1,61 @@
+{
+  "01": {
+    "title": "Zone-wise waste generation and per-capita statistics",
+    "purpose": "Summarizes intake weights, distinct trips and rejection rates by active zone.",
+    "lines": [
+      "Z ← σ[deleted_at IS NULL](zone); R ← σ[deleted_at IS NULL](collection_route)",
+      "J ← Z ⋈[zone_id] R ⋈[route_id] collection_trip ⋈[trip_id] intake_load",
+      "G ← γ[zone_id, code, name, population; count_distinct(trip_id)→trips,",
+      "      sum(net_weight_kg)→N, sum(accepted_weight_kg)→A, sum(rejected_weight_kg)→R](J)",
+      "π[zone_id, code, name, population, trips, N, A, R, 100R/N, N/population](σ[N>0](G))"
+    ]
+  },
+  "02": {
+    "title": "Facility recycling, diversion and residue scorecard",
+    "purpose": "Computes facility material totals and recovery rates using intake_load (IL), recycling_center (center), processing_batch (batch), and processed_material_output (output), where S, C, L select RECYCLED_SALE, COMPOSTING and LANDFILL_RESIDUE respectively, with has_batch meaning batch_id IS NOT NULL.",
+    "lines": [
+      "I ← γ[batch_id;sum(net_weight_kg)→N,sum(accepted_weight_kg)→A](σ[has_batch](IL))",
+      "O ← γ[batch_id;sum_if(output_weight_kg,disposition_type)→S,C,L](output)",
+      "J ← σ[deleted_at IS NULL](center) ⋈[center_id] batch ⟕[batch_id] I ⟕[batch_id] O",
+      "G ← γ[center_id,center_code,name,center_type;count_distinct(batch_id)→B,",
+      "      sum(N,A,S,C,L)](J); cityN ← sum(net_weight_kg)(IL)",
+      "π[center_id,center_code,name,center_type,B,N,A,S,C,L,100S/cityN,100(S+C)/A](G)"
+    ]
+  },
+  "03": {
+    "title": "Route collection efficiency and payload utilization",
+    "purpose": "Measures collection efficiency and payload use per collection_route (route) using collection_trip (trip) and waste_stream (stream), excluding stops skipped for low fill.",
+    "lines": [
+      "P ← γ[trip_id; count_if(outcome=COLLECTED)→C,",
+      "      count_if(outcome≠SKIPPED_LOW_FILL)→E](trip_bin_pickup)",
+      "J ← σ[deleted_at IS NULL](route) ⋈[zone_id] zone ⋈[waste_stream_id] stream",
+      "      ⋈[route_id] trip ⋈[truck_id] truck ⟕[trip_id] P",
+      "G ← γ[route_id,route_code,route_name,zone.code,stream.code;",
+      "      count_distinct(trip_id)→T,sum(C,E,total_collected_kg,max_payload_kg)→C,E,W,M](J)",
+      "π[route_id,route_code,route_name,zone.code,stream.code,T,C,E,100C/E,100W/M](σ[T≥1](G))"
+    ]
+  },
+  "04": {
+    "title": "Planned versus actual bin pickup gap audit",
+    "purpose": "Identifies planned route stops that lack any recorded pickup outcome on a completed trip.",
+    "lines": [
+      "T ← σ[trip_status=COMPLETED](collection_trip)",
+      "P ← π[trip_id,route_code,bin_id,bin_code](T ⋈[route_id] collection_route",
+      "      ⋈[route_id] route_bin_stop ⋈[bin_id] smart_bin)",
+      "L ← π[trip_id,bin_id](trip_bin_pickup)",
+      "P − π[trip_id,route_code,bin_id,bin_code](P ⋈[trip_id,bin_id] L)"
+    ]
+  },
+  "05": {
+    "title": "Hotspot zones with high rejection and high complaints",
+    "purpose": "Finds active zones with both rejection above twenty percent of net intake and at least twenty-five service requests.",
+    "lines": [
+      "Z ← σ[deleted_at IS NULL](zone)",
+      "J ← Z ⋈[zone_id] collection_route ⋈[route_id] collection_trip ⋈[trip_id] intake_load",
+      "A ← γ[zone_id,code,name; sum(rejected_weight_kg)→R,sum(net_weight_kg)→N](J)",
+      "B ← γ[zone_id,code,name; count(request_id)→C](Z ⋈[zone_id] service_request)",
+      "π[zone_id,code,name](σ[100R/N>20](A)) ∩ π[zone_id,code,name](σ[C≥25](B))"
+    ]
+  }
+}
+

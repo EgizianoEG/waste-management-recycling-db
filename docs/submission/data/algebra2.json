@@ -1,0 +1,62 @@
+{
+  "10": {
+    "title": "Security and privileged audit summary",
+    "purpose": "Show challenge counts, attempts, unconsumed codes and audit activity for accounts with recorded security activity or failed logins.",
+    "lines": [
+      "O ← γ[user_account_id;COUNT(*)→c,SUM(attempt_count)→t,",
+      "       SUM(consumed_at IS NULL)→u](otp_verification)",
+      "A ← γ[user_account_id;COUNT(*)→a,MAX(logged_at)→last](audit_log)",
+      "J ← (σ[deleted_at IS NULL](user_account) ⋈[role_id] role) ⟕[user_account_id] O",
+      "J ← J ⟕[user_account_id] A; replace NULL counts c,t,u,a with 0",
+      "τ[t DESC,a DESC](π[SQL output columns](σ[c>0∨a>0∨failed_login_count>0](J)))"
+    ]
+  },
+  "06": {
+    "title": "Unified critical exception feed",
+    "purpose": "Combine overflowing or currently tilted bins with open urgent or escalated requests, using the common exception columns in the SQL projection.",
+    "lines": [
+      "L ← σ[rn=1](ω[bin_id; reading_at DESC; ROW_NUMBER()→rn](bin_sensor_reading))",
+      "B ← (smart_bin ⋈[zone_id] zone) ⟕[bin_id] L",
+      "B ← σ[smart_bin.deleted_at IS NULL ∧ (status=OVERFLOWING ∨ is_tilted=1)](B)",
+      "S ← σ[priority=P1_URGENT∨is_escalated=1](service_request ⋈[zone_id] zone)",
+      "S ← σ[status∈{OPEN,ASSIGNED,IN_PROGRESS,ON_HOLD}](S)",
+      "τ[event_at DESC](π[bin feed columns](B) UNION ALL π[request feed columns](S))"
+    ]
+  },
+  "07": {
+    "title": "Underperforming trucks and drivers",
+    "purpose": "Compare every truck and driver pair's share of missed, blocked or not-out stops with the rate across all recorded pickups.",
+    "lines": [
+      "P ← trip_bin_pickup; E ← 1 if outcome∈{MISSED,BLOCKED,NOT_OUT}, otherwise 0",
+      "F ← γ[;COALESCE(100·SUM(E)/COUNT(bin_id),0)→fleet_rate](P)",
+      "J ← collection_trip ⋈[truck_id] truck ⋈[driver_id=employee_id] driver",
+      "J ← J ⋈[driver.employee_id=employee.employee_id] employee ⋈[trip_id] P",
+      "G ← γ[truck_id,plate_number,employee_id,first_name,last_name;COUNT(*)→n,SUM(E)→e](J)",
+      "τ[rate DESC](π[pair,n,e,ROUND(100·e/n,2)→rate](σ[100·e/n>fleet_rate](G × F)))"
+    ]
+  },
+  "08": {
+    "title": "Eligible hazardous-certified fleet",
+    "purpose": "Pair active or in-service trucks with compatible hazardous streams and no full rejections in the last 90 days with certified drivers whose licences remain valid and whose employee records are undeleted.",
+    "lines": [
+      "T ← σ[deleted_at IS NULL ∧ status∈{ACTIVE,IN_SERVICE}](truck)",
+      "W ← σ[is_hazmat_required=1∧waste_code_id∈hazardous codes](waste_stream)",
+      "B ← π[truck_id](collection_trip ⋈[trip_id] σ[FULL_REJECT in last 90d](intake_load))",
+      "T ← σ[truck_id∉B](T ⋈[truck_id] truck_stream_compatibility ⋈[waste_stream_id] W)",
+      "D ← σ[certified,licence valid,employee undeleted](driver ⋈[employee_id] employee)",
+      "τ[truck_id,employee_id](π[truck and driver columns from SQL](T × D))"
+    ]
+  },
+  "09": {
+    "title": "Service-level compliance and escalation",
+    "purpose": "Summarize requests by active zone and priority, including escalation, resolution, SLA compliance and average status changes without counting requests twice.",
+    "lines": [
+      "H ← γ[request_id;COUNT(*)→n,MAX(changed_at)](request_status_history)",
+      "J ← (service_request ⋈[zone_id] σ[deleted_at IS NULL](zone)) ⟕[request_id] H",
+      "G ← γ[zone_id,code,priority;COUNT(request_id)→q,SUM(is_escalated=1)→e,",
+      "      SUM(resolved_at IS NOT NULL)→r,SUM(is_sla_met=1)→s,AVG(COALESCE(n,0))→a](J)",
+      "τ[code ASC,priority ASC](π[zone_id,code,priority,q,e,r,s,100·s/NULLIF(r,0),a]",
+      "                          (σ[q≥1](G)))"
+    ]
+  }
+}
