@@ -1,9 +1,9 @@
 # Waste Management & Recycling System
 
-**Course:** Database Systems (`CNC314`), ~~Mini~~-Project (Fall 2026)
-**Assigned Project:** #6: Waste Management & Recycling System
-**Tech Stack:** Microsoft SQL Server | Python (`FastAPI` + `pyodbc`) | React + Vite
-**Deadline:** **Tuesday, December 22, 2026** (Lab Discussion Day, Week 14)
+**Course:** Database Systems (`CNC314`), ~~Mini~~-Project (Fall 2026)<br>
+**Assigned Project:** #6: Waste Management & Recycling System<br>
+**Tech Stack:** Microsoft SQL Server | Python (`FastAPI` + `pyodbc`) | React + Vite<br>
+**Deadline:** **Tuesday, December 22, 2026** (Lab Discussion Day, Week 14)<br>
 **Status:** Full system merged on `main` — SQL Server schema/RBAC/seed/indexes, FastAPI MVP backend, React + Vite web GUI, and R#4 query optimization report & optimized `RPT-01..10` queries.
 
 ---
@@ -119,3 +119,9 @@ Thin Bash wrappers (`build_all.sh`, `make_images.sh`, `verify_all.sh`) are also 
 - [ ] Hard copy report with cover page (team roster), requirements, schemas, data dictionary, SQL, Relational Algebra, and DB/output screenshots
 - [ ] A3 hard copy ERD
 - [ ] Lab discussion with TA (practical & theoretical)
+
+---
+
+## License
+
+This project is licensed under the [MIT License](./LICENSE.md).
