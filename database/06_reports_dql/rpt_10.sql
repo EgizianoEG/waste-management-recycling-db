@@ -45,17 +45,9 @@ LEFT OUTER JOIN otp_agg AS oa
 LEFT OUTER JOIN audit_agg AS aa
     ON aa.user_account_id = ua.user_account_id
 WHERE ua.deleted_at IS NULL
-GROUP BY
-    ua.user_account_id,
-    ua.username,
-    r.role_code,
-    ua.failed_login_count,
-    oa.otp_count,
-    oa.total_otp_attempts,
-    oa.unconsumed_otps,
-    aa.audit_event_count,
-    aa.last_audit_at
-HAVING COALESCE(oa.otp_count, 0) > 0
-    OR COALESCE(aa.audit_event_count, 0) > 0
-    OR ua.failed_login_count > 0
+  AND (
+      COALESCE(oa.otp_count, 0) > 0
+      OR COALESCE(aa.audit_event_count, 0) > 0
+      OR ua.failed_login_count > 0
+  )
 ORDER BY total_otp_attempts DESC, audit_events DESC;

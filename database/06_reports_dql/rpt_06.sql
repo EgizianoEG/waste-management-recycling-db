@@ -1,8 +1,21 @@
 -- =============================================================================
 -- RPT-06: Unified Critical Exception Feed
--- Uses UNION + correlated MAX subquery combining overflowing/tilted bins with
--- P1_URGENT or escalated open service requests (SRS.md §6.2).
+-- Uses a single-pass ROW_NUMBER() CTE + UNION ALL (optimized from correlated
+-- EXISTS/MAX + UNION) combining overflowing/tilted bins with P1_URGENT or
+-- escalated open service requests (SRS.md §6.2).
 -- =============================================================================
+
+-- Latest sensor reading per smart bin
+WITH latest_reading AS (
+    SELECT
+        bsr.bin_id,
+        bsr.is_tilted,
+        ROW_NUMBER() OVER (
+            PARTITION BY bsr.bin_id
+            ORDER BY bsr.reading_at DESC
+        ) AS rn
+    FROM dbo.bin_sensor_reading AS bsr
+)
 
 -- Overflowing or currently tilted smart bins
 SELECT
@@ -15,23 +28,13 @@ SELECT
 FROM dbo.smart_bin AS sb
 INNER JOIN dbo.zone AS z
     ON z.zone_id = sb.zone_id
+LEFT OUTER JOIN latest_reading AS lr
+    ON lr.bin_id = sb.bin_id
+   AND lr.rn = 1
 WHERE sb.deleted_at IS NULL
-  AND (
-      sb.status = N'OVERFLOWING'
-      OR EXISTS (
-          SELECT 1
-          FROM dbo.bin_sensor_reading AS bsr
-          WHERE bsr.bin_id = sb.bin_id
-            AND bsr.is_tilted = 1
-            AND bsr.reading_at = (
-                SELECT MAX(bsr2.reading_at)
-                FROM dbo.bin_sensor_reading AS bsr2
-                WHERE bsr2.bin_id = sb.bin_id
-            )
-      )
-  )
+  AND (sb.status = N'OVERFLOWING' OR lr.is_tilted = 1)
 
-UNION
+UNION ALL
 
 -- Open P1_URGENT or escalated citizen service requests
 SELECT
