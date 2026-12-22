@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { get, patch, post } from '../../api/client.js';
+import { invalidateAppData } from '../../api/queryInvalidation.js';
 import DataTable from '../../components/DataTable.jsx';
 import FormDialog from '../../components/FormDialog.jsx';
 import ModalDialog from '../../components/ModalDialog.jsx';
@@ -80,16 +81,14 @@ export function RecyclingPage() {
     onSuccess: async (result) => {
       setIntakeOpen(false);
       setLastIntake(result);
-      await queryClient.invalidateQueries({ queryKey: ['intake-loads'] });
-      await queryClient.invalidateQueries({ queryKey: ['incoming-trips'] });
-      await queryClient.invalidateQueries({ queryKey: ['recycling-kpis'] });
+      await invalidateAppData(queryClient);
     },
   });
   const batch = useMutation({
     mutationFn: (values) => post('/batches', values),
     onSuccess: async () => {
       setBatchOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ['batches'] });
+      await invalidateAppData(queryClient);
     },
   });
 
@@ -216,9 +215,7 @@ export function BatchDetailPage() {
     mutationFn: (values) => post(`/batches/${batchId}/outputs`, values),
     onSuccess: async () => {
       setOutputOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ['batch-outputs', batchId] });
-      await queryClient.invalidateQueries({ queryKey: ['batch-detail', batchId] });
-      await queryClient.invalidateQueries({ queryKey: ['batches'] });
+      await invalidateAppData(queryClient);
     },
   });
   const status = useMutation({
@@ -226,8 +223,7 @@ export function BatchDetailPage() {
     onSuccess: async () => {
       setCompleteOpen(false);
       setPendingStatus(null);
-      await queryClient.invalidateQueries({ queryKey: ['batch-detail', batchId] });
-      await queryClient.invalidateQueries({ queryKey: ['batches'] });
+      await invalidateAppData(queryClient);
     },
   });
 

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { get, patch, post } from '../../api/client.js';
+import { invalidateAppData } from '../../api/queryInvalidation.js';
 import DataTable from '../../components/DataTable.jsx';
 import ModalDialog from '../../components/ModalDialog.jsx';
 import { ErrorState, LoadingState } from '../../components/States.jsx';
@@ -78,9 +79,7 @@ function PickupDialog({ stop, onClose, onSaved }) {
     Object.keys(payload).forEach((key) => payload[key] === undefined && delete payload[key]);
     try {
       const saved = await post(`/trips/${stop.trip_id}/pickups`, payload);
-      await queryClient.invalidateQueries({ queryKey: ['driver-assigned-stops'] });
-      await queryClient.invalidateQueries({ queryKey: ['trip-pickups', String(stop.trip_id)] });
-      await queryClient.invalidateQueries({ queryKey: ['trip-detail', String(stop.trip_id)] });
+      await invalidateAppData(queryClient);
       onSaved(saved);
       onClose();
     } catch (error) {
@@ -208,9 +207,7 @@ export function TripDetailPage() {
     mutationFn: (values) => patch(`/trips/${tripId}`, values),
     onSuccess: async () => {
       setStatusToConfirm(null);
-      await queryClient.invalidateQueries({ queryKey: ['trip-detail', tripId] });
-      await queryClient.invalidateQueries({ queryKey: ['resource', '/trips'] });
-      await queryClient.invalidateQueries({ queryKey: ['driver-assigned-stops'] });
+      await invalidateAppData(queryClient);
     },
   });
   const { register, handleSubmit, reset, formState: { isSubmitting } } = useForm({

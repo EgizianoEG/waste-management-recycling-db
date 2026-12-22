@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { get, post } from '../../api/client.js';
+import { invalidateAppData } from '../../api/queryInvalidation.js';
 import DataTable from '../../components/DataTable.jsx';
 import ModalDialog from '../../components/ModalDialog.jsx';
 import { ErrorState, LoadingState } from '../../components/States.jsx';
@@ -40,36 +41,76 @@ function RequestPriorityChart({ enabled }) {
       enabled,
     })),
   });
-  const data = priorities.map((priority, index) => ({
+  const rawData = priorities.map((priority, index) => ({
     name: priority.label,
     code: priority.code,
     count: counts[index].data?.total || 0,
     color: priority.color,
   }));
+  const total = rawData.reduce((sum, item) => sum + item.count, 0);
+  const data = rawData.map((item) => ({
+    ...item,
+    share: total > 0 ? `${Math.round((item.count / total) * 100)}%` : '0%',
+  }));
+  const chartData = total > 0
+    ? data
+    : [{ name: 'No open requests', code: 'EMPTY', count: 1, color: '#e2e8f0' }];
   const loading = counts.some((query) => query.isLoading);
   const failed = counts.find((query) => query.isError);
 
   return (
     <section className="panel priority-panel">
-      <div className="section-heading"><h2>Open requests by priority</h2></div>
+      <div className="section-heading">
+        <h2>Open requests by priority</h2>
+        {!loading && !failed && <span>{total} open</span>}
+      </div>
       {loading ? <LoadingState label="Loading priority totals…" /> : failed ? <ErrorState error={failed.error} onRetry={() => counts.filter((query) => query.isError).forEach((query) => query.refetch())} /> : (
         <div className="priority-chart-layout">
           <div className="priority-chart" aria-hidden="true">
-            <ResponsiveContainer width="100%" height={230}>
+            <ResponsiveContainer width="100%" height={180}>
               <PieChart>
-                <Pie data={data} dataKey="count" nameKey="name" innerRadius={62} outerRadius={91} paddingAngle={2}>
-                  {data.map((item) => <Cell key={item.code} fill={item.color} />)}
+                <Pie
+                  data={chartData}
+                  dataKey="count"
+                  nameKey="name"
+                  innerRadius={48}
+                  outerRadius={74}
+                  paddingAngle={total > 0 ? 2 : 0}
+                  isAnimationActive={false}
+                >
+                  {chartData.map((item) => <Cell key={item.code} fill={item.color} />)}
                 </Pie>
-                <Tooltip formatter={(value) => [value, 'Open requests']} />
+                {total > 0 && (
+                  <Tooltip
+                    formatter={(value, name) => [
+                      `${value} (${Math.round((Number(value) / total) * 100)}%)`,
+                      name,
+                    ]}
+                  />
+                )}
               </PieChart>
             </ResponsiveContainer>
+            <div className="priority-chart-center">
+              <strong>{total}</strong>
+              <span>open</span>
+            </div>
           </div>
           <DataTable
             caption="Open requests by priority"
             rows={data}
             columns={[
-              { key: 'name', label: 'Priority' },
+              {
+                key: 'name',
+                label: 'Priority',
+                render: (value, row) => (
+                  <span className="priority-label">
+                    <span className="chart-swatch" style={{ backgroundColor: row.color }} aria-hidden="true" />
+                    {value}
+                  </span>
+                ),
+              },
               { key: 'count', label: 'Open requests' },
+              { key: 'share', label: 'Share' },
             ]}
           />
         </div>
@@ -119,10 +160,7 @@ function OperationsOverview({ role }) {
       : post('/maintenance/escalate-overdue-requests', {}),
     onSuccess: async () => {
       setAction(null);
-      await queryClient.invalidateQueries({ queryKey: ['dashboard-metric'] });
-      await queryClient.invalidateQueries({ queryKey: ['dashboard-bin-alerts'] });
-      await queryClient.invalidateQueries({ queryKey: ['dashboard-open-requests'] });
-      await queryClient.invalidateQueries({ queryKey: ['resource'] });
+      await invalidateAppData(queryClient);
     },
   });
 

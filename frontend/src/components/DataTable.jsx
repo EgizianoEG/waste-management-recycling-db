@@ -51,7 +51,7 @@ export default function DataTable({ caption, columns, rows, actions }) {
         </thead>
         <tbody>
           {rows.map((row, index) => (
-            <tr key={row.id ?? row.request_id ?? row.trip_id ?? row.bin_id ?? row.batch_id ?? index}>
+            <tr key={row.id ?? row.request_id ?? row.trip_id ?? row.bin_id ?? row.truck_id ?? row.route_id ?? row.batch_id ?? row.intake_load_id ?? row.zone_id ?? row.waste_code_id ?? row.waste_stream_id ?? row.center_id ?? row.audit_log_id ?? row.code ?? row.name ?? index}>
               {columns.map((column) => (
                 <td key={column.key} data-label={column.label}>
                   {column.render

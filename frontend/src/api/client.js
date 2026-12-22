@@ -37,6 +37,7 @@ export async function apiRequest(path, options = {}) {
   let response;
   try {
     response = await fetch(new URL(path, API_BASE_URL), {
+      cache: 'no-store',
       ...options,
       headers,
       body: options.body instanceof FormData ? options.body : options.body,

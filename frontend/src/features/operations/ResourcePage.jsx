@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { get, patch, post, remove } from '../../api/client.js';
+import { invalidateAppData } from '../../api/queryInvalidation.js';
 import { useAuth } from '../auth/AuthProvider.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import FormDialog from '../../components/FormDialog.jsx';
@@ -54,22 +55,25 @@ export default function ResourcePage({ definition, inline = false }) {
   const rows = Array.isArray(query.data) ? query.data : query.data?.items || [];
   const total = Array.isArray(query.data) ? rows.length : query.data?.total || 0;
   const saveMutation = useMutation({
-    mutationFn: (values) => editing
-      ? patch(`${endpoint}/${editing[definition.idKey]}`, values)
+    mutationFn: ({ values, editingRow }) => editingRow
+      ? patch(`${endpoint}/${editingRow[definition.idKey]}`, values)
       : post(endpoint, values),
     onSuccess: async () => {
       setFormOpen(false);
       setConfirmStatusOpen(false);
       setPendingStatusChange(null);
       setEditing(null);
-      await queryClient.invalidateQueries({ queryKey: ['resource', endpoint] });
+      await invalidateAppData(queryClient);
     },
   });
   const deleteMutation = useMutation({
-    mutationFn: () => remove(`${endpoint}/${deleting[definition.idKey]}`),
+    mutationFn: (rowToDelete) => remove(`${endpoint}/${rowToDelete[definition.idKey]}`),
     onSuccess: async () => {
       setDeleting(null);
-      await queryClient.invalidateQueries({ queryKey: ['resource', endpoint] });
+      if (offset > 0 && rows.length <= 1) {
+        setOffset(Math.max(0, offset - PAGE_SIZE));
+      }
+      await invalidateAppData(queryClient);
     },
   });
 
@@ -100,11 +104,12 @@ export default function ResourcePage({ definition, inline = false }) {
       setConfirmStatusOpen(true);
       return;
     }
-    await saveMutation.mutateAsync(values);
+    await saveMutation.mutateAsync({ values, editingRow: editing });
   }
 
   async function handleDelete() {
-    await deleteMutation.mutateAsync();
+    if (!deleting) return;
+    await deleteMutation.mutateAsync(deleting);
   }
 
   const recordLabel = deleting
@@ -164,7 +169,11 @@ export default function ResourcePage({ definition, inline = false }) {
 
       <section className="panel data-panel" aria-label={`${definition.title} records`}>
         <div className="table-toolbar">
-          <p>{query.isLoading ? 'Loading records…' : `${total} ${total === 1 ? 'record' : 'records'}`}</p>
+          <p>
+            {query.isLoading
+              ? 'Loading records…'
+              : `${total} ${total === 1 ? 'record' : 'records'}${query.isFetching ? ' · Refreshing…' : ''}`}
+          </p>
         </div>
         {query.isLoading ? <LoadingState label={`Loading ${definition.title.toLowerCase()}…`} /> : query.isError ? (
           <ErrorState error={query.error} onRetry={() => query.refetch()} />
@@ -236,7 +245,7 @@ export default function ResourcePage({ definition, inline = false }) {
               setConfirmStatusOpen(false);
               setFormOpen(true);
             }}>Review details</button>
-            <button className="button button-primary" type="button" disabled={saveMutation.isPending} onClick={() => saveMutation.mutate(pendingStatusChange.values)}>
+            <button className="button button-primary" type="button" disabled={saveMutation.isPending} onClick={() => saveMutation.mutate({ values: pendingStatusChange.values, editingRow: editing })}>
               {saveMutation.isPending ? 'Saving…' : 'Confirm change'}
             </button>
           </div>

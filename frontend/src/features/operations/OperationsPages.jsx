@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { get, post, remove } from '../../api/client.js';
+import { invalidateAppData } from '../../api/queryInvalidation.js';
 import { useAuth } from '../auth/AuthProvider.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import FormDialog from '../../components/FormDialog.jsx';
@@ -23,16 +24,14 @@ function BinTools() {
     mutationFn: (values) => post(`/bins/${binId}/readings`, values),
     onSuccess: async () => {
       setReadingOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ['resource', '/bins'] });
-      await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      await invalidateAppData(queryClient);
     },
   });
   const offline = useMutation({
     mutationFn: (values) => post('/maintenance/flag-offline-bins', values),
     onSuccess: async () => {
       setOfflineOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ['resource', '/bins'] });
-      await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      await invalidateAppData(queryClient);
     },
   });
   const readingFields = [
@@ -133,7 +132,7 @@ export function ReferencePage() {
           </button>
         ))}
       </nav>
-      <ResourcePage definition={RESOURCE_DEFINITIONS[active]} inline />
+      <ResourcePage key={active} definition={RESOURCE_DEFINITIONS[active]} inline />
     </>
   );
 }
@@ -212,14 +211,14 @@ export function RelationManagerPage() {
     mutationFn: (values) => post(definition.addPath(parentId), values),
     onSuccess: async () => {
       setFormOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ['relations', kind, parentId] });
+      await invalidateAppData(queryClient);
     },
   });
   const deleteMutation = useMutation({
-    mutationFn: () => remove(definition.deletePath(parentId, deleteRow)),
+    mutationFn: (rowToDelete) => remove(definition.deletePath(parentId, rowToDelete)),
     onSuccess: async () => {
       setDeleteRow(null);
-      await queryClient.invalidateQueries({ queryKey: ['relations', kind, parentId] });
+      await invalidateAppData(queryClient);
     },
   });
 
@@ -258,7 +257,7 @@ export function RelationManagerPage() {
         {deleteMutation.error && <p className="form-error" role="alert">{deleteMutation.error.message}</p>}
         <div className="form-actions">
           <button className="button button-secondary" type="button" autoFocus onClick={() => setDeleteRow(null)}>Cancel</button>
-          <button className="button button-danger" type="button" disabled={deleteMutation.isPending} onClick={() => deleteMutation.mutate()}>{deleteMutation.isPending ? 'Removing…' : 'Remove link'}</button>
+          <button className="button button-danger" type="button" disabled={deleteMutation.isPending} onClick={() => deleteRow && deleteMutation.mutate(deleteRow)}>{deleteMutation.isPending ? 'Removing…' : 'Remove link'}</button>
         </div>
       </ModalDialog>
     </>

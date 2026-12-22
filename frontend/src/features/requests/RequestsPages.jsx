@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { get, patch, post } from '../../api/client.js';
+import { invalidateAppData } from '../../api/queryInvalidation.js';
 import { useAuth } from '../auth/AuthProvider.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import FormDialog from '../../components/FormDialog.jsx';
@@ -56,7 +57,7 @@ export function NewRequestPage() {
       });
       setResult(saved);
       reset();
-      await queryClient.invalidateQueries({ queryKey: ['citizen-requests'] });
+      await invalidateAppData(queryClient);
     } catch (error) {
       setServerError(error);
     }
@@ -215,7 +216,7 @@ export function RequestQueuePage() {
     mutationFn: () => post('/maintenance/escalate-overdue-requests', {}),
     onSuccess: async () => {
       setEscalateOpen(false);
-      await queryClient.invalidateQueries({ queryKey: ['resource', '/requests'] });
+      await invalidateAppData(queryClient);
     },
   });
   const definition = useMemo(() => RESOURCE_DEFINITIONS.requests, []);
