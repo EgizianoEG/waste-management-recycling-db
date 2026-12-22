@@ -1,9 +1,9 @@
 # Backend Architecture Decisions & Rationale
 
 **Project:** Waste Management & Recycling System (`CNC314`, Fall 2026)  
-**Branch:** `feat/backend-implementation`  
+**Status:** Merged to `main` (PR #3)  
 **Date:** 2026-12-21  
-**Related Docs:** [SRS.md](../../SRS.md), [ARCHITECTURE.md](../../ARCHITECTURE.md), [backend-plan.md](../plans/backend-plan.md), [backend/.env.example](../../backend/.env.example)
+**Related Docs:** [SRS.md](../../SRS.md), [ARCHITECTURE.md](../../ARCHITECTURE.md), [backend/.env.example](../../backend/.env.example)
 
 This document records every technical and scoping decision made for the Lean FastAPI backend, its rationale, rejected alternatives, and quick-reference answers to common teammate questions.
 

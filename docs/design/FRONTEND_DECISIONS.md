@@ -13,7 +13,7 @@ Companion to [SRS.md](../../SRS.md), [ARCHITECTURE.md](../../ARCHITECTURE.md), [
 | Forms | React Hook Form and Zod for client feedback, aligned with Pydantic constraints. Backend validation is authoritative. |
 | Reports | Recharts for suitable visualizations, with readable data tables for every report. |
 | Transport | A centralized native `fetch` wrapper in `src/api/`, configured through `VITE_API_BASE_URL`. Preserve snake_case API payload keys. |
-| Organization | `src/features/{auth,bins,fleet,trips,recycling,requests,reports}` for domain screens, and `src/components/` for reusable UI. |
+| Organization | `src/features/{auth,dashboard,operations,recycling,reports,requests,trips}` for domain screens, and `src/components/` for reusable UI. |
 
 Use unversioned API paths as published by FastAPI. Environment variables exposed by Vite must contain public configuration only. Send the JWT as an Authorization bearer token, use `GET /auth/me` to verify the session and clear user-specific cache on sign-out, expiration or role changes. For the MVP, retaining the token in session storage allows tab refresh while limiting persistence. Avoid logging it or embedding demo credentials in production assets.
 

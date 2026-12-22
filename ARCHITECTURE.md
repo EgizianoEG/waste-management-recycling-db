@@ -172,7 +172,7 @@ cnc314-waste-management-system/
 │   │   └── png/                    # 6 complete single-image 150 dpi PNGs + README.md
 │   ├── design/                     # 28-entity catalog (R#3), ER->RM mapping, normalization proof, rationale
 │   ├── data-dictionary/            # Pointer README to docs/design/12_entity_catalog_28.md
-│   └── reports-optimization/       # R#4 Relational Algebra, Query Trees, SSMS plans (Queries & Optimization Lead)
+│   └── reports-optimization/       # R#4 Relational Algebra, Query Trees, and optimization report (QUERY_OPTIMIZATION_REPORT.md)
 ├── tools/
 │   └── diagram-build/              # Graphviz generators and 4 automated consistency checks
 ├── database/
@@ -194,9 +194,9 @@ cnc314-waste-management-system/
 │   └── .env.example
 └── frontend/                       # React + Vite Web GUI (Frontend Web GUI Lead)
     ├── src/
-    │   ├── api/                    # Typed fetch/axios client
-    │   ├── components/
-    │   └── features/               # Screens per module + KPI Dashboard
+    │   ├── api/                    # Native fetch client (client.js)
+    │   ├── components/             # Shared shell, tables, dialogs, route guards
+    │   └── features/               # auth, dashboard, operations, recycling, reports, requests, trips
     └── package.json
 ```
 

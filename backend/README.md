@@ -1,7 +1,7 @@
 # Backend API (FastAPI + `pyodbc` + Microsoft SQL Server)
 
 Lean unversioned REST API for the **Waste Management & Recycling System** (`CNC314`, Fall 2026).
-Design & decisions: [docs/design/BACKEND_DECISIONS.md](../docs/design/BACKEND_DECISIONS.md) | [ARCHITECTURE.md](../ARCHITECTURE.md) | [docs/plans/backend-plan.md](../docs/plans/backend-plan.md).
+Design & decisions: [docs/design/BACKEND_DECISIONS.md](../docs/design/BACKEND_DECISIONS.md) | [ARCHITECTURE.md](../ARCHITECTURE.md).
 
 ---
 

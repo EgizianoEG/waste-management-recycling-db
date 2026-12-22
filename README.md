@@ -4,7 +4,7 @@
 **Assigned Project:** #6: Waste Management & Recycling System
 **Tech Stack:** Microsoft SQL Server | Python (`FastAPI` + `pyodbc`) | React + Vite
 **Deadline:** **Tuesday, December 22, 2026** (Lab Discussion Day, Week 14)
-**Status:** SQL Server scripts, FastAPI MVP and ten report queries merged. Frontend implementation pending.
+**Status:** Full system merged on `main` — SQL Server schema/RBAC/seed/indexes, FastAPI MVP backend, React + Vite web GUI, and R#4 query optimization report & optimized `RPT-01..10` queries.
 
 ---
 
@@ -50,9 +50,15 @@ Run `npm run build` from `frontend/` to verify a production build. Start the API
 - [docs/design/09_er_to_rm_mapping_28.md](./docs/design/09_er_to_rm_mapping_28.md): Lecture-5 7-step ER-to-Relational mapping
 - [docs/design/10_normalization_proof_28.md](./docs/design/10_normalization_proof_28.md): 1NF–3NF normalization proof and 14 BEFORE→AFTER fixes
 - [docs/design/DESIGN_RATIONALE.md](./docs/design/DESIGN_RATIONALE.md): Design decisions, rejected alternatives, and defense notes
+- [docs/design/BACKEND_DECISIONS.md](./docs/design/BACKEND_DECISIONS.md): FastAPI + `pyodbc` backend architecture decisions and Q&A
+- [docs/design/FRONTEND_DECISIONS.md](./docs/design/FRONTEND_DECISIONS.md): React + Vite screen-to-requirement matrix and role boundaries
+- [DESIGN.md](./DESIGN.md): Frontend design tokens, layout, and interaction conventions
 - [docs/design/ENTITY_REFERENCE.md](./docs/design/ENTITY_REFERENCE.md): Item-by-item rationale for all 28 entities, 42 relationships, and 45 FKs
 - [docs/design/CONCEPTS.md](./docs/design/CONCEPTS.md): Course rules and Chen/EER notation conventions
 - [docs/erd/](./docs/erd/): ERD, normalization, and relational-mapping diagrams (R#2: `pdf/`, `svg/`, `png/`)
+- [docs/reports-optimization/QUERY_OPTIMIZATION_REPORT.md](./docs/reports-optimization/QUERY_OPTIMIZATION_REPORT.md): R#4 Relational Algebra, `RPT-01..10` SQL, live outputs, and Elmasri Ch. 18–19 optimization report
+- [database/README.md](./database/README.md): SQL Server setup (`initialize.sh`), execution order, and T-SQL conventions
+- [backend/README.md](./backend/README.md): FastAPI local setup, `.env` config, and seeded demo credentials
 - [tools/diagram-build/README.md](./tools/diagram-build/README.md): Diagram generator pipeline and consistency check guide
 
 ---
@@ -100,11 +106,11 @@ Thin Bash wrappers (`build_all.sh`, `make_images.sh`, `verify_all.sh`) are also 
 - [x] **R#1:** Business & System Requirements Specification + Stakeholders (`SRS.md`)
 - [x] **R#2:** Entity-Relationship Diagram (ERD), A3 hard copy (`docs/erd/pdf/`, `docs/design/`)
 - [x] **R#3:** Relational Database Schema + Full Data Dictionary (mapping in `docs/design/`, SQL Server DDL in `database/01_ddl/`)
-- [ ] **R#4:** DQL Analytical Reports (`SELECT` queries, output screenshots, Relational Algebra; covering Aggregates, Set Operators, Conditions, Joins)
+- [x] **R#4:** DQL Analytical Reports (`database/06_reports_dql/rpt_01..10.sql`, Relational Algebra, live outputs, and optimization report in `docs/reports-optimization/QUERY_OPTIMIZATION_REPORT.md`)
 
 ### Bonus Requirements _(All required for bonus marks)_
 
-- [ ] **GUI:** Full CRUD interface supporting all DML statements (`INSERT`, `UPDATE`, `DELETE`) + system enhancements
+- [x] **GUI:** React + Vite CRUD interface (`frontend/`) supporting all DML statements (`INSERT`, `UPDATE`, `DELETE`), OTP verification, role-gated workspaces, and reporting dashboard
 - [x] **DB Objects:** Views and Synonyms
 - [x] **Security:** Database User Control (roles & privileges)
 

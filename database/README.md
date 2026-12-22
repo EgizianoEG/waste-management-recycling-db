@@ -44,6 +44,7 @@ Create or select your target database (for example, `WasteManagementDB`), then e
    - `02_constraints_indexes/04_indexes.sql`
 3. **Sample Seed Data (`05_seed/`) — recommended before triggers**
    - `05_seed/01_seed_sample_data.sql`
+   - `05_seed/02_seed_extended_demo.sql` *(optional extended demo dataset for richer report outputs)*
    - *Why before `04_triggers.sql`?* Running seed data before creating the `AFTER` triggers keeps section 28's curated `audit_log` rows clean. Running in strict folder order (`03` before `05`) also succeeds without errors, but the triggers will append additional `NULL`-actor `audit_log` rows for the seeded `intake_load` and `service_request` records.
 4. **Views, Synonyms, Stored Procedures & Triggers (`03_views_synonyms/`)**
    - `03_views_synonyms/01_views.sql`
@@ -53,6 +54,7 @@ Create or select your target database (for example, `WasteManagementDB`), then e
 5. **Security & Role-Based Access Control (`04_security_roles/`)**
    - `04_security_roles/01_create_logins.sql` *(run in `master` / server context first)*
    - `04_security_roles/02_create_users_and_roles.sql` *(run in target database)*
+   - `04_security_roles/03_create_app_service_login.sql` *(optional dedicated SQL Auth login for the FastAPI backend)*
    - `04_security_roles/verify_rbac.sql` *(optional standalone verification using `EXECUTE AS USER`)*
 6. **Analytical Reports (`06_reports_dql/`)**
    - `RPT-01` through `RPT-10` read-only reporting queries.
